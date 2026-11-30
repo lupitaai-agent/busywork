@@ -301,4 +301,63 @@
     });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(true); });
   }
+
+  // ---------- Google Analytics, only after a yes (site_extras.py, build.py site_tracking) ----------
+  // The website's pages only: the tools under app/ never load this file. "No thanks" loads nothing at all; the choice
+  // is kept in this browser and can be changed with Cookie settings in the footer. Tag Manager sends to GA4.
+  // The banner comes after this script on the page, so this runs once the page has been read.
+  function consent() {
+    const box = $('#consent');
+    if (!box) return;
+    const id = box.dataset.gtm;
+    let choice = '';
+    try { choice = localStorage.getItem('busy.consent') || ''; } catch (e) { /* private window: ask each time */ }
+    const load = () => {
+      if (window.__busyGtm || !id) return;
+      window.__busyGtm = true;
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { window.dataLayer.push(arguments); };
+      window.gtag('consent', 'default', { analytics_storage: 'granted', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
+      window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
+      const sc = document.createElement('script');
+      sc.async = true;
+      sc.src = 'https://www.googletagmanager.com/gtm.js?id=' + encodeURIComponent(id);
+      document.head.append(sc);
+    };
+    const forget = () => { // a no after a yes: take Google Analytics' cookies away again
+      const host = location.hostname, root = '.' + host.replace(/^www\./, '');
+      document.cookie.split(';').map((c) => c.split('=')[0].trim()).filter((n) => /^_ga/.test(n)).forEach((n) => {
+        document.cookie = n + '=; Max-Age=0; path=/';
+        document.cookie = n + '=; Max-Age=0; path=/; domain=' + host;
+        document.cookie = n + '=; Max-Age=0; path=/; domain=' + root;
+      });
+    };
+    const set = (v) => {
+      try { localStorage.setItem('busy.consent', v); } catch (e) { /* not kept */ }
+      box.hidden = true;
+      if (v === 'yes') load();
+      else { forget(); if (window.__busyGtm) location.reload(); }
+    };
+    $$('[data-consent]', box).forEach((b) => b.addEventListener('click', () => set(b.dataset.consent)));
+    $$('[data-consent-open]').forEach((b) => b.addEventListener('click', () => { box.hidden = false; $('[data-consent="yes"]', box).focus(); }));
+    if (choice === 'yes') load();
+    else if (!choice) box.hidden = false;
+    // What a visit leads to, sent only when Tag Manager is there (so only after a yes): a download, a purchase page on
+    // itch.io, opening an app, a film played, and which product card was clicked.
+    const send = (o) => { if (window.__busyGtm) window.dataLayer.push(o); };
+    document.addEventListener('click', (ev) => {
+      const a = ev.target.closest && ev.target.closest('a[href]');
+      if (!a) return;
+      const href = a.getAttribute('href'), card = a.closest('[data-card]');
+      const place = card ? 'card:' + card.dataset.card : (a.closest('footer') ? 'footer' : 'page');
+      if (/itch\.io/.test(href)) send({ event: 'buy_click', product: href.split('#')[0].split('/').filter(Boolean).pop(), place });
+      else if (/\/downloads\/|releases\/(latest\/)?download|\.(zip|dmg|exe)$/.test(href)) send({ event: 'download_click', file: href.split('/').pop(), place });
+      else if (/(^|\/)app\//.test(href)) send({ event: 'open_app', app: href.replace(/^.*app\//, '').split('#')[0], place });
+    }, true);
+    document.addEventListener('play', (ev) => {
+      if (ev.target.tagName === 'VIDEO') send({ event: 'video_play', video: (ev.target.currentSrc || '').split('/').pop() });
+    }, true);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', consent);
+  else consent();
 })();

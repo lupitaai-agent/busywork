@@ -457,6 +457,7 @@ OLAF_PRICE = "$7.99 once"  # Busy Business with Olaf on itch.io (owner, 2026-11-
 # Settings → Secrets and variables → Actions → Variables.
 WAITLIST_ENDPOINT = os.environ.get("WAITLIST_ENDPOINT", "")
 CF_ANALYTICS_TOKEN = os.environ.get("CF_ANALYTICS_TOKEN", "")  # see site_counter
+GTM_ID = os.environ.get("GTM_ID", "GTM-KZX34GLD")  # Google Tag Manager (GA4), only after the visitor says yes: see site_tracking
 WAITLIST_PROVIDER = os.environ.get("WAITLIST_PROVIDER") or "MailerLite"
 # Busy Growth has its own list (a second MailerLite form), so Olaf's list stays Olaf's.
 GROWTH_WAITLIST_ENDPOINT = os.environ.get("GROWTH_WAITLIST_ENDPOINT", "")
@@ -4497,6 +4498,30 @@ def apply_site_url() -> None:
             f.write_text(text.replace("https://busywork.example", SITE_URL))
 
 
+def site_tracking() -> None:
+    """Google Analytics through Tag Manager, only after the visitor says yes (site_extras.py): the consent banner and the
+    Cookie settings link on every website page, the privacy page's section, and one product card per page for the paid
+    edition that fits it. Never under app/: those pages are not site_pages(). site.js loads Tag Manager after a yes."""
+    import site_extras as SE
+    for f in site_pages():
+        rel = f.relative_to(SITE).as_posix()
+        pre = "../" * rel.count("/")
+        t = re.sub(r"<!-- (card|consent) -->.*?<!-- /\1 -->\n?", "", f.read_text(), flags=re.S)
+        key = SE.card_for(rel)
+        if key and "expert-strip" not in t and "</main>" in t:
+            t = t.replace("</main>", SE.card(key, pre, {**PRODUCTS, "wren": WREN, "sal": SAL}, e, claude_line) + "\n</main>", 1)
+        if GTM_ID and "</body>" in t:
+            t = t.replace("</body>", SE.banner(pre, GTM_ID, e) + "\n</body>", 1)
+        if "data-consent-open" not in t:
+            t = re.sub(r'(<li><a href="[^"]*privacy\.html">Privacy</a></li>)', lambda m: m.group(1) + SE.settings_link(e), t, count=1)
+        f.write_text(t)
+    privacy = SITE / "privacy.html"
+    t = re.sub(r"<!-- ga -->.*?<!-- /ga -->\n?\s*", "", privacy.read_text(), flags=re.S)
+    privacy.write_text(t.replace("<!-- /counting -->", "<!-- /counting -->\n  " + SE.privacy_section(e), 1))
+    SE.write_words(ROOT / "i18n" / "data")
+    I18N._cache.clear()
+
+
 def site_counter() -> None:
     """Counts visits with Cloudflare Web Analytics when CF_ANALYTICS_TOKEN is set (a GitHub variable; the token is public, it only says which site is counted).
     No cookies, website pages only, never under app/. The numbers are in the owner's Cloudflare account; nothing shows on the site. Without it, nothing is added."""
@@ -4787,6 +4812,7 @@ def main() -> None:
     image_metadata()
     site_seo()
     site_counter()
+    site_tracking()
     site_csp()
     hub_addresses()
     webp_pictures()
