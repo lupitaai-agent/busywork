@@ -247,5 +247,8 @@
  "trail_t2": "Follow the dead ends. A cell with only two open neighbours left is a fixed bend: draw it in at once.",
  "trail_t3": "Count the steps between numbers. If 4 and 5 are far apart, the line between them has to wander; if they are close, it can't.",
  "trail_t4": "Don't cut the board in two. A line that leaves cells it can never come back to is wrong: every cell must still be reachable.",
- "trail_t5": "Mind the walls. A thick wall blocks the line, which often leaves just one way round."
+ "trail_t5": "Mind the walls. A thick wall blocks the line, which often leaves just one way round.",
+ "get3d_free": "Get Busy Street 3D free",
+ "g3_f7_free": "Free until 1 March 2027, to celebrate Meshy's Z-Axis Awards; then $3.99 once, with free updates. Next: music, and nine cities.",
+ "g3_a1_free": "Until 1 March 2027, yes: it is free on itch.io to celebrate Meshy's Z-Axis Awards, and once you have it, it stays yours. After that it costs $3.99 once. Its 2D sister game, Tuck's Errand, has six levels you can play free in your browser."
 }

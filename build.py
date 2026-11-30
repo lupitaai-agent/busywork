@@ -478,6 +478,14 @@ PRODUCTS = {
     "street3d": {"name": "Busy Street 3D", "who": "", "suite": "Busy Games", "url": ITCH + "busy-street-3d", "price": "$3.99", "amount": "3.99",
                  "film": "busy-street-3d", "runs": "Mac (Apple silicon)", "adds": "23 levels in 3D, eight worlds"},
 }
+# Busy Street 3D is free on itch.io until 1 March 2027, to celebrate Meshy's Z-Axis Awards (owner, 30 November 2026;
+# the itch.io sale "Free for the Z-Axis Awards" ends by itself). The site says so until then; the Pages workflow
+# rebuilds on 2 March, and from then on the price is back.
+PROMO_3D = date.today() <= date(2027, 3, 1)
+PROMO_3D_LINE = "Free until 1 March, to celebrate Meshy's Z-Axis Awards and AI creators around the world."
+if PROMO_3D:
+    PRODUCTS["street3d"]["price"] = "free until 1 March"
+    PRODUCTS["street3d"]["amount"] = "0"
 
 # Busy Rentals' paid edition (owner, 17 November 2026): on sale, and in every list of what is for sale, only once
 # Busy Rentals is live, so nothing names Wren before then.
@@ -1538,7 +1546,7 @@ GAMES_FAQ = [
 GAMES_ANSWERS = [
     ("What is Busy Games?", f"Busy Games is four free logic puzzles, Stars, Duo, Trail and Six, with a new puzzle every day and {GAME_LEVELS:,} levels each, and the puzzle adventure Busy Street: Tuck's Errand."),
     ("Who is it for?", "Busy Games is for anyone who likes a short puzzle in a break. Every puzzle has exactly one answer and is solved by reasoning."),
-    ("What does it cost?", f"Busy Games is free: every puzzle and every level, in your browser or in the free app for Mac and Windows, with no account. The full Busy Street: Tuck's Errand is {PRODUCTS['tuck']['price']} once on itch.io, and Busy Street 3D for Mac is {PRODUCTS['street3d']['price']} once."),
+    ("What does it cost?", f"Busy Games is free: every puzzle and every level, in your browser or in the free app for Mac and Windows, with no account. The full Busy Street: Tuck's Errand is {PRODUCTS['tuck']['price']} once on itch.io, and Busy Street 3D for Mac is {'free until 1 March 2027, then $3.99 once' if PROMO_3D else PRODUCTS['street3d']['price'] + ' once'}."),
     ("Is there AI in Busy Games?", "No. Busy Games has no AI. The puzzles are made on your own device by fixed rules, and the daily puzzle is the same for everyone."),
     ("Where is my progress?", "Busy Games keeps your streak, your solved levels and an unfinished puzzle in your own browser or in the app. Nothing is sent to us, and there is no account."),
     ("Which languages?", "Busy Games is in English, Dutch, German, Spanish, Italian and Brazilian Portuguese."),
@@ -1988,7 +1996,7 @@ def street_block(prefix: str, wrap: bool = True) -> str:
     <div class="film-row two">
       <article class="card film-card reveal pop">{film_video("tuck", prefix)}<h3>Busy Street: Tuck's Errand</h3><p>A puzzle platformer. Six levels are free; the full game has 15, in six languages, for Mac and Windows.</p>
         <div class="row-flex"><a class="btn" href="{prefix}games/tucks-errand.html">▶ Play six levels free</a>{itch_button("tuck", "The full game")}</div></article>
-      <article class="card film-card reveal pop">{film_video("street3d", prefix)}<h3>Busy Street 3D</h3><p>A puzzle adventure: 23 levels and eight worlds, in six languages. For Mac with Apple silicon. Next: music, and nine cities.</p>
+      <article class="card film-card reveal pop">{film_video("street3d", prefix)}<h3>Busy Street 3D</h3><p>A puzzle adventure: 23 levels and eight worlds, in six languages. For Mac with Apple silicon. Next: music, and nine cities.</p>{f'<p><b>{e(PROMO_3D_LINE)}</b></p>' if PROMO_3D else ""}
         <div class="row-flex">{itch_button("street3d", "Get it")}</div></article>
     </div>
     <div class="center reveal wrong-year"><p class="kicker">Coming next, in 2D and in 3D</p><h3 class="big">The Wrong Year</h3>
@@ -3646,7 +3654,7 @@ def build_pages() -> None:
     game_pages = build_games()
     # the games' pages for search (games_site.py): the 3D game, the characters, the worlds, the Wrong Year, how to solve each puzzle
     game_pages += GS.pages({"head": head, "nav": nav, "footer": footer, "e": e, "jsonld": jsonld, "SITE": SITE, "SITE_URL": SITE_URL, "tools": tools,
-                            "street3d_url": PRODUCTS["street3d"]["url"], "tuck_url": PRODUCTS["tuck"]["url"], "rules": {g["id"]: g["rules"] for g in GAMES}})
+                            "street3d_url": PRODUCTS["street3d"]["url"], "promo3d": PROMO_3D, "tuck_url": PRODUCTS["tuck"]["url"], "rules": {g["id"]: g["rules"] for g in GAMES}})
     GS.write_words(ROOT / "i18n" / "data")
     I18N._cache.clear()
     gi = SITE / "games" / "index.html"
@@ -4156,7 +4164,7 @@ def write_llms(tools: list) -> None:
     lines = [f"# Busy", "", f"> {llms_summary()}", "",
              f"Busy, {DESCRIPTOR}, lives at {b}. It was called Busywork until October 2026. It is not related to BUSY accounting software (busy.in).", "",
              "Key facts:",
-             f"- Price: every suite's tools are free, with no account and no subscription. Each suite also has a paid edition with an AI expert, sold once on itch.io at an introductory price: Busy Business with Olaf {PRODUCTS['olaf']['price']} ({PRODUCTS['olaf']['url']}), Busy Growth with Ivy {PRODUCTS['ivy']['price']} ({PRODUCTS['ivy']['url']}), Busy Home with Juno {PRODUCTS['juno']['price']} ({PRODUCTS['juno']['url']}){wren_price}{sal_price}. Each expert works {ON_OWN_CLAUDE}. The games: Busy Street: Tuck's Errand {PRODUCTS['tuck']['price']} ({PRODUCTS['tuck']['url']}) and Busy Street 3D for Mac {PRODUCTS['street3d']['price']} ({PRODUCTS['street3d']['url']}).",
+             f"- Price: every suite's tools are free, with no account and no subscription. Each suite also has a paid edition with an AI expert, sold once on itch.io at an introductory price: Busy Business with Olaf {PRODUCTS['olaf']['price']} ({PRODUCTS['olaf']['url']}), Busy Growth with Ivy {PRODUCTS['ivy']['price']} ({PRODUCTS['ivy']['url']}), Busy Home with Juno {PRODUCTS['juno']['price']} ({PRODUCTS['juno']['url']}){wren_price}{sal_price}. Each expert works {ON_OWN_CLAUDE}. The games: Busy Street: Tuck's Errand {PRODUCTS['tuck']['price']} ({PRODUCTS['tuck']['url']}) and Busy Street 3D for Mac {'free until 1 March 2027, then $3.99' if PROMO_3D else PRODUCTS['street3d']['price']} ({PRODUCTS['street3d']['url']}).",
              "- Data: saved as files in a folder the owner chooses on their own computer (it can sit in Google Drive, Dropbox, OneDrive or iCloud Drive). Nothing is sent to Busy. The games keep progress in the browser.",
              "- Works in: a free app per suite for Mac and Windows (beta), Busy Games included; or, without installing, Chrome and Edge from a downloaded folder (also on ChromeOS and Linux). The games run in any modern browser."
              + (" Busy Kitchen runs in Chrome or Edge, online or from its downloaded folder." if KITCHEN_LIVE else ""),

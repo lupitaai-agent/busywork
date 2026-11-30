@@ -247,5 +247,8 @@
  "trail_t2": "Segui i vicoli ciechi. Una casella con solo due vicine ancora libere è una curva obbligata: disegnala subito.",
  "trail_t3": "Conta i passi tra i numeri. Se 4 e 5 sono lontani, la linea tra loro deve girovagare; se sono vicini, non può.",
  "trail_t4": "Non tagliare la griglia in due. Una linea che lascia caselle in cui non potrà mai tornare è sbagliata: ogni casella deve restare raggiungibile.",
- "trail_t5": "Occhio ai muri. Un muro grosso blocca la linea, e così spesso resta una sola via per girarci intorno."
+ "trail_t5": "Occhio ai muri. Un muro grosso blocca la linea, e così spesso resta una sola via per girarci intorno.",
+ "get3d_free": "Prendi Busy Street 3D gratis",
+ "g3_f7_free": "Gratis fino al 1° marzo 2027, per celebrare gli Z-Axis Awards di Meshy; poi $3.99 una volta sola, con aggiornamenti gratuiti. Prossimamente: musica e nove città.",
+ "g3_a1_free": "Fino al 1° marzo 2027 sì: è gratis su itch.io per celebrare gli Z-Axis Awards di Meshy, e una volta che lo hai resta tuo. Dopo costa $3.99, una volta sola. Il suo gioco gemello in 2D, Tuck's Errand, ha sei livelli che puoi giocare gratis nel browser."
 }

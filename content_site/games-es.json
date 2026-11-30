@@ -247,5 +247,8 @@
  "trail_t2": "Sigue los callejones sin salida. Una casilla a la que solo le quedan dos vecinas libres es una curva fija: dibújala enseguida.",
  "trail_t3": "Cuenta los pasos entre números. Si el 4 y el 5 están lejos, la línea entre ellos tiene que dar rodeos; si están cerca, no puede.",
  "trail_t4": "No partas el tablero en dos. Una línea que deja casillas a las que nunca podrá volver está mal: todas las casillas tienen que seguir siendo alcanzables.",
- "trail_t5": "Ojo con las paredes. Una pared gruesa corta el paso a la línea, y a menudo deja un solo camino para rodearla."
+ "trail_t5": "Ojo con las paredes. Una pared gruesa corta el paso a la línea, y a menudo deja un solo camino para rodearla.",
+ "get3d_free": "Consigue Busy Street 3D gratis",
+ "g3_f7_free": "Gratis hasta el 1 de marzo de 2027, para celebrar los Z-Axis Awards de Meshy; después, $3.99 en un solo pago, con actualizaciones gratis. Lo próximo: música y nueve ciudades.",
+ "g3_a1_free": "Hasta el 1 de marzo de 2027, sí: es gratis en itch.io para celebrar los Z-Axis Awards de Meshy, y una vez que lo tienes, es tuyo. Después cuesta $3.99, un solo pago. Su juego hermano en 2D, Tuck's Errand, tiene seis niveles que puedes jugar gratis en el navegador."
 }
