@@ -457,7 +457,7 @@ OLAF_PRICE = "$7.99 once"  # Busy Business with Olaf on itch.io (owner, 2026-11-
 # Settings → Secrets and variables → Actions → Variables.
 WAITLIST_ENDPOINT = os.environ.get("WAITLIST_ENDPOINT", "")
 CF_ANALYTICS_TOKEN = os.environ.get("CF_ANALYTICS_TOKEN", "")  # see site_counter
-GTM_ID = os.environ.get("GTM_ID", "GTM-KZX34GLD")  # Google Tag Manager (GA4), only after the visitor says yes: see site_tracking
+GTM_ID = os.environ.get("GTM_ID", "GTM-KZX34GLD")  # Google Tag Manager (GA4) on every page, Consent Mode "denied" until a yes: see site_tracking
 WAITLIST_PROVIDER = os.environ.get("WAITLIST_PROVIDER") or "MailerLite"
 # Busy Growth has its own list (a second MailerLite form), so Olaf's list stays Olaf's.
 GROWTH_WAITLIST_ENDPOINT = os.environ.get("GROWTH_WAITLIST_ENDPOINT", "")
@@ -4507,14 +4507,17 @@ def apply_site_url() -> None:
 
 
 def site_tracking() -> None:
-    """Google Analytics through Tag Manager, only after the visitor says yes (site_extras.py): the consent banner and the
+    """Google Analytics through Tag Manager (site_extras.py): Google's tag after <head> with Consent Mode set to denied
+    until the visitor says yes, the consent banner and the
     Cookie settings link on every website page, the privacy page's section, and one product card per page for the paid
     edition that fits it. Never under app/: those pages are not site_pages(). site.js loads Tag Manager after a yes."""
     import site_extras as SE
     for f in site_pages():
         rel = f.relative_to(SITE).as_posix()
         pre = "../" * rel.count("/")
-        t = re.sub(r"<!-- (card|consent) -->.*?<!-- /\1 -->\n?", "", f.read_text(), flags=re.S)
+        t = re.sub(r"<!-- (card|consent|gtag) -->.*?<!-- /\1 -->\n?", "", f.read_text(), flags=re.S)
+        if GTM_ID and "<head>" in t:
+            t = t.replace("<head>", "<head>\n" + SE.head_tag(GTM_ID, e), 1)
         key = SE.card_for(rel)
         if key and "expert-strip" not in t and "</main>" in t:
             t = t.replace("</main>", SE.card(key, pre, {**PRODUCTS, "wren": WREN, "sal": SAL}, e, claude_line) + "\n</main>", 1)

@@ -302,27 +302,22 @@
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(true); });
   }
 
-  // ---------- Google Analytics, only after a yes (site_extras.py, build.py site_tracking) ----------
-  // The website's pages only: the tools under app/ never load this file. "No thanks" loads nothing at all; the choice
-  // is kept in this browser and can be changed with Cookie settings in the footer. Tag Manager sends to GA4.
+  // ---------- Google Analytics with Consent Mode (site_extras.py head_tag, build.py site_tracking) ----------
+  // The website's pages only: the tools under app/ never load this file. Google's tag is in every page's <head> with
+  // every kind of consent set to "denied"; a yes turns on analytics_storage only (never ads), a no turns it off again
+  // and removes Google Analytics' cookies. The choice is kept in this browser and can be changed with Cookie settings.
   // The banner comes after this script on the page, so this runs once the page has been read.
   function consent() {
     const box = $('#consent');
     if (!box) return;
-    const id = box.dataset.gtm;
     let choice = '';
     try { choice = localStorage.getItem('busy.consent') || ''; } catch (e) { /* private window: ask each time */ }
+    window.dataLayer = window.dataLayer || [];
+    const gtag = window.gtag || function () { window.dataLayer.push(arguments); };
     const load = () => {
-      if (window.__busyGtm || !id) return;
+      if (window.__busyGtm) return;
       window.__busyGtm = true;
-      window.dataLayer = window.dataLayer || [];
-      window.gtag = function () { window.dataLayer.push(arguments); };
-      window.gtag('consent', 'default', { analytics_storage: 'granted', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
-      window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
-      const sc = document.createElement('script');
-      sc.async = true;
-      sc.src = 'https://www.googletagmanager.com/gtm.js?id=' + encodeURIComponent(id);
-      document.head.append(sc);
+      gtag('consent', 'update', { analytics_storage: 'granted' });
     };
     const forget = () => { // a no after a yes: take Google Analytics' cookies away again
       const host = location.hostname, root = '.' + host.replace(/^www\./, '');
@@ -336,13 +331,13 @@
       try { localStorage.setItem('busy.consent', v); } catch (e) { /* not kept */ }
       box.hidden = true;
       if (v === 'yes') load();
-      else { forget(); if (window.__busyGtm) location.reload(); }
+      else { gtag('consent', 'update', { analytics_storage: 'denied' }); forget(); if (window.__busyGtm) location.reload(); }
     };
     $$('[data-consent]', box).forEach((b) => b.addEventListener('click', () => set(b.dataset.consent)));
     $$('[data-consent-open]').forEach((b) => b.addEventListener('click', () => { box.hidden = false; $('[data-consent="yes"]', box).focus(); }));
     if (choice === 'yes') load();
     else if (!choice) box.hidden = false;
-    // What a visit leads to, sent only when Tag Manager is there (so only after a yes): a download, a purchase page on
+    // What a visit leads to, sent only after a yes: a download, a purchase page on
     // itch.io, opening an app, a film played, and which product card was clicked.
     const send = (o) => { if (window.__busyGtm) window.dataLayer.push(o); };
     document.addEventListener('click', (ev) => {
