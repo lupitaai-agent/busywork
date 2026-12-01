@@ -474,9 +474,9 @@ PRODUCTS = {
     "juno": {"name": "Busy Home with Juno", "who": "Juno", "suite": "Busy Home", "url": ITCH + "busy-home", "price": "$1.49", "amount": "1.49",
              "film": "busy-home", "runs": "Mac and Windows", "adds": "Juno, your household assistant"},
     "tuck": {"name": "Busy Street: Tuck's Errand", "who": "", "suite": "Busy Games", "url": ITCH + "tucks-errand", "price": "$1.99", "amount": "1.99",
-             "film": "tucks-errand", "runs": "Mac and Windows", "adds": "all 15 levels: the street and nine worlds"},
+             "film": "tucks-errand", "runs": "Mac and Windows", "adds": "all 24 levels: the street, nine worlds and nine cities"},
     "street3d": {"name": "Busy Street 3D", "who": "", "suite": "Busy Games", "url": ITCH + "busy-street-3d", "price": "$3.99", "amount": "3.99",
-                 "film": "busy-street-3d", "runs": "Mac (Apple silicon)", "adds": "23 levels in 3D, eight worlds"},
+                 "film": "busy-street-3d", "runs": "Mac (Apple silicon)", "adds": "32 levels in 3D: eight worlds and nine cities"},
 }
 # Busy Street 3D is free on itch.io until 1 March 2027, to celebrate Meshy's Z-Axis Awards (owner, 30 November 2026;
 # the itch.io sale "Free for the Z-Axis Awards" ends by itself). The site says so until then; the Pages workflow
@@ -1965,8 +1965,8 @@ def offer_rows(tools: list, prefix: str) -> str:
             ("🏡 Busy Home", f"{len(HOME_TOOLS)} tools: you add it once and are told in time", "Juno, your household assistant, reads it, files it and answers it", "juno"),
             *([("🔑 Busy Rentals", f"{len(RENTALS_TOOLS)} tools: every date, deposit, payment and receipt in order", "Wren, your property manager, reads the tenancy and drafts every letter", "wren")] if RENTALS_LIVE else []),
             *([("🍳 Busy Kitchen", f"{KITCHEN_DISHES} dishes: you cook from what is in your fridge", "Sal, your chef, cooks with what is left and plans your week", "sal")] if KITCHEN_LIVE else []),
-            ("✂️ Busy Street: Tuck's Errand", "Six levels, in your browser or as a download", "All 15 levels: the street and nine worlds", "tuck"),
-            ("🏙️ Busy Street 3D", "", "23 levels in 3D, for Mac with Apple silicon", "street3d"),
+            ("✂️ Busy Street: Tuck's Errand", "Six levels, in your browser or as a download", "All 24 levels: the street, nine worlds and nine cities", "tuck"),
+            ("🏙️ Busy Street 3D", "", "32 levels in 3D, for Mac with Apple silicon", "street3d"),
             ("🧩 Brain games", "Stars, Duo, Trail and Six: a new puzzle every day", "", "")]
     # data-label: on a phone each row is a card of its own (site.css), and the column's name stands above its words.
     cell = lambda label, text: f'<td data-label="{label}">{e(text)}</td>' if text else '<td class="none">–</td>'
@@ -1987,19 +1987,19 @@ def offer_block(tools: list, prefix: str) -> str:
 
 
 WRONG_YEAR = (("istanbul", "Istanbul, 1555"), ("amsterdam", "Amsterdam, 1637"), ("hanyang", "Hanyang, 1795"), ("deadwood", "Deadwood, 1876"), ("paris", "Paris, 1889"),
-              ("london", "London, 1908"), ("newyork", "New York, 1931"), ("berlin", "Berlin, 1989"), ("tokyo", "Tokyo, today"))   # the game's next nine levels: a picture each, from the game
+              ("london", "London, 1908"), ("newyork", "New York, 1931"), ("berlin", "Berlin, 1989"), ("tokyo", "Tokyo, today"))   # the game's last nine levels, the Wrong Year: a picture each, from the game
 
 
 def street_block(prefix: str, wrap: bool = True) -> str:
     """Busy Street, the game: free to try, cheap to own. On the home page and at the top of Busy Games."""
-    inner = f"""<div class="center reveal"><h2 class="big">Busy Street, the game</h2><p class="lead">The Red Tape has crept over Busy Street, and Tuck only went out to get a stamp back. Play six levels free. Then go on: nine worlds in 2D, and the whole street in 3D.</p></div>
+    inner = f"""<div class="center reveal"><h2 class="big">Busy Street, the game</h2><p class="lead">The Red Tape has crept over Busy Street, and Tuck only went out to get a stamp back. Play six levels free. Then go on: nine worlds and nine cities, in 2D and in 3D.</p></div>
     <div class="film-row two">
-      <article class="card film-card reveal pop">{film_video("tuck", prefix)}<h3>Busy Street: Tuck's Errand</h3><p>A puzzle platformer. Six levels are free; the full game has 15, in six languages, for Mac and Windows.</p>
+      <article class="card film-card reveal pop">{film_video("tuck", prefix)}<h3>Busy Street: Tuck's Errand</h3><p>A puzzle platformer. Six levels are free; the full game has 24, in six languages, for Mac and Windows.</p>
         <div class="row-flex"><a class="btn" href="{prefix}games/tucks-errand.html">▶ Play six levels free</a>{itch_button("tuck", "The full game")}</div></article>
-      <article class="card film-card reveal pop">{film_video("street3d", prefix)}<h3>Busy Street 3D</h3><p>A puzzle adventure: 23 levels and eight worlds, in six languages. For Mac with Apple silicon. Next: music, and nine cities.</p>{f'<p><b>{e(PROMO_3D_LINE)}</b></p>' if PROMO_3D else ""}
+      <article class="card film-card reveal pop">{film_video("street3d", prefix)}<h3>Busy Street 3D</h3><p>A puzzle adventure: 32 levels, eight worlds and nine cities, in six languages. For Mac with Apple silicon.</p>{f'<p><b>{e(PROMO_3D_LINE)}</b></p>' if PROMO_3D else ""}
         <div class="row-flex">{itch_button("street3d", "Get it")}</div></article>
     </div>
-    <div class="center reveal wrong-year"><p class="kicker">Coming next, in 2D and in 3D</p><h3 class="big">The Wrong Year</h3>
+    <div class="center reveal wrong-year"><p class="kicker">Out now, in 2D and in 3D</p><h3 class="big">The Wrong Year</h3>
       <p class="lead">The stamp came down on the wrong date, nine times. Nine cities to put right, from Istanbul in 1555 to Tokyo today, each with its own music.</p></div>
     <div class="city-row reveal">{"".join(f'<figure><img src="{prefix}assets/films/wrong-year/{c}.jpg" alt="{e(n)}" loading="lazy" width="640" height="360"><figcaption>{e(n)}</figcaption></figure>' for c, n in WRONG_YEAR)}</div>"""
     return f'<section class="section" id="busy-street">{"<div class=wrap>" if wrap else ""}{inner}{"</div>" if wrap else ""}</section>'
@@ -3538,7 +3538,7 @@ def tuck_page() -> str:
       <tr><td>Install</td><td>Nothing to install</td><td>A one-time download</td></tr>
     </tbody></table></div></section>
   <section class="section" id="full"><div class="center"><h2 class="big">Six levels are free. The street goes on.</h2>
-    <p class="lead">The full game has 15 levels: the street, then nine worlds, from the Hidden Manor to the Passport Office. And the whole street exists in 3D.</p>
+    <p class="lead">The full game has 24 levels: the street, then nine worlds, from the Hidden Manor to the Passport Office, then nine cities, from Istanbul in 1555 to Tokyo today. And all of it exists in 3D.</p>
     <p class="two-doors">{itch_button("tuck", "The full game", big=True)}{itch_button("street3d", "Busy Street 3D for Mac", big=True, primary=False)}</p></div></section>
   <section class="section" id="faq"><div class="center"><h2 class="big">Questions</h2></div><div class="faq">{faq}</div></section>
   </div>

@@ -1,9 +1,10 @@
 """Busy Games' pages for search: the 3D game, the characters, the worlds, the Wrong Year and how to solve each puzzle.
 
 Owner, 26 November 2026: search pages for every product, the games included; for the 3D game, pages that attract
-gamers, and the characters introduced in a fun way. Facts follow what the site and the store pages say now: Busy
-Street 3D has 23 levels in eight worlds after the street, for Macs with Apple silicon; Tuck's Errand has 15 levels,
-six free in the browser; the Wrong Year is coming next. The characters' lines come from busy-game/assets/cast.json
+gamers, and the characters introduced in a fun way. The final facts (owner, 1 December 2026: the versions published
+that day are the final ones): Busy Street 3D has 32 levels, the street, eight worlds and the nine cities of the Wrong
+Year, for Macs with Apple silicon; Tuck's Errand has 24 levels (the street, nine worlds, nine cities), six free in
+the browser; the Wrong Year is out in both. The characters' lines come from busy-game/assets/cast.json
 and the levels' from busy-studio/Busy3D/Scripts/worlds.py.
 
 English is in EN (key: text). The other languages are in content_site/games-<lang>.json with the same keys, translated
@@ -21,14 +22,14 @@ EN = {
     "kicker": "Busy Games · Busy Street",
     "get3d": "Get Busy Street 3D · $3.99",
     "get3d_free": "Get Busy Street 3D free",
-    "g3_f7_free": "Free until 1 March 2027, to celebrate Meshy's Z-Axis Awards; then $3.99 once, with free updates. Next: music, and nine cities.",
+    "g3_f7_free": "Free until 1 March 2027, to celebrate Meshy's Z-Axis Awards; then $3.99 once, with free updates.",
     "g3_a1_free": "Until 1 March 2027, yes: it is free on itch.io to celebrate Meshy's Z-Axis Awards, and once you have it, it stays yours. After that it costs $3.99 once. Its 2D sister game, Tuck's Errand, has six levels you can play free in your browser.",
     "play2d": "▶ Play Tuck's Errand free",
     "more_h": "More from Busy Street",
     "trailer": "Watch the trailer",
     # the 3D game
     "g3_title": "Busy Street 3D: a cozy 3D puzzle adventure for Mac",
-    "g3_desc": "Cut your friends loose from living red tape. A 3D puzzle adventure for one player: swap between six friends, 23 levels in eight worlds, six languages. For Mac.",
+    "g3_desc": "Cut your friends loose from living red tape. A 3D puzzle adventure for one player: six friends, 32 levels, eight worlds, nine cities, six languages. For Mac.",
     "g3_h1": "Busy Street 3D",
     "g3_lead": "The Red Tape has crept over Busy Street. Everyone it catches is wound up in it, and every door now wants a form. Tuck only went out to get a stamp back.",
     "g3_what_h": "What you do",
@@ -37,17 +38,17 @@ EN = {
     "g3_what_3": "Each level hides its own stars, and each star needs the right friend. The knots are logic puzzles from the paper-and-pencil tradition: stars, pairs, six-by-six and trails.",
     "g3_facts_h": "In short",
     "g3_f1": "A 3D puzzle adventure for one player",
-    "g3_f2": "23 levels and 113 rooms, in eight worlds after the street",
+    "g3_f2": "32 levels and 158 rooms: the street, eight worlds and nine cities",
     "g3_f3": "Six friends on the floor, eighteen in all: swap between them at any moment",
     "g3_f4": "A film at the start and the end of every level",
     "g3_f5": "In English, Dutch, German, Spanish, Italian and Portuguese",
     "g3_f6": "For Macs with Apple silicon (M1 or newer). There is no Windows version yet.",
-    "g3_f7": "$3.99 once, with free updates. Next: music, and nine cities.",
+    "g3_f7": "$3.99 once, with free updates.",
     "g3_friends_h": "Six friends, one thing each",
     "g3_friends_p": "Rivet lifts what nobody lifts. Pim jumps twice as high. Olaf reads the small print. Juno writes, and officials stop to read. Ivy grows a way up. And Tuck snips.",
     "g3_meet": "Meet all the characters →",
-    "g3_worlds_h": "Eight worlds after the street",
-    "g3_worlds_p": "A castle run as a meeting, a gym where the clock stopped at \"one more minute\", a university with a book overdue since 1874, a park that has been closing in two hours all day, a manor nobody remembers entering, a jungle where the way out is up, a pirate ship that votes on everything, and a beach where doing nothing is the way through.",
+    "g3_worlds_h": "Eight worlds after the street, then nine cities",
+    "g3_worlds_p": "A castle run as a meeting, a gym where the clock stopped at \"one more minute\", a university with a book overdue since 1874, a park that has been closing in two hours all day, a manor nobody remembers entering, a jungle where the way out is up, a pirate ship that votes on everything, and a beach where doing nothing is the way through. Then the Wrong Year: nine cities to put right, from Istanbul in 1555 to Tokyo today.",
     "g3_see_worlds": "See every world and level →",
     "g3_shots_h": "Screenshots",
     "g3_controls_h": "Controls",
@@ -58,7 +59,7 @@ EN = {
     "g3_faq_h": "Questions",
     "g3_q1": "Is Busy Street 3D free?", "g3_a1": "No: it costs $3.99 once, on itch.io, with free updates. Its 2D sister game, Tuck's Errand, has six levels you can play free in your browser.",
     "g3_q2": "Does it run on Windows?", "g3_a2": "Not yet. Busy Street 3D is for Macs with Apple silicon (M1 or newer). Tuck's Errand, the 2D game, runs on Mac and Windows.",
-    "g3_q3": "How long is it?", "g3_a3": "23 levels and 113 rooms. A level takes about half an hour, and the game saves by itself, so it suits an evening at a time.",
+    "g3_q3": "How long is it?", "g3_a3": "32 levels and 158 rooms. A level takes about half an hour, and the game saves by itself, so it suits an evening at a time.",
     "g3_q4": "Is it hard?", "g3_a4": "It asks for thinking, not reflexes. Each room is one idea. If you get stuck, every room has a hint, and \"take your time\" slows the guards down.",
     "g3_q5": "Is it for children?", "g3_a5": "There is no violence and nothing scary: the villain is red tape, and the worst that happens is a form. The jokes are written for grown-ups, and the puzzles suit anyone who likes puzzles.",
     # the characters
@@ -114,10 +115,11 @@ EN = {
     "cr_8": "The enormous bird that has decided Tuck is a chick.",
     "ch_pics": "Portraits from the game.",
     # the worlds
-    "w_title": "The worlds of Busy Street: eight worlds and 23 levels",
-    "w_desc": "Every world and level of the Busy Street puzzle games: the street, a castle, a gym, a university, a park, a hidden manor, a jungle, a pirate ship, a beach and the Passport Office.",
+    "w_title": "The worlds of Busy Street: eight worlds and nine cities",
+    "w_desc": "Every world and level of the Busy Street puzzle games: the street, a castle, a gym, a university, a park, a hidden manor, a jungle, a pirate ship, a beach, the Passport Office and nine cities.",
     "w_h1": "The worlds of Busy Street",
-    "w_lead": "First the street, where five friends are wound up in red tape. Then eight worlds, each with a friend to free and a rule that has got out of hand. And at the end, the Passport Office.",
+    "w_lead": "First the street, where five friends are wound up in red tape. Then eight worlds, each with a friend to free and a rule that has got out of hand. And at the end, the Passport Office. After that comes the Wrong Year: nine cities.",
+    "w_cities": "The Wrong Year: the nine cities, one by one →",
     "w_levels": "Levels",
     "w_free": "Frees",
     "w_both": "In both games: in 3D the levels are numbered as here; in 2D, Tuck's Errand gives each world one level.",
@@ -154,12 +156,12 @@ EN = {
     "office_f": "The Clerk",
     # the Wrong Year
     "wy_title": "The Wrong Year: nine cities and the true stories behind them",
-    "wy_desc": "Coming next in Busy Street: the stamp came down on the wrong date, nine times. Istanbul 1555, Amsterdam 1637, Paris 1889, Berlin 1989 and more, each built on a true story.",
+    "wy_desc": "The last nine levels of Busy Street: the stamp came down on the wrong date, nine times. Istanbul 1555, Amsterdam 1637, Paris 1889, Berlin 1989 and more, each built on a true story.",
     "wy_h1": "The Wrong Year",
     "wy_lead": "The stamp came down on the wrong date, nine times. Nine cities to put right, from Istanbul in 1555 to Tokyo today, each built on a true story about paperwork, and each with its own music.",
-    "wy_soon": "Coming next, in 2D and in 3D.",
+    "wy_soon": "Out now, in 2D and in 3D.",
     "wy_story": "The true story",
-    "wy_care": "These are real places and real moments. Every person in the game is invented.",
+    "wy_care": "These are real places and real moments. Every person in the game is invented, and the people of each city are figures made for it.",
     "istanbul_n": "Istanbul, 1555", "istanbul_s": "Fair Measure",
     "istanbul_t": "The market inspector checked every weight and measure in the Grand Bazaar, and the city's first coffee house opened that year.",
     "amsterdam_n": "Amsterdam, 1637", "amsterdam_s": "One Bulb",
@@ -354,7 +356,8 @@ def pages(ctx: dict) -> list:
         img = f'<figure class="shot">{pic("3d", shot, EN[w + "_n"], "(max-width: 600px) 100vw, 480px")}</figure>' if shot else ""
         rows += (f'<div class="card world" id="{w}">{img}<div><h3>{t(w + "_n")}</h3><p class="role">{t(w + "_s")}</p><p>{t(w + "_t")}</p>'
                  f'<p><b>{t("w_levels")}</b> <span>{t(w + "_l")}</span> · <b>{t("w_free")}</b> {t(w + "_f")}</p></div></div>')
-    body = hero("w") + f'<section class="section"><div class="wrap"><div class="worlds">{rows}</div><p class="faint" style="margin-top:14px">{t("w_both")}</p></div></section>\n'
+    body = hero("w") + (f'<section class="section"><div class="wrap"><div class="worlds">{rows}</div><p style="margin-top:14px"><a href="the-wrong-year.html">{t("w_cities")}</a></p>'
+            f'<p class="faint" style="margin-top:14px">{t("w_both")}</p></div></section>\n')
     shell("games/worlds.html", "w", body)
 
     # the Wrong Year

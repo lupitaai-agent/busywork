@@ -714,7 +714,7 @@ noscript:has(> video) + video[data-lazy-poster] { display: none; }
 .offer table td:last-child { white-space: nowrap; }
 .house-card .row-flex { flex-wrap: wrap; margin-top: 10px; }
 @media (max-width: 900px) { .film-row, .film-row.two { grid-template-columns: 1fr; } }
-/* The Wrong Year: the game's next nine levels, a picture each */
+/* The Wrong Year: the game's last nine levels, a picture each */
 .wrong-year { margin-top: 44px; }
 .wrong-year h3.big { margin: 4px 0 8px; font-size: clamp(1.7rem, 3.4vw, 2.5rem); }
 .city-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; max-width: 980px; margin: 22px auto 0; }

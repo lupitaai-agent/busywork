@@ -106,12 +106,12 @@ CARDS = {  # (emoji, kicker, headline, line, product page from the root)
                "Ele cozinha com o que você tem, planeja a sua semana e passa as receitas escritas à mão da família para o seu caderno de receitas."), "kitchen/sal.html"),
     "street3d": ("🎮", tr("Busy Games", "Busy Games", "Busy Games", "Busy Games", "Busy Games", "Busy Games"),
                  tr("Busy Street 3D", "Busy Street 3D", "Busy Street 3D", "Busy Street 3D", "Busy Street 3D", "Busy Street 3D"),
-                 tr("The whole street in 3D: 23 levels in eight worlds, and six friends to swap between. A cozy puzzle adventure for Mac.",
-                    "De hele straat in 3D: 23 levels in acht werelden, en zes vrienden om tussen te wisselen. Een gezellig puzzelavontuur voor Mac.",
-                    "Die ganze Straße in 3D: 23 Level in acht Welten und sechs Freunde, zwischen denen du wechselst. Ein gemütliches Rätselabenteuer für den Mac.",
-                    "Toda la calle en 3D: 23 niveles en ocho mundos y seis amigos entre los que cambiar. Una acogedora aventura de puzles para Mac.",
-                    "Tutta la strada in 3D: 23 livelli in otto mondi e sei amici tra cui scegliere. Un'accogliente avventura a enigmi per Mac.",
-                    "A rua inteira em 3D: 23 fases em oito mundos e seis amigos para alternar. Uma aventura de quebra-cabeças aconchegante para Mac."), "games/busy-street-3d.html"),
+                 tr("The whole street in 3D: 32 levels, eight worlds and nine cities, and six friends to swap between. A cozy puzzle adventure for Mac.",
+                    "De hele straat in 3D: 32 levels, acht werelden en negen steden, en zes vrienden om tussen te wisselen. Een gezellig puzzelavontuur voor Mac.",
+                    "Die ganze Straße in 3D: 32 Level, acht Welten und neun Städte, und sechs Freunde, zwischen denen du wechselst. Ein gemütliches Rätselabenteuer für den Mac.",
+                    "Toda la calle en 3D: 32 niveles, ocho mundos y nueve ciudades, y seis amigos entre los que cambiar. Una acogedora aventura de puzles para Mac.",
+                    "Tutta la strada in 3D: 32 livelli, otto mondi e nove città, e sei amici tra cui scegliere. Un'accogliente avventura a enigmi per Mac.",
+                    "A rua inteira em 3D: 32 fases, oito mundos e nove cidades, e seis amigos para alternar. Uma aventura de quebra-cabeças aconchegante para Mac."), "games/busy-street-3d.html"),
 }
 FOLDER_CARD = {"business": "olaf", "growth": "ivy", "home": "juno", "rentals": "wren", "kitchen": "sal", "games": "street3d"}
 NO_CARD = {"index.html", "olaf.html", "ivy.html", "juno.html", "wren.html", "sal.html", "download.html", "tools.html", "workshop.html",

@@ -2,6 +2,19 @@
  "about": "What changed in Busy, newest first. build.py makes the What's new page (updates.html) and the RSS feed (feed.xml) from it. Add each release here when it goes out, with the day it goes out as its date. An item is a sentence, or [a name, a sentence] for one new thing.",
  "updates": [
   {
+   "version": "Games",
+   "id": "street-final",
+   "date": "2026-12-01",
+   "title": "Busy Street, the final version: the Wrong Year is out, in 2D and in 3D",
+   "items": [
+    "The Wrong Year is in both games: nine cities to put right, from Istanbul in 1555 to Tokyo today, each built on a true story.",
+    "Busy Street 3D has 32 levels: the street, eight worlds and nine cities. It is for Mac, and free until 1 March 2027.",
+    "Busy Street: Tuck's Errand, version 1.2.0, has 24 levels: the street, nine worlds and nine cities. Six are free in your browser; the full game is for Mac and Windows.",
+    "The people of the cities are their own figures now, and every level was tested again.",
+    "These are the final versions of both games."
+   ]
+  },
+  {
    "version": "2.1",
    "date": "2026-11-17",
    "title": "Busy Home 2.1: for a household of any size",
