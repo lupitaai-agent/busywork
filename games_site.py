@@ -23,7 +23,7 @@ EN = {
     "get3d": "Get Busy Street 3D · $3.99",
     "get3d_free": "Get Busy Street 3D free",
     "g3_f7_free": "Free until 1 March 2027, to celebrate Meshy's Z-Axis Awards; then $3.99 once, with free updates.",
-    "g3_a1_free": "Until 1 March 2027, yes: it is free on itch.io to celebrate Meshy's Z-Axis Awards, and once you have it, it stays yours. After that it costs $3.99 once. Its 2D sister game, Tuck's Errand, has six levels you can play free in your browser.",
+    "g3_a1_free": "Until 1 March 2027, yes: it is free on itch.io to celebrate Meshy's Z-Axis Awards, and once you have it, it stays yours. After that it costs $3.99 once. Its 2D sister game, Tuck's Errand, is free on itch.io until then too, and six of its levels play free in your browser.",
     "play2d": "▶ Play Tuck's Errand free",
     "more_h": "More from Busy Street",
     "trailer": "Watch the trailer",
@@ -277,7 +277,7 @@ def pages(ctx: dict) -> list:
     e, SITE = ctx["e"], ctx["SITE"]
     pre = "../"
     out = []
-    promo = ctx.get("promo3d")  # free until 1 March 2027 (build.py PROMO_3D): the promo's own words
+    promo = ctx.get("promo3d")  # free until 1 March 2027 (build.py PROMO_3D, both games): the promo's own words
     swap = {"get3d": "get3d_free", "g3_f7": "g3_f7_free", "g3_a1": "g3_a1_free"} if promo else {}
     t = lambda k: e(EN[swap.get(k, k)])
     itch3d, itch2d = ctx["street3d_url"], ctx["tuck_url"]
