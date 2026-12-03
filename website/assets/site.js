@@ -137,6 +137,41 @@
     } else films.forEach(poster);
   }
 
+  // ---------- the company film on the homepage (build.py films_block) ----------
+  // Its picture and a play button; a press puts YouTube's player in that place (youtube-nocookie.com), with the film in
+  // the page's language, and it plays. Nothing of YouTube loads before the press. "Watch the film" in the header goes
+  // down to it and starts it (the header's card is redrawn by the street, so that click is caught on the document).
+  const ytLang = (document.documentElement.lang || 'en').toLowerCase();
+  const ytId = (fig) => {
+    const ids = {};
+    fig.dataset.yt.split(' ').forEach((p) => { const [k, v] = p.split('='); ids[k] = v; });
+    return ids[ytLang] || ids[ytLang.split('-')[0]] || ids.en;
+  };
+  // i18n: skip (the player's address and permissions are code, not words)
+  const ytPlay = (fig) => {
+    const cover = $('[data-yt-play]', fig);
+    if (!cover) return;
+    const f = document.createElement('iframe');
+    f.src = 'https://www.youtube-nocookie.com/embed/' + ytId(fig) + '?autoplay=1&rel=0&playsinline=1&hl=' + ytLang;
+    f.title = cover.getAttribute('aria-label') || 'Busy';
+    f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    f.allowFullscreen = true;
+    cover.replaceWith(f);
+  };
+  // i18n: end
+  $$('[data-yt]').forEach((fig) => {
+    const watch = $('[data-yt-watch]', fig), cover = $('[data-yt-play]', fig);
+    if (watch) watch.href = 'https://www.youtube.com/watch?v=' + ytId(fig);
+    if (cover) cover.addEventListener('click', () => ytPlay(fig));
+  });
+  document.addEventListener('click', (ev) => {
+    const go = ev.target.closest && ev.target.closest('[data-yt-go]'), fig = go && $('[data-yt]');
+    if (!fig) return;
+    ev.preventDefault();
+    $('.yt-frame', fig).scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'center' });
+    ytPlay(fig);
+  });
+
   const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('shown'); io.unobserve(e.target); } }), { threshold: .15 });
   $$('.reveal').forEach((el) => io.observe(el));
 

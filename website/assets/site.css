@@ -937,3 +937,47 @@ ol.facts.steps{list-style:decimal;padding-left:22px}
 .consent-buttons{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:6px}
 .linklike{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .product-card h2{margin:4px 0 6px}
+
+/* The company film on the homepage (build.py films_block, 3 December 2026): its picture and a play button until
+   it is pressed; then YouTube's player (youtube-nocookie.com) takes the same place. site.js does the swap. */
+.yt-film { max-width: 1040px; margin: 30px auto 0; }
+.yt-frame { position: relative; aspect-ratio: 16 / 9; border: 3px solid var(--border); border-radius: 22px; overflow: hidden; background: #1E1B2E; box-shadow: 8px 8px 0 var(--shadow-c); }
+.yt-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.yt-cover { position: absolute; inset: 0; display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; color: var(--sun); }
+.yt-cover img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .6s cubic-bezier(.2, .8, .2, 1), filter .3s; }
+.yt-cover::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 50% 52%, rgba(30, 27, 46, 0) 30%, rgba(30, 27, 46, .35) 100%); pointer-events: none; }
+.yt-btn { position: absolute; left: 50%; top: 50%; z-index: 1; width: clamp(64px, 11vw, 104px); height: clamp(64px, 11vw, 104px); transform: translate(-50%, -50%); filter: drop-shadow(4px 4px 0 #1E1B2E); transition: transform .2s cubic-bezier(.3, 1.4, .5, 1); }
+.yt-btn svg { width: 100%; height: 100%; display: block; }
+.yt-btn circle { stroke: #1E1B2E; stroke-width: 3; }
+.yt-time { position: absolute; right: 14px; bottom: 14px; z-index: 1; padding: 4px 10px; border: 2px solid #1E1B2E; border-radius: 999px; background: #FBF7EE; color: #1E1B2E; font-weight: 800; font-size: .9rem; }
+.yt-cover:hover img, .yt-cover:focus-visible img { transform: scale(1.03); }
+.yt-cover:hover .yt-btn, .yt-cover:focus-visible .yt-btn { transform: translate(-50%, -50%) scale(1.08); }
+.yt-cover:focus-visible { outline: 4px solid var(--sun); outline-offset: -8px; }
+.yt-film figcaption { margin-top: 16px; text-align: center; color: var(--ink-2); font-size: .95rem; }
+.yt-film figcaption a { margin-left: 6px; font-weight: 750; white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .yt-cover img, .yt-btn { transition: none; } }
+@media (max-width: 760px) { .yt-frame { border-radius: 16px; box-shadow: 5px 5px 0 var(--shadow-c); } .yt-time { right: 10px; bottom: 10px; font-size: .8rem; } }
+
+/* In the header: the way to the film, under the two buttons */
+.house-watch { margin: 8px 0 0; }
+.house-watch a { display: inline-flex; align-items: center; gap: 8px; font-weight: 800; color: var(--ink); text-decoration: none; }
+.house-watch a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.house-watch-play { display: inline-grid; place-items: center; width: 26px; height: 26px; padding-left: 2px; border: 2px solid var(--border); border-radius: 50%; background: var(--sun); color: #1E1B2E; font-size: .68rem; box-shadow: 2px 2px 0 var(--shadow-c); }
+.house-watch-time, .suite-film-time { color: var(--ink-2); font-weight: 700; }
+
+/* The app cards: the whole card opens the app's page (its title's link covers the card); the film link sits on top */
+.suite { position: relative; }
+.suite h3 a { color: inherit; text-decoration: none; }
+.suite h3 a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; z-index: 0; }
+.suite h3 a:focus-visible { outline: none; }
+.suite:has(h3 a:focus-visible) { outline: 3px solid var(--ink); outline-offset: 4px; }
+.suite-film { position: relative; z-index: 1; align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; margin-top: auto; padding: 5px 12px; border: 2px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--ink); font-weight: 800; font-size: .88rem; text-decoration: none; box-shadow: 2px 2px 0 var(--shadow-c); transition: transform .15s; }
+.suite-film:hover { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--shadow-c); }
+.suite-film + .foot { margin-top: 0; }
+.suite .foot { position: relative; z-index: 1; pointer-events: none; }
+
+/* Busy Street on the home and pricing pages: its doors, without the trailers (they are on the Games page) */
+.street-doors { margin-top: 24px; gap: 10px; flex-wrap: wrap; }
+.street-promo { margin: 18px auto 0 !important; max-width: 640px; font-weight: 800; text-wrap: balance; }
+#busy-street .street-doors ~ .film-more { margin: 14px auto 50px; }
+.film-band .lead { text-wrap: balance; }

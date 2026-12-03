@@ -1947,21 +1947,26 @@ def film_video(key: str, prefix: str) -> str:
             f'aria-label="{e(x["name"])}: a short film"></video>')
 
 
+# The company film (3 December 2026): the five apps, their experts and Busy Street, on YouTube in six languages
+# (film-company/youtube/links.json). The homepage shows its picture with a play button; only a press loads YouTube's
+# player, from youtube-nocookie.com (site.js picks the page's language). Each app's own film is on its own page.
+COMPANY_FILM = {"en": "1SZcPrRtceA", "nl": "wQW2iZehVwI", "de": "56zLPE9qt2Q", "es": "u4XT3pMH7ic", "it": "ZOQwbsKHuek", "pt-br": "Sl2nuPeytMA"}
+COMPANY_FILM_LENGTH = "1:16"
+
+
 def films_block(prefix: str) -> str:
-    """The home page's films: the apps at work, each with its two doors (free, and with its expert) and, under the
-    expert's door, the one line about Claude. Busy Kitchen's free door opens it in the browser: it has no installer."""
-    get = "⬇️ Download free"
-    rows = (("olaf", "business/download.html", get, "Be the name people think of first: your brand, your marketing and your daily operations in one place."),
-            ("ivy", "growth/index.html#get", get, "Know what you’re worth, and say it well: at your review, for your raise and for your next job."),
-            ("juno", "home/index.html#get", get, "Get your evenings back: the contracts, the letters and the dates, taken care of."),
-            *([("wren", "rentals/index.html#get", get, "Be the landlord people hope for: every date, deposit and letter, in order.")] if RENTALS_LIVE and (SITE / "assets" / "films" / "busy-rentals.mp4").exists() else []),
-            *([("sal", "app/kitchen.html", "🍳 Open it in your browser", f"Bring the world to your table: {KITCHEN_DISHES} dishes from six kitchens, matched to what is in your fridge.")] if KITCHEN_LIVE and (SITE / "assets" / "films" / "busy-kitchen.mp4").exists() else []))
-    cards = "".join(f'<article class="card film-card reveal pop">{film_video(k, prefix)}<h3>{e(PRODUCTS[k]["suite"])}</h3><p>{e(line)}</p>'
-                    f'<div class="row-flex"><a class="btn" href="{prefix}{free}">{label}</a>{itch_button(k, "With " + PRODUCTS[k]["who"])}</div>{claude_small("in-film")}</article>' for k, free, label, line in rows)
+    """The home page's film: the company film, wide and on its own, played from YouTube after a press."""
+    ids = " ".join(f"{k}={v}" for k, v in COMPANY_FILM.items())
+    play = ('<svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><circle cx="32" cy="32" r="31" fill="currentColor"/>'
+            '<path d="M26 20l20 12-20 12z" fill="#1E1B2E"/></svg>')
     return f"""<section class="section film-band" id="films"><div class="wrap">
-    <div class="center reveal"><h2 class="big">See Busy at work</h2><p class="lead">{"A short film each." if RENTALS_LIVE else "Half a minute each."} Every app is free. Its expert does the work for you, for a few dollars, once.</p></div>
-    <div class="film-row">{cards}</div>
-    <p class="center film-note">{claude_small()}</p>
+    <div class="center reveal"><h2 class="big">See Busy at work</h2><p class="lead">Five free apps, the experts who do the work for you, and a game to play. In just over a minute.</p></div>
+    <figure class="yt-film reveal" data-yt="{ids}">
+      <div class="yt-frame"><button type="button" class="yt-cover" data-yt-play aria-label="Play the film about Busy ({COMPANY_FILM_LENGTH})">
+        <img src="{prefix}assets/films/busy-film.jpg" alt="" width="1600" height="900" loading="lazy">
+        <span class="yt-btn">{play}</span><span class="yt-time" aria-hidden="true">▶ {COMPANY_FILM_LENGTH}</span></button></div>
+      <figcaption>Plays from YouTube when you press play. <a class="out" data-yt-watch href="https://www.youtube.com/watch?v={COMPANY_FILM["en"]}" target="_blank" rel="noopener">Watch on YouTube <span aria-hidden="true">↗</span></a></figcaption>
+    </figure>
   </div></section>"""
 
 
@@ -1996,15 +2001,24 @@ WRONG_YEAR = (("istanbul", "Istanbul, 1555"), ("amsterdam", "Amsterdam, 1637"), 
               ("london", "London, 1908"), ("newyork", "New York, 1931"), ("berlin", "Berlin, 1989"), ("tokyo", "Tokyo, today"))   # the game's last nine levels, the Wrong Year: a picture each, from the game
 
 
-def street_block(prefix: str, wrap: bool = True) -> str:
-    """Busy Street, the game: free to try, cheap to own. On the home page and at the top of Busy Games."""
-    inner = f"""<div class="center reveal"><h2 class="big">Busy Street, the game</h2><p class="lead">The Red Tape has crept over Busy Street, and Tuck only went out to get a stamp back. Play six levels free. Then go on: nine worlds and nine cities, in 2D and in 3D.</p></div>
-    <div class="film-row two">
-      <article class="card film-card reveal pop">{film_video("tuck", prefix)}<h3>Busy Street: Tuck's Errand</h3><p>A puzzle platformer. Six levels are free; the full game has 24, in six languages, for Mac and Windows.</p>{f'<p><b>{e(PROMO_2D_LINE)}</b></p>' if PROMO_3D else ""}
+def street_block(prefix: str, wrap: bool = True, films: bool = True) -> str:
+    """Busy Street, the game: free to try, cheap to own. At the top of Busy Games with its two trailers; on the home and
+    pricing pages without them (the films live on the Games page), with the same doors."""
+    promo = lambda line: f'<p><b>{e(line)}</b></p>' if PROMO_3D else ""
+    if films:
+        middle = f"""<div class="film-row two">
+      <article class="card film-card reveal pop">{film_video("tuck", prefix)}<h3>Busy Street: Tuck's Errand</h3><p>A puzzle platformer. Six levels are free; the full game has 24, in six languages, for Mac and Windows.</p>{promo(PROMO_2D_LINE)}
         <div class="row-flex"><a class="btn" href="{prefix}games/tucks-errand.html">▶ Play six levels free</a>{itch_button("tuck", "The full game")}</div></article>
-      <article class="card film-card reveal pop">{film_video("street3d", prefix)}<h3>Busy Street 3D</h3><p>A puzzle adventure: 32 levels, eight worlds and nine cities, in six languages. For Mac with Apple silicon.</p>{f'<p><b>{e(PROMO_3D_LINE)}</b></p>' if PROMO_3D else ""}
+      <article class="card film-card reveal pop">{film_video("street3d", prefix)}<h3>Busy Street 3D</h3><p>A puzzle adventure: 32 levels, eight worlds and nine cities, in six languages. For Mac with Apple silicon.</p>{promo(PROMO_3D_LINE)}
         <div class="row-flex">{itch_button("street3d", "Get it")}</div></article>
-    </div>
+    </div>"""
+    else:
+        middle = (f'<div class="row-flex center-flex reveal street-doors"><a class="btn btn-primary" href="{prefix}games/tucks-errand.html">▶ Play six levels free</a>'
+                  f'{itch_button("tuck", "The full game", primary=False)}{itch_button("street3d", "Busy Street 3D", primary=False)}</div>'
+                  + (f'<p class="center street-promo reveal">{e(PROMO_3D_LINE)}</p>' if PROMO_3D else "")
+                  + f'<p class="center film-more reveal"><a href="{prefix}games/index.html#busy-street">▶ The trailers, on Busy Games →</a></p>')
+    inner = f"""<div class="center reveal"><h2 class="big">Busy Street, the game</h2><p class="lead">The Red Tape has crept over Busy Street, and Tuck only went out to get a stamp back. Play six levels free. Then go on: nine worlds and nine cities, in 2D and in 3D.</p></div>
+    {middle}
     <div class="center reveal wrong-year"><p class="kicker">Out now, in 2D and in 3D</p><h3 class="big">The Wrong Year</h3>
       <p class="lead">The stamp came down on the wrong date, nine times. Nine cities to put right, from Istanbul in 1555 to Tokyo today, each with its own music.</p></div>
     <div class="city-row reveal">{"".join(f'<figure><img src="{prefix}assets/films/wrong-year/{c}.jpg" alt="{e(n)}" loading="lazy" width="640" height="360"><figcaption>{e(n)}</figcaption></figure>' for c, n in WRONG_YEAR)}</div>"""
@@ -2105,7 +2119,7 @@ def pricing_page(tools: list) -> str:
         <p class="fine">If you already pay for Claude, the expert's price is all you pay. With an API key you pay Anthropic for what you use. The free app is complete on its own. <a href="claude-key.html">How the expert connects to your Claude →</a></p></article>
     </div>
   </div></section>
-  {street_block("")}
+  {street_block("", films=False)}
   <section class="section" id="faq"><div class="wrap"><div class="center reveal"><h2 class="big">Questions</h2></div><div class="faq reveal">{faq}</div></div></section>
 </main>
 {footer("", tools)}
@@ -2774,12 +2788,19 @@ def wren_page(tools: list) -> str:
     return expert_page("wren", tools)
 
 
+def suite_film(page: str, film: str) -> str:
+    """Under a suite card on the homepage: the way to its film, which plays on the suite's own page."""
+    s = FILM_SECONDS.get(film, 30)
+    return f'<a class="suite-film" href="{page}#film"><span aria-hidden="true">▶</span> Watch the film <span class="suite-film-time">{s // 60}:{s % 60:02d}</span></a>'
+
+
 def rentals_suite_card() -> str:
-    return (f'<a class="card suite reveal pop" href="rentals/" style="--c:var(--sky);transition-delay:.2s">\n'
-            f'          <span class="e">🔑</span><h3>Busy Rentals</h3><span class="d">{e(RENTALS_PROMISE)}</span>\n'
+    return (f'<article class="card suite reveal pop" style="--c:var(--sky);transition-delay:.2s">\n'
+            f'          <span class="e">🔑</span><h3><a href="rentals/">Busy Rentals</a></h3><span class="d">{e(RENTALS_PROMISE)}</span>\n'
             f'          <ul><li>Every certificate and deposit, with its date</li><li>England, the Netherlands and Germany built in</li><li>Rent, letters and the tax year</li></ul>\n'
+            f'          {suite_film("rentals/", "busy-rentals")}\n'
             f'          <span class="foot"><span class="chip chip-sky">New · {len(RENTALS_TOOLS)} tools</span><span class="expert-chip wren"><img src="assets/wren-mark.svg" alt="" width="20" height="20">With Wren · {WREN["price"]}</span></span>\n'
-            f'        </a>')
+            f'        </article>')
 
 
 def rentals_expert_card() -> str:
@@ -3214,11 +3235,12 @@ def kitchen_page(tools: list) -> str:
 
 
 def kitchen_suite_card() -> str:
-    return (f'<a class="card suite reveal pop" href="kitchen/" style="--c:var(--sun);transition-delay:.25s">\n'
-            f'          <span class="e">🍳</span><h3>Busy Kitchen</h3><span class="d">{e(KITCHEN_PROMISE)}</span>\n'
+    return (f'<article class="card suite reveal pop" style="--c:var(--sun);transition-delay:.25s">\n'
+            f'          <span class="e">🍳</span><h3><a href="kitchen/">Busy Kitchen</a></h3><span class="d">{e(KITCHEN_PROMISE)}</span>\n'
             f'          <ul><li>{KITCHEN_DISHES} dishes from six kitchens</li><li>Matched to what is in your fridge</li><li>A recipe for every dish, in six languages</li></ul>\n'
+            f'          {suite_film("kitchen/", "busy-kitchen")}\n'
             f'          <span class="foot"><span class="chip chip-sun">New · {len(KITCHEN_TOOLS)} tools</span><span class="expert-chip sal">🧂 With Sal · {SAL["price"]}</span></span>\n'
-            f'        </a>')
+            f'        </article>')
 
 
 def kitchen_expert_card() -> str:
@@ -3473,6 +3495,7 @@ def street_card(s: dict) -> str:
                 '<h1>Busy with what matters.</h1>'
                 f'<p>{APPS_COUNT.capitalize() if GROWTH_LIVE and HOME_LIVE else "Three"} free apps for {what}. The boring part made easy, or done for you by an expert. Everything stays in your own folder.</p>'
                 f'<p class="row-flex"><a class="btn btn-primary" href="#suites">🧰 Explore the apps</a><a class="btn" href="#offer">With an expert, from {FROM_PRICE}</a></p>'
+                f'<p class="house-watch"><a href="#films" data-yt-go><span class="house-watch-play" aria-hidden="true">▶</span> Watch the film <span class="house-watch-time">{COMPANY_FILM_LENGTH}</span></a></p>'
                 '<p class="house-task">👉 Tap a building to look inside, or a lit window upstairs.</p>'
                 '<div class="house-result" data-result hidden></div>')
     return (f'<p class="kicker">{e(s["kicker"])}</p><h2>{e(s["h"])}</h2><p>{e(s["p"])}</p><p class="house-task">👉 {e(s["task"])}</p>'
@@ -3594,7 +3617,7 @@ def build_pages() -> None:
     (SITE / "pricing.html").write_text(pricing_page(tools))
     put_block(SITE / "index.html", "films", films_block(""))
     put_block(SITE / "index.html", "offer", offer_block(tools, ""))
-    put_block(SITE / "index.html", "street", street_block(""))
+    put_block(SITE / "index.html", "street", street_block("", films=False))
     sync_home_prices()
     (SITE / "press.html").write_text(press_page(tools))
     (SITE / "updates.html").write_text(updates_page(tools))
@@ -3649,8 +3672,8 @@ def build_pages() -> None:
                 text = re.sub(r"<!-- guides -->.*?<!-- /guides -->\n?", "", idx.read_text(), flags=re.S)
                 idx.write_text(text.replace("</main>", block + "\n</main>", 1))
     # Busy Rentals' two cards on the homepage: after Busy Home's, and only while it is live (no empty markers before)
-    put_switched_block(SITE / "index.html", "rentals-suite", rentals_suite_card() if RENTALS_LIVE else "", before=r'<a class="card suite reveal pop" href="games/"')
-    put_switched_block(SITE / "index.html", "kitchen-suite", kitchen_suite_card() if KITCHEN_LIVE else "", before=r'<a class="card suite reveal pop" href="games/"')
+    put_switched_block(SITE / "index.html", "rentals-suite", rentals_suite_card() if RENTALS_LIVE else "", before=r'<!-- games-card -->')
+    put_switched_block(SITE / "index.html", "kitchen-suite", kitchen_suite_card() if KITCHEN_LIVE else "", before=r'<!-- games-card -->')
     put_switched_block(SITE / "index.html", "rentals-expert", rentals_expert_card() if RENTALS_LIVE else "", after=r'<a class="card expert juno .*?</a>')
     put_switched_block(SITE / "index.html", "kitchen-expert", kitchen_expert_card() if KITCHEN_LIVE else "", after=r'<!-- /rentals-expert -->' if RENTALS_LIVE else r'<a class="card expert juno .*?</a>')
     put_block(SITE / "index.html", "trust", trust_lines(""))
