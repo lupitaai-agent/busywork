@@ -549,7 +549,7 @@ a.tool-card .more { display: inline-block; margin-top: 8px; font-weight: 800; co
 .house { --place: #FF8A5B; position: relative; background: #16141F; }
 .house-workshop, .house-parlour, .house-street { --place: #FFC93C; }
 .house-glasshouse { --place: #2FD18C; }
-.house-view { position: relative; overflow: hidden; height: min(calc(100svh - 70px), 60vw); min-height: 380px; background: #16141F; touch-action: pan-y; }
+.house-view { position: relative; overflow: hidden; height: min(72svh, 56vw, 820px); min-height: 380px; background: #16141F; touch-action: pan-y; }
 /* The room's picture fills the view from the first paint (no jump when place.js arrives): cut like a cover, on the part
    of the room build.py worked out (object-position on the <img>); place.js then moves the cut, never the box. */
 .house-plate { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; user-select: none; -webkit-user-drag: none; transition: opacity .2s; }
@@ -575,8 +575,8 @@ a.tool-card .more { display: inline-block; margin-top: 8px; font-weight: 800; co
 .house-hud { position: absolute; left: 16px; top: 16px; z-index: 3; display: flex; gap: 10px; align-items: center; padding: 6px 14px; border-radius: 999px;
   background: rgba(22, 20, 31, .72); color: #fff; font-size: .92rem; backdrop-filter: blur(6px); }
 .house-hud span { opacity: .7; }
-.house-card { position: absolute; left: 24px; bottom: 84px; z-index: 4; width: min(430px, calc(100% - 48px)); max-height: calc(100% - 170px); overflow: auto; padding: 20px 22px; }
-.house-card h1 { font-size: clamp(2rem, 4vw, 3rem); margin: 8px 0 6px; letter-spacing: -.03em; }
+.house-card { position: absolute; left: 24px; bottom: 84px; z-index: 4; width: min(380px, calc(100% - 48px)); max-height: calc(100% - 170px); overflow: auto; padding: 16px 18px; }
+.house-card h1 { font-size: clamp(1.7rem, 3vw, 2.5rem); margin: 6px 0 6px; letter-spacing: -.03em; }
 .house-card h2 { font-size: 1.5rem; margin: 2px 0 6px; }
 .house-card p { margin: 0 0 10px; color: var(--ink-2); }
 .house-card .row-flex { gap: 10px; }
@@ -613,7 +613,7 @@ a.tool-card .more { display: inline-block; margin-top: 8px; font-weight: 800; co
 .house-street .house-decal[data-decal="sign"] { color: #1E1B2E; font-size: calc(var(--h) * .62); }
 .house-street .house-decal[data-decal="plaque"] { color: #F3E9D2; font-size: calc(var(--h) * .55); font-weight: 800; }
 .house-street .house-decal[data-decal="homesign"] { color: #FBF7EE; font-size: calc(var(--h) * .6); }
-.house-street .house-card h1 { font-size: clamp(2.1rem, 4.2vw, 3.3rem); line-height: 1; }
+.house-street .house-card h1 { font-size: clamp(1.8rem, 3.4vw, 2.7rem); line-height: 1; }
 .house-street .house-card h1 .swap span { box-shadow: 4px 4px 0 var(--shadow-c); }
 
 .mini { display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 3%; width: 90%; height: 90%; }

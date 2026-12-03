@@ -1574,7 +1574,7 @@ def games_hub() -> str:
 <body class="site app-sun" data-hub>
 {nav("../", explore("../"))}
 <main id="main">
-  {place_html("parlour", PARLOUR_STEPS, parlour_card, "The Puzzle Parlour: a tour of Busy Games", decals=PARLOUR_DECALS)}
+  {place_html("parlour", PARLOUR_STEPS, parlour_card, "The Puzzle Parlour: a tour of Busy Games", decals=PARLOUR_DECALS, model="../assets/zip/zip.glb", height=1.3)}
   <div class="wrap">
   <figure class="film film-first reveal" id="film"><video controls playsinline preload="none" poster="../assets/films/busy-games.jpg" src="../assets/films/busy-games.mp4" aria-label="The brain games: a short film"></video><figcaption class="center">The four brain games in 24 seconds. Free, a new puzzle every day. <a href="../films/busy-games.html">The film on its own page →</a></figcaption></figure>
   {street_block("../", wrap=False)}
@@ -3481,7 +3481,7 @@ def street_card(s: dict) -> str:
 
 def street_html() -> str:
     return place_html("street", street_steps(), street_card, "Busy Street: every Busy suite as a building", next_label="Next door →",
-                      decals=STREET_DECALS, root="")
+                      decals=STREET_DECALS, root="", model="assets/tuck/tuck.glb")   # Tuck walks his street (owner, 3 Dec 2026)
 
 
 TUCK_FAQ = [
