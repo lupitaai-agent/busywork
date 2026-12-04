@@ -137,6 +137,10 @@ CARDS = {  # (emoji, kicker, headline, line, product page from the root)
                     "Tutta la strada in 3D: 32 livelli, otto mondi e nove città, e sei amici tra cui scegliere. Un'accogliente avventura a enigmi per Mac.",
                     "A rua inteira em 3D: 32 fases, oito mundos e nove cidades, e seis amigos para alternar. Uma aventura de quebra-cabeças aconchegante para Mac."), "games/busy-street-3d.html"),
 }
+# The card's second button names what it leads to, so the link says where it goes (search engines and screen readers).
+CARD_NAME = {"olaf": "Olaf", "ivy": "Ivy", "juno": "Juno", "wren": "Wren", "sal": "Sal", "street3d": "Busy Street 3D"}
+MORE_ABOUT = tr("More about {n}", "Meer over {n}", "Mehr über {n}", "Más sobre {n}", "Di più su {n}", "Mais sobre {n}")
+
 FOLDER_CARD = {"business": "olaf", "growth": "ivy", "home": "juno", "rentals": "wren", "kitchen": "sal", "games": "street3d"}
 NO_CARD = {"index.html", "olaf.html", "ivy.html", "juno.html", "wren.html", "sal.html", "download.html", "tools.html", "workshop.html",
            "busy-street-3d.html", "characters.html", "worlds.html", "the-wrong-year.html"}
@@ -146,6 +150,8 @@ def words(lang: str) -> dict:
     out = {}
     for v in T.values():
         out[v["en"]] = v[lang]
+    for n in CARD_NAME.values():
+        out[MORE_ABOUT["en"].format(n=n)] = MORE_ABOUT[lang].format(n=n)
     for _, kicker, head, line, _ in CARDS.values():
         for x in (kicker, head, line):
             out[x["en"]] = x[lang]
@@ -176,7 +182,7 @@ def card(key: str, prefix: str, products: dict, e, claude_line) -> str:
     return (f'<!-- card --><section class="section"><div class="wrap"><aside class="card ivy-card product-card" data-card="{key}">'
             f'<span style="font-size:3rem" aria-hidden="true">{emoji}</span><div><p class="kicker">{e(kicker["en"])}</p><h2>{e(head["en"])}</h2><p>{e(line["en"])}</p>'
             f'<p class="row-flex" style="margin-top:12px"><a class="btn btn-primary" href="{p["url"]}" target="_blank" rel="noopener"><span>{e(T["get"]["en"])}</span> · {p["price"]}</a>'
-            f'<a class="btn" href="{prefix}{page}">{e(T["more"]["en"])}</a></p>{claude}</div></aside></div></section><!-- /card -->')
+            f'<a class="btn" href="{prefix}{page}">{e(MORE_ABOUT["en"].format(n=CARD_NAME[key]))}</a></p>{claude}</div></aside></div></section><!-- /card -->')
 
 
 def banner(prefix: str, gtm: str, e) -> str:

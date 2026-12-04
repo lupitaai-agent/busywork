@@ -593,9 +593,11 @@ a.tool-card .more { display: inline-block; margin-top: 8px; font-weight: 800; co
 .house-nav { position: absolute; left: 0; right: 0; bottom: 18px; z-index: 5; display: flex; gap: 14px; align-items: center; justify-content: center; pointer-events: none; }
 .house-nav > * { pointer-events: auto; }
 .house-nav .btn[disabled] { opacity: .45; cursor: default; }
-.house-dots { display: flex; gap: 8px; padding: 8px 12px; border-radius: 999px; background: rgba(22, 20, 31, .72); }
-.house-dots button { width: 12px; height: 12px; padding: 0; border-radius: 50%; border: 2px solid #fff; background: transparent; cursor: pointer; }
-.house-dots button[aria-current="step"] { background: var(--place); border-color: var(--place); }
+.house-dots { display: flex; gap: 2px; padding: 2px 6px; border-radius: 999px; background: rgba(22, 20, 31, .72); }
+/* a 24px button to press (the touch-target size), with the 12px dot drawn inside it */
+.house-dots button { position: relative; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; }
+.house-dots button::before { content: ""; position: absolute; inset: 6px; border-radius: 50%; border: 2px solid #fff; box-sizing: border-box; }
+.house-dots button[aria-current="step"]::before { background: var(--place); border-color: var(--place); }
 /* Decals: what the page draws on the room (a shop sign in your colour, the van's lettering, the poster in the window). */
 .house-decals { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
 .house-decal { position: absolute; display: flex; align-items: center; justify-content: center; overflow: hidden; text-align: center; white-space: nowrap;
@@ -981,3 +983,8 @@ ol.facts.steps{list-style:decimal;padding-left:22px}
 .street-promo { margin: 18px auto 0 !important; max-width: 640px; font-weight: 800; text-wrap: balance; }
 #busy-street .street-doors ~ .film-more { margin: 14px auto 50px; }
 .film-band .lead { text-wrap: balance; }
+
+/* Faint text on the website reaches 4.5:1 contrast on white, cream and the dark bands (the apps keep their own shade in brand.css). */
+:root { --ink-3: #6E6987; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --ink-3: #9A95B4; } }
+:root[data-theme="dark"], .dark-band { --ink-3: #9A95B4; }

@@ -1963,7 +1963,7 @@ def films_block(prefix: str) -> str:
     <div class="center reveal"><h2 class="big">See Busy at work</h2><p class="lead">Five free apps, the experts who do the work for you, and a game to play. In just over a minute.</p></div>
     <figure class="yt-film reveal" data-yt="{ids}">
       <div class="yt-frame"><button type="button" class="yt-cover" data-yt-play aria-label="Play the film about Busy ({COMPANY_FILM_LENGTH})">
-        <img src="{prefix}assets/films/busy-film.jpg" alt="" width="1600" height="900" loading="lazy">
+        <picture><source srcset="{prefix}assets/films/busy-film-800.webp 800w, {prefix}assets/films/busy-film.webp 1600w" sizes="(max-width: 1100px) 92vw, 1040px" type="image/webp"><img src="{prefix}assets/films/busy-film.jpg" alt="" width="1600" height="900" loading="lazy"></picture>
         <span class="yt-btn">{play}</span><span class="yt-time" aria-hidden="true">▶ {COMPANY_FILM_LENGTH}</span></button></div>
       <figcaption>Plays from YouTube when you press play. <a class="out" data-yt-watch href="https://www.youtube.com/watch?v={COMPANY_FILM["en"]}" target="_blank" rel="noopener">Watch on YouTube <span aria-hidden="true">↗</span></a></figcaption>
     </figure>
