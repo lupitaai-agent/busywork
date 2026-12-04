@@ -4059,10 +4059,8 @@ def site_graph(rel: str, title: str) -> dict:
            "disambiguatingDescription": DISAMBIGUATION, "slogan": "Busy with what matters.",
            "logo": {"@type": "ImageObject", "@id": base + "#logo", "url": base + "assets/logo-512.png", "width": 512, "height": 512, "caption": "Busy logo"},
            "image": {"@id": base + "#logo"}}
-    org["sameAs"] = [YOUTUBE, ITCH.rstrip("/")]
-    repo = os.environ.get("GITHUB_REPOSITORY")
-    if repo:
-        org["sameAs"].append(f"https://github.com/{repo}")
+    # The same Busy on YouTube, itch.io and GitHub, so search engines see one brand (a local build names the public repo too).
+    org["sameAs"] = [YOUTUBE, ITCH.rstrip("/"), "https://github.com/" + (os.environ.get("GITHUB_REPOSITORY") or "lupitaai-agent/busywork")]
     page_type = {"about.html": "AboutPage", "business/index.html": "CollectionPage", "business/tools.html": "CollectionPage",
                  "games/index.html": "CollectionPage"}.get(rel, "WebPage")
     page = {"@type": page_type, "@id": url + "#webpage", "url": url, "name": title, "inLanguage": "en", "isPartOf": {"@id": base + WEBSITE_ID},
@@ -4647,6 +4645,34 @@ def hub_addresses() -> None:
                 f.write_text(new)
 
 
+def itch_campaigns() -> None:
+    """Every link from a page of the site to itch.io says where it came from (utm_source=busy.com.ai, and as campaign the
+    page and its language, e.g. kitchen-sal or nl-pricing), so itch.io's analytics show which page sent a buyer. Runs after
+    the translations. A link that already has a query string keeps it and gets the tags added."""
+    link = re.compile(r'href="(https://[a-z0-9-]+\.itch\.io(?:/[^"#?]*)?)(\?[^"#]*)?(#[^"]*)?"')
+    rels = [f.relative_to(SITE).as_posix() for f in site_pages()]
+    for lang in ["en"] + list(I18N.LANGS):
+        for rel in rels:
+            f = SITE / rel if lang == "en" else SITE / lang / rel
+            if not f.exists():
+                continue
+            slug = rel[:-len(".html")].replace("/index", "").replace("/", "-")
+            slug = "home" if slug == "index" else slug
+            camp = slug if lang == "en" else f"{lang}-{slug}"
+            t = f.read_text()
+
+            def tag(m):
+                q = m.group(2) or ""
+                if "utm_source=" in q:
+                    return m.group(0)
+                extra = f"utm_source=busy.com.ai&amp;utm_medium=referral&amp;utm_campaign={camp}"
+                q = (q + "&amp;" + extra) if q else "?" + extra
+                return f'href="{m.group(1)}{q}{m.group(3) or ""}"'
+            new = link.sub(tag, t)
+            if new != t:
+                f.write_text(new)
+
+
 def short_description(text: str, limit: int = 160) -> str:
     """A description that fits a search result: whole sentences up to the limit, or whole words and an ellipsis."""
     if len(text) <= limit:
@@ -4864,6 +4890,7 @@ def main() -> None:
     hub_addresses()
     webp_pictures()
     translate_site()
+    itch_campaigns()
     settle_dates()
     leak_check()
 

@@ -77,6 +77,8 @@ What it does:
 - Continue: Pick up yesterday’s task again with one click.
 
 Questions:
+- How do I bill my hours to a client? Press ‘Make the invoice’. Every billable hour for that client that is not billed yet lands on a draft invoice at the right rate, one line per session. Check it and send it.
+- Is the time tracker really free? Yes. No trial, no limit on clients or hours, no account.
 - Can I set a different rate per client? Yes, in the Client Book. Entries without their own rate use the client’s, then your normal rate.
 - Does it track my screen or apps? No. It only counts what you start and stop.
 - Can I track time on a project task? Yes. Open a card on the Project Board and press ‘Track time on this’.
@@ -141,7 +143,7 @@ Questions:
 
 ## Project Board
 
-Drag your to-dos from “ugh” to “done”. One board per project, four columns, checklists in every card, and confetti every time something’s finished.
+Drag your to-dos from “ugh” to “done”. A free kanban board: one board per project, four columns, checklists in every card, and confetti every time something’s finished.
 
 Page: https://busy.com.ai/business/board.html
 
@@ -154,6 +156,7 @@ What it does:
 - Clear done: Tidy up in one click, with undo.
 
 Questions:
+- Is this kanban board really free? Yes. No trial, no limit on boards or cards, no account.
 - Can I use it with my team? Share your business folder through Google Drive and everyone sees the same boards.
 - Is there a timeline or Gantt view? Yes, in the Project Planner: the same projects and cards, with milestones, a timeline you drag, who does what and the workload per person.
 - Does it work with the keyboard? Yes. N adds a card, / filters, ⌘K finds any card.

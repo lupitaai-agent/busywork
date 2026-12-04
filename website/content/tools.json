@@ -239,6 +239,14 @@
     ],
     "faq": [
       [
+        "How do I bill my hours to a client?",
+        "Press ‘Make the invoice’. Every billable hour for that client that is not billed yet lands on a draft invoice at the right rate, one line per session. Check it and send it."
+      ],
+      [
+        "Is the time tracker really free?",
+        "Yes. No trial, no limit on clients or hours, no account."
+      ],
+      [
         "Can I set a different rate per client?",
         "Yes, in the Client Book. Entries without their own rate use the client’s, then your normal rate."
       ],
@@ -520,9 +528,9 @@
     "emoji": "🗂️",
     "color": "teal",
     "title": "Free kanban board for small teams",
-    "description": "A playful kanban board: drag cards from to-do to done, add checklists and due dates, and track time on any card. Free and private.",
+    "description": "A free kanban board: drag cards from to-do to done, add checklists and due dates, and track time on any card. Private, with no account.",
     "h1": "Drag your to-dos from “ugh” to “done”.",
-    "lead": "One board per project, four columns, checklists in every card, and confetti every time something’s finished.",
+    "lead": "A free kanban board: one board per project, four columns, checklists in every card, and confetti every time something’s finished.",
     "features": [
       [
         "🖱️",
@@ -577,6 +585,10 @@
       "Notes with links and details"
     ],
     "faq": [
+      [
+        "Is this kanban board really free?",
+        "Yes. No trial, no limit on boards or cards, no account."
+      ],
       [
         "Can I use it with my team?",
         "Share your business folder through Google Drive and everyone sees the same boards."

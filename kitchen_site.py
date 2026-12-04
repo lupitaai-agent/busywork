@@ -42,10 +42,10 @@ T = {
     "k_desc": {"en": "{label}: {n} dishes people cook at home and on feast days, with where each comes from, when it is eaten and its story. A free recipe for every dish in Busy Kitchen.",
                "nl": "{label}: {n} gerechten die mensen thuis en op feestdagen koken, met waar elk vandaan komt, wanneer het gegeten wordt en het verhaal erachter. Een gratis recept voor elk gerecht in Busy Kitchen.",
                "de": "{label}: {n} Gerichte, die man zu Hause und an Festtagen kocht, mit Herkunft, Anlass und Geschichte. Ein kostenloses Rezept für jedes Gericht in Busy Kitchen.",
-               "es": "{label}: {n} platos que se cocinan en casa y en las fiestas, con su origen, cuándo se comen y su historia. Una receta gratis para cada plato en Busy Kitchen.",
+               "es": "{label}: {n} platos que se preparan en casa y en las fiestas, con su origen, cuándo se comen y su historia. Una receta gratis para cada plato en Busy Kitchen.",
                "it": "{label}: {n} piatti che si cucinano a casa e nei giorni di festa, con la loro origine, quando si mangiano e la loro storia. Una ricetta gratis per ogni piatto in Busy Kitchen.",
                "pt-br": "{label}: {n} pratos que se cozinham em casa e nos dias de festa, com a origem, quando se comem e a história de cada um. Uma receita grátis para cada prato no Busy Kitchen."},
-    "k_h1": {"en": "{label}: the dishes people cook at home", "nl": "{label}: de gerechten die mensen thuis koken", "de": "{label}: die Gerichte, die man zu Hause kocht", "es": "{label}: los platos que se cocinan en casa", "it": "{label}: i piatti che si cucinano a casa", "pt-br": "{label}: os pratos que se cozinham em casa"},
+    "k_h1": {"en": "{label}: the dishes people cook at home", "nl": "{label}: de gerechten die mensen thuis koken", "de": "{label}: die Gerichte, die man zu Hause kocht", "es": "{label}: los platos que se preparan en casa", "it": "{label}: i piatti che si cucinano a casa", "pt-br": "{label}: os pratos que se cozinham em casa"},
     "kicker": {"en": "Busy Kitchen · the six kitchens", "nl": "Busy Kitchen · de zes keukens", "de": "Busy Kitchen · die sechs Küchen", "es": "Busy Kitchen · las seis cocinas", "it": "Busy Kitchen · le sei cucine", "pt-br": "Busy Kitchen · as seis cozinhas"},
     "say": {"en": "How to say it", "nl": "Hoe je het uitspreekt", "de": "So spricht man es aus", "es": "Cómo se pronuncia", "it": "Come si pronuncia", "pt-br": "Como se pronuncia"},
     "regions": {"en": "Its regions", "nl": "De streken", "de": "Die Regionen", "es": "Sus regiones", "it": "Le regioni", "pt-br": "As regiões"},
@@ -226,7 +226,7 @@ def words(d: dict, lang: str) -> dict:
         put(f"{k['flag']} {lab['en']}", f"{k['flag']} {lab[lang]}")
         for key in ("k_title", "k_desc", "k_h1"):
             tr = t(key, lang, label=lab[lang], n=n)
-            if key == "k_title" and lang == "es":  # Spanish search says "cocina italiana", not "comida italiana"
+            if lang == "es":  # Spanish search says "cocina italiana", not "comida italiana" (title, description and heading)
                 tr = re.sub(r"^Comida ", "Cocina ", tr)
             put(t(key, label=lab["en"], n=n), tr)
         put(t("dishes_h", n=n), t("dishes_h", lang, n=n))

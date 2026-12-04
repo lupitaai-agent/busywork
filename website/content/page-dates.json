@@ -1,11 +1,11 @@
 {
 "_": "Each page: [the fingerprint of its title, description and main content, the date that content last changed]. build.py settle_dates() keeps it; only pages of the last build are listed.",
 "about.html": [
-"4029e2e5415a7f1a",
-"2026-11-24"
+"308b78f5ef71b2ad",
+"2026-12-04"
 ],
 "business/board.html": [
-"7f3ca7e756e35b00",
+"78bb881f9c31b7fb",
 "2026-12-04"
 ],
 "business/brand.html": [
@@ -25,7 +25,7 @@
 "2026-11-15"
 ],
 "business/event-planning-checklist.html": [
-"5d3cbbf55982bb77",
+"f7beab4d25972c07",
 "2026-12-04"
 ],
 "business/expenses.html": [
@@ -77,7 +77,7 @@
 "2026-12-04"
 ],
 "business/time.html": [
-"47e278ed587f2073",
+"cfaa207b6eebd8bc",
 "2026-12-04"
 ],
 "business/tools.html": [
@@ -101,11 +101,11 @@
 "2026-11-16"
 ],
 "de/about.html": [
-"9b6d6d8cdc53fa8a",
-"2026-11-24"
+"be22c35f452009d6",
+"2026-12-04"
 ],
 "de/business/board.html": [
-"36a3ca7314802456",
+"d3e2a9ca6fbce4c2",
 "2026-12-04"
 ],
 "de/business/brand.html": [
@@ -125,7 +125,7 @@
 "2026-11-15"
 ],
 "de/business/event-planning-checklist.html": [
-"8842ad798197235b",
+"1e6139c09b94ee6f",
 "2026-12-04"
 ],
 "de/business/expenses.html": [
@@ -133,8 +133,8 @@
 "2026-12-04"
 ],
 "de/business/index.html": [
-"1ee068ee0bab9a23",
-"2026-11-26"
+"1f68ec002a555af2",
+"2026-12-04"
 ],
 "de/business/invoices.html": [
 "cc0e960d9a8cc835",
@@ -153,11 +153,11 @@
 "2026-11-24"
 ],
 "de/business/payment-reminder-emails.html": [
-"91faa19623bea0cb",
+"2d42338330fd94e3",
 "2026-12-04"
 ],
 "de/business/product-launch-checklist.html": [
-"e808b2a460f8c1aa",
+"cbbcc033c42d6224",
 "2026-12-04"
 ],
 "de/business/projects.html": [
@@ -177,7 +177,7 @@
 "2026-12-04"
 ],
 "de/business/time.html": [
-"18be9d9a0fba2707",
+"e208ed89f9db6405",
 "2026-12-04"
 ],
 "de/business/tools.html": [
@@ -189,7 +189,7 @@
 "2026-12-04"
 ],
 "de/business/website-launch-checklist.html": [
-"cac71c0ad608b45d",
+"da871a0188e7ff75",
 "2026-12-04"
 ],
 "de/claude-key.html": [
@@ -549,11 +549,11 @@
 "2026-12-01"
 ],
 "es/about.html": [
-"9899344974d3fd76",
-"2026-11-24"
+"7e6a0300fb516198",
+"2026-12-04"
 ],
 "es/business/board.html": [
-"bf31d37908024fac",
+"60b2d408638faf8e",
 "2026-12-04"
 ],
 "es/business/brand.html": [
@@ -573,7 +573,7 @@
 "2026-11-15"
 ],
 "es/business/event-planning-checklist.html": [
-"3446a70e5a920dc8",
+"c2b198eb6d4e7588",
 "2026-12-04"
 ],
 "es/business/expenses.html": [
@@ -625,7 +625,7 @@
 "2026-12-04"
 ],
 "es/business/time.html": [
-"d2a954335c8d872a",
+"72e246fe7f1a323d",
 "2026-12-04"
 ],
 "es/business/tools.html": [
@@ -877,7 +877,7 @@
 "2026-12-03"
 ],
 "es/kitchen/british-food.html": [
-"c15e63676363e6e4",
+"93436c91109546dd",
 "2026-12-04"
 ],
 "es/kitchen/christmas-food.html": [
@@ -885,7 +885,7 @@
 "2026-12-04"
 ],
 "es/kitchen/dutch-food.html": [
-"31fcfe2d0915de7c",
+"34e2080978250c7e",
 "2026-12-04"
 ],
 "es/kitchen/food-calendar.html": [
@@ -893,7 +893,7 @@
 "2026-12-04"
 ],
 "es/kitchen/german-food.html": [
-"a435a8b34b73a2fc",
+"882dd53c562d2511",
 "2026-12-04"
 ],
 "es/kitchen/index.html": [
@@ -901,11 +901,11 @@
 "2026-11-26"
 ],
 "es/kitchen/italian-food.html": [
-"46154e19532b0604",
+"9f9e303c7b66e054",
 "2026-12-04"
 ],
 "es/kitchen/portuguese-food.html": [
-"848bfcd2e5087d65",
+"4e4e9e83980727cd",
 "2026-12-04"
 ],
 "es/kitchen/sal.html": [
@@ -913,7 +913,7 @@
 "2026-11-24"
 ],
 "es/kitchen/spanish-food.html": [
-"d0fc958ea0312133",
+"fe05e0d349f7c486",
 "2026-12-04"
 ],
 "es/kitchen/what-to-cook.html": [
@@ -1225,11 +1225,11 @@
 "2026-12-03"
 ],
 "it/about.html": [
-"f3df44ecdcc02fa1",
-"2026-11-24"
+"c10603f7281f8adf",
+"2026-12-04"
 ],
 "it/business/board.html": [
-"55edf59757a62ed2",
+"01f5e34bf40be47f",
 "2026-12-04"
 ],
 "it/business/brand.html": [
@@ -1249,7 +1249,7 @@
 "2026-11-15"
 ],
 "it/business/event-planning-checklist.html": [
-"b81bc05af1c3194b",
+"d16611fdae9ade8a",
 "2026-12-04"
 ],
 "it/business/expenses.html": [
@@ -1301,7 +1301,7 @@
 "2026-12-04"
 ],
 "it/business/time.html": [
-"0215d77620debdd7",
+"44e087683ba1fb11",
 "2026-12-04"
 ],
 "it/business/tools.html": [
@@ -1717,11 +1717,11 @@
 "2026-12-04"
 ],
 "nl/about.html": [
-"b2f00ebd3f4fa4e5",
-"2026-11-24"
+"2c58c3cafee5bae0",
+"2026-12-04"
 ],
 "nl/business/board.html": [
-"23b00a7cdf4bb110",
+"54e7464c1f8932da",
 "2026-12-04"
 ],
 "nl/business/brand.html": [
@@ -1741,7 +1741,7 @@
 "2026-11-15"
 ],
 "nl/business/event-planning-checklist.html": [
-"c3bf290ba58b4da4",
+"ef4e2ec421381cc6",
 "2026-12-04"
 ],
 "nl/business/expenses.html": [
@@ -1793,7 +1793,7 @@
 "2026-12-04"
 ],
 "nl/business/time.html": [
-"904a78132023bf64",
+"995b909522cc970f",
 "2026-12-04"
 ],
 "nl/business/tools.html": [
@@ -2177,11 +2177,11 @@
 "2026-12-04"
 ],
 "pt-br/about.html": [
-"197f5ad9d92b1851",
-"2026-11-24"
+"f0678e45860f6999",
+"2026-12-04"
 ],
 "pt-br/business/board.html": [
-"4380f6d6d6729fe5",
+"58655a74046a96d2",
 "2026-12-04"
 ],
 "pt-br/business/brand.html": [
@@ -2201,7 +2201,7 @@
 "2026-11-15"
 ],
 "pt-br/business/event-planning-checklist.html": [
-"2edeb0628cf8a1c9",
+"aef38e88f925d0e2",
 "2026-12-04"
 ],
 "pt-br/business/expenses.html": [
@@ -2253,7 +2253,7 @@
 "2026-12-04"
 ],
 "pt-br/business/time.html": [
-"f36c9f50a12189b3",
+"39a962debd4e04d4",
 "2026-12-04"
 ],
 "pt-br/business/tools.html": [
@@ -2501,8 +2501,8 @@
 "2026-12-04"
 ],
 "pt-br/index.html": [
-"892ad074ca3b84be",
-"2026-12-03"
+"25a7f34ca69ff06e",
+"2026-12-04"
 ],
 "pt-br/kitchen/british-food.html": [
 "8bde0e251162eb72",

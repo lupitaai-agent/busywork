@@ -364,11 +364,19 @@
         document.cookie = n + '=; Max-Age=0; path=/; domain=' + root;
       });
     };
+    // A first yes reloads the page once. The page was opened with consent denied, so Google counted nothing of the
+    // visit yet; after the reload the yes is set before Google's tag starts (head_tag), and the page view keeps where
+    // the visitor came from (a reload keeps the referrer and the address with its utm_ tags). Without the reload the
+    // visit would only begin on the next page, from busy.com.ai itself, and show as "Direct".
     const set = (v) => {
       try { localStorage.setItem('busy.consent', v); } catch (e) { /* not kept */ }
       box.hidden = true;
-      if (v === 'yes') load();
-      else { gtag('consent', 'update', { analytics_storage: 'denied' }); forget(); if (window.__busyGtm) location.reload(); }
+      if (v === 'yes') {
+        let kept = false;
+        try { kept = localStorage.getItem('busy.consent') === 'yes'; } catch (e) { /* private window */ }
+        if (!window.__busyGtm && kept) { location.reload(); return; }
+        load();
+      } else { gtag('consent', 'update', { analytics_storage: 'denied' }); forget(); if (window.__busyGtm) location.reload(); }
     };
     $$('[data-consent]', box).forEach((b) => b.addEventListener('click', () => set(b.dataset.consent)));
     $$('[data-consent-open]').forEach((b) => b.addEventListener('click', () => { box.hidden = false; $('[data-consent="yes"]', box).focus(); }));
@@ -382,7 +390,7 @@
       if (!a) return;
       const href = a.getAttribute('href'), card = a.closest('[data-card]');
       const place = card ? 'card:' + card.dataset.card : (a.closest('footer') ? 'footer' : 'page');
-      if (/itch\.io/.test(href)) send({ event: 'buy_click', product: href.split('#')[0].split('/').filter(Boolean).pop(), place });
+      if (/itch\.io/.test(href)) send({ event: 'buy_click', product: href.split(/[?#]/)[0].split('/').filter(Boolean).pop(), place });
       else if (/\/downloads\/|releases\/(latest\/)?download|\.(zip|dmg|exe)$/.test(href)) send({ event: 'download_click', file: href.split('/').pop(), place });
       else if (/(^|\/)app\//.test(href)) send({ event: 'open_app', app: href.replace(/^.*app\//, '').split('#')[0], place });
     }, true);

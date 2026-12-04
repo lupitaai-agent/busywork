@@ -20,7 +20,7 @@ Key facts:
 - [Receipts & Expenses](https://busy.com.ai/business/expenses.html): Snap or drop receipts and we file them in your folder, count the VAT you can claim back and make a spreadsheet for your accountant. Free and private.
 - [Money Dashboard](https://busy.com.ai/business/money.html): See profit, VAT to set aside and cash flow at a glance, from your own invoices and receipts. Free, private, no account.
 - [Project Planner](https://busy.com.ai/business/projects.html): Plan client jobs, launches and events: milestones, a drag-and-drop timeline, who does what, risks and a weekly update. Free, private, no account.
-- [Project Board](https://busy.com.ai/business/board.html): A playful kanban board: drag cards from to-do to done, add checklists and due dates, and track time on any card. Free and private.
+- [Project Board](https://busy.com.ai/business/board.html): A free kanban board: drag cards from to-do to done, add checklists and due dates, and track time on any card. Private, with no account.
 - [Document Maker](https://busy.com.ai/business/docs.html): Letters, payment reminders, proposals, price lists, project briefs and simple agreements, with names and addresses filled in and your logo on every PDF. Free.
 - [Brand Kit](https://busy.com.ai/business/brand.html): Turn your logo and colour into a palette, a proper email signature for Gmail, Outlook and Apple Mail, and print-ready business cards with a QR code. Free.
 - [Subscriptions](https://busy.com.ai/business/subscriptions.html): Every monthly and yearly bill in one place: true monthly cost, renewal warnings, a 12-month timeline and one-click expense logging. Free and private.

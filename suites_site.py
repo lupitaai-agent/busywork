@@ -176,6 +176,7 @@ T = {
                 "No app, cada lembrete se preenche com a fatura, o valor e o atraso, e a fatura sabe quando foi enviada."),
     # business: project checklists
     "p_milestones": tr("Milestones", "Mijlpalen", "Meilensteine", "Hitos", "Traguardi", "Marcos"),
+    "p_faq": tr("Good to know", "Goed om te weten", "Gut zu wissen", "Conviene saber", "Buono a sapersi", "Bom saber"),
     "p_steps": tr("Week by week", "Week voor week", "Woche für Woche", "Semana a semana", "Settimana per settimana", "Semana a semana"),
     "p_week": tr("Week {n}", "Week {n}", "Woche {n}", "Semana {n}", "Settimana {n}", "Semana {n}"),
     "p_day": tr("Day {n}", "Dag {n}", "Tag {n}", "Día {n}", "Giorno {n}", "Dia {n}"),
@@ -261,12 +262,32 @@ R_DESC = tr("{title}: certificates and checks, the deposit, raising the rent, ta
             "{title}: certificati e controlli, cauzione, aumento dell'affitto, tasse e l'anno del proprietario, ognuno con la fonte ufficiale. Verificato {date}.",
             "{title}: certificados e vistorias, caução, reajuste do aluguel, impostos e o ano do proprietário, cada um com a fonte oficial. Conferido {date}.")
 PROJECTS = {  # project templates that are checklists people search for
-    "event": ("event-planning-checklist", tr("Event planning checklist: a 6-week plan", "Checklist voor een evenement: een plan in 6 weken", "Checkliste für die Eventplanung: ein Plan in 6 Wochen",
+    "event": ("event-planning-checklist", tr("Event planning checklist: a 6-week plan", "Checklist voor een evenement: een plan in 6 weken", "Checkliste Eventplanung: dein Plan in 6 Wochen",
                                              "Lista para organizar un evento: un plan de 6 semanas", "Lista per organizzare un evento: un piano in 6 settimane", "Lista para organizar um evento: um plano de 6 semanas")),
     "website": ("website-launch-checklist", tr("Website launch checklist: an 8-week plan", "Checklist voor een nieuwe website: een plan in 8 weken", "Checkliste für den Website-Start: ein Plan in 8 Wochen",
                                                 "Lista para lanzar una web: un plan de 8 semanas", "Lista per il lancio di un sito web: un piano in 8 settimane", "Lista para lançar um site: um plano de 8 semanas")),
     "launch": ("product-launch-checklist", tr("Product launch checklist: an 8-week plan", "Checklist voor een productlancering: een plan in 8 weken", "Checkliste für eine Produkteinführung: ein Plan in 8 Wochen",
                                                "Lista para lanzar un producto: un plan de 8 semanas", "Lista per il lancio di un prodotto: un piano in 8 settimane", "Lista para lançar um produto: um plano de 8 semanas")),
+}
+P_FAQ = {  # questions people ask before they plan, on the checklist pages that have them
+    "event": [
+        (tr("How far ahead should I plan an event?", "Hoe ver vooruit plan je een evenement?", "Wie früh sollte ich mit der Eventplanung beginnen?",
+            "¿Con cuánta antelación hay que organizar un evento?", "Con quanto anticipo si organizza un evento?", "Com quanta antecedência devo organizar um evento?"),
+         tr("Six weeks is enough for a workshop, a launch party or a client evening: fix the date and place in week one, send the invitations in week two and use the weeks after for the programme. A bigger event simply starts earlier.",
+            "Zes weken is genoeg voor een workshop, lancering of klantenavond: leg in week één datum en plek vast, verstuur in week twee de uitnodigingen en gebruik de weken daarna voor het programma. Een groter evenement begint gewoon eerder.",
+            "Sechs Wochen reichen für einen Workshop, eine Launch-Party oder einen Kundenabend: Leg in Woche eins Datum und Ort fest, verschick in Woche zwei die Einladungen und nutze die Wochen danach für das Programm. Ein größeres Event beginnt einfach früher.",
+            "Seis semanas bastan para un taller, una presentación o una velada con clientes: fija la fecha y el lugar en la primera semana, envía las invitaciones en la segunda y usa las semanas siguientes para el programa. Un evento más grande simplemente empieza antes.",
+            "Sei settimane bastano per un workshop, una presentazione o una serata con i clienti: fissa data e luogo nella prima settimana, invia gli inviti nella seconda e usa le settimane successive per il programma. Un evento più grande parte semplicemente prima.",
+            "Seis semanas bastam para um workshop, um lançamento ou uma noite com clientes: defina a data e o local na primeira semana, envie os convites na segunda e use as semanas seguintes para o programa. Um evento maior simplesmente começa antes.")),
+        (tr("What belongs on an event planning checklist?", "Wat hoort er op een checklist voor een evenement?", "Was gehört auf eine Checkliste für die Eventplanung?",
+            "¿Qué debe incluir una lista para organizar un evento?", "Cosa va messo in una lista per organizzare un evento?", "O que entra em uma lista para organizar um evento?"),
+         tr("The date, place and budget, the venue and suppliers, the invitations, the programme and materials, a reminder to guests, the day itself and a thank-you afterwards. This checklist has them all, week by week.",
+            "Datum, plek en budget, de locatie en leveranciers, de uitnodigingen, het programma en materiaal, een herinnering aan gasten, de dag zelf en een bedankje achteraf. Deze checklist heeft ze allemaal, week voor week.",
+            "Datum, Ort und Budget, Location und Dienstleister, die Einladungen, Programm und Material, eine Erinnerung an die Gäste, der Tag selbst und ein Dankeschön danach. Diese Checkliste hat alles, Woche für Woche.",
+            "La fecha, el lugar y el presupuesto, el local y los proveedores, las invitaciones, el programa y los materiales, un recordatorio a los invitados, el día en sí y un agradecimiento después. Esta lista lo tiene todo, semana a semana.",
+            "Data, luogo e budget, la sede e i fornitori, gli inviti, il programma e i materiali, un promemoria agli ospiti, il giorno stesso e un ringraziamento dopo. Questa lista ha tutto, settimana per settimana.",
+            "Data, local e orçamento, o espaço e os fornecedores, os convites, o programa e os materiais, um lembrete aos convidados, o dia em si e um agradecimento depois. Esta lista tem tudo, semana a semana.")),
+    ],
 }
 P_DESC = tr("{title}, step by step: {about} Free, and in the app it becomes a timeline with your own dates.",
             "{title}, stap voor stap: {about} Gratis, en in de app wordt het een tijdlijn met je eigen datums.",
@@ -396,6 +417,8 @@ def words(d: dict, lang: str) -> dict:
             put(t("p_oneday") if n == 1 else t("p_days", n=n), t("p_oneday", lang) if n == 1 else t("p_days", lang, n=n))
         for m in x["milestones"]:
             put(t("p_day", n=m[1]), t("p_day", lang, n=m[1]))
+        for q, a in P_FAQ.get(tid, []):
+            put(q["en"], q[lang]); put(a["en"], a[lang])
     return out
 
 
@@ -511,7 +534,8 @@ def pages(d: dict, ctx: dict) -> dict:
             ms = facts([f'<li><b>{e(t("p_day", n=mm[1]))}</b> {e(mm[0])}</li>' for mm in x["milestones"]])
             steps = facts([f'<li><b>{e(t("p_week", n=k[1] // 7 + 1))}</b> <span>{e(k[0])}</span> <em>{e(t("p_oneday") if k[2] == 1 else t("p_days", n=k[2]))}</em></li>' for k in sorted(x["tasks"], key=lambda k: k[1])])
             shell("business", f"business/{slug}.html", title["en"], P_DESC["en"].format(title=title["en"], about=x["about"]), t("checklist_kicker"), x["about"],
-                  sec(t("p_milestones"), ms) + sec(t("p_steps"), steps) + sec(t("letter_how"), facts([f"<li>{e(t('p_app'))}</li>"])))
+                  sec(t("p_milestones"), ms) + sec(t("p_steps"), steps) + sec(t("letter_how"), facts([f"<li>{e(t('p_app'))}</li>"]))
+                  + (sec(t("p_faq"), '<div class="faq">' + "".join(f"<details><summary>{e(q['en'])}</summary><p>{e(a['en'])}</p></details>" for q, a in P_FAQ[tid]) + "</div>") if tid in P_FAQ else ""))
 
     # each page links to the others of its suite, and the suite's page links to them all
     for suite, items in made.items():
