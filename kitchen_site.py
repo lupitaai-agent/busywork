@@ -225,7 +225,10 @@ def words(d: dict, lang: str) -> dict:
         put(lab["en"], lab[lang])
         put(f"{k['flag']} {lab['en']}", f"{k['flag']} {lab[lang]}")
         for key in ("k_title", "k_desc", "k_h1"):
-            put(t(key, label=lab["en"], n=n), t(key, lang, label=lab[lang], n=n))
+            tr = t(key, lang, label=lab[lang], n=n)
+            if key == "k_title" and lang == "es":  # Spanish search says "cocina italiana", not "comida italiana"
+                tr = re.sub(r"^Comida ", "Cocina ", tr)
+            put(t(key, label=lab["en"], n=n), tr)
         put(t("dishes_h", n=n), t("dishes_h", lang, n=n))
         tk = d["tr"][lang]["i18n"].get("kitchens", {}).get(k["id"], {})
         for f in ("name", "line", "say"):

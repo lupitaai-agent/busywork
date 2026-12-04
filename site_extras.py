@@ -193,7 +193,8 @@ def head_tag(gtm: str, e) -> str:
     g = e(gtm)
     return ("<!-- gtag --><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}"
             "gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',wait_for_update:500});"
-            "try{if(localStorage.getItem('busy.consent')==='yes')gtag('consent','update',{analytics_storage:'granted'});}catch(e){}</script>\n"
+            "try{if(localStorage.getItem('busy.consent')==='yes')gtag('consent','update',{analytics_storage:'granted'});}catch(e){}"
+            "dataLayer.push({'gtm.start':new Date().getTime(),event:'gtm.js'});</script>\n"
             f'<script async src="https://www.googletagmanager.com/gtm.js?id={g}"></script>\n'
             "<script>\n  window.dataLayer = window.dataLayer || [];\n  function gtag(){dataLayer.push(arguments);}\n  gtag('js', new Date());\n</script><!-- /gtag -->")
 

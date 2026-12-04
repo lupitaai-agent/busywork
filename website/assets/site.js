@@ -157,6 +157,8 @@
     f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
     f.allowFullscreen = true;
     cover.replaceWith(f);
+    // Counted only after a yes to cookies (the same rule as the other events in consent() below).
+    if (window.__busyGtm) (window.dataLayer = window.dataLayer || []).push({ event: 'video_play', video: 'youtube:' + ytId(fig) + ':' + ytLang });
   };
   // i18n: end
   $$('[data-yt]').forEach((fig) => {
