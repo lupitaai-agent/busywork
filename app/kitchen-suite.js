@@ -19,7 +19,8 @@
     const typed = m.typed || [], off = m.off || [], travel = m.travel || '';
     const fromPantry = pantry.filter((p) => !p.gone).map((p) => p.name).filter((n) => n && !off.includes(n));
     const have = [...new Set(typed.concat(fromPantry))];
-    const found = have.length ? K.match(have, { kitchen: travel, gear: K.gear(), recipes }) : [];
+    // Every match, not the best sixty: with a full pantry more than sixty dishes can be cooked now, and the ones missing one thing must still show.
+    const found = have.length ? K.match(have, { kitchen: travel, gear: K.gear(), recipes, max: 5000 }) : [];
     const groups = [[0, 'Cook it now', 'You have everything (salt, oil and the like are taken as read).'], [1, 'Missing one thing', ''], [2, 'Missing two', '']]
       .map(([n, h, sub]) => ({ h, sub, list: found.filter((f) => f.missing.length === n).slice(0, 8) })).filter((g) => g.list.length);
     const useFirst = pantry.filter((p) => !p.gone && p.useBy && p.useBy <= BW.addDays(today, 3)).sort((a, b) => a.useBy.localeCompare(b.useBy));

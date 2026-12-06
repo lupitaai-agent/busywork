@@ -347,6 +347,18 @@
       if (!files.length) return;
       // An edition with an expert may take the post itself (read it, file it, answer it).
       if (BW.trayTake) { try { if (await BW.trayTake(files)) return; } catch (e) { BW.error(e); } }
+      // Busy Home with Juno: the post is filed the free way first, then Juno reads it, completes it and drafts the reply.
+      const juno = (BW.apps || []).find((a) => a.id === 'juno');
+      if (juno && juno.ready && BW.store.kind === 'folder') {
+        const filed = [];
+        for (const f of files) { try { const p = await H.fileIn(f); if (p && p.id) filed.push(p); } catch (e) { BW.error(e); } }
+        if (filed.length) {
+          const list = filed.map((p) => `"${p.title}" (${p.id})`).join(', ');
+          try { sessionStorage.setItem('bw.expert.askTitle', `📥 ${BW.t('The post from the tray')}`); sessionStorage.setItem('bw.expert.askPlain', '1'); } catch (e) { /* no storage */ }
+          location.href = `${BW.root}apps/juno/index.html#ask/${encodeURIComponent(BW.t(`I just put this post in Paper Trail: ${list}. Read it, complete its details and dates, and draft a reply where one is needed.`))}`;
+          return;
+        }
+      }
       if (BW.store.kind !== 'folder') BW.toast('Scans are kept when Busy saves to a folder.', '📁');
       let last = null;
       for (const f of files) { try { last = await H.fileIn(f); } catch (e) { BW.error(e); } }

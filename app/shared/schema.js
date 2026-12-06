@@ -135,7 +135,7 @@
     homes: { app: 'homes', shape: R, about: 'Homes & Tenancies: each home that is let, with its country and the optional duties that apply to it.',
       fields: { name: 'text', address: 'text', postcode: 'text', city: 'text', country: 'text', kind: 'text', duties: 'list', keys: 'text', meters: 'text', suppliers: 'text', insurance: 'text', notes: 'text' } },
     tenancies: { app: 'homes', shape: R, about: 'A tenancy of one home: who lives there, the rent, the deposit and the dates.',
-      fields: { homeId: 'ref:homes', tenants: 'text', email: 'text', phone: 'text', start: 'date', endedAt: 'date', rent: 'num', rentPer: 'text', rents: 'list', payDay: 'num', lastRentChange: 'date',
+      fields: { homeId: 'ref:homes', tenants: 'text', email: 'text', phone: 'text', start: 'date', endedAt: 'date', rent: 'num', rentPer: 'text', rents: 'list', payDay: 'num', partMonth: 'text', lastRentChange: 'date',
         deposit: 'num', depositReceived: 'date', depositHeld: 'text', depositRef: 'text', depositProtectedAt: 'date', deductions: 'text', depositReturnedAt: 'date', letterLang: 'text', notes: 'text' } },
     rentpayments: { app: 'rent', shape: R, about: 'Rent received: the tenancy, the month it is for, the date and the amount.',
       fields: { tenancyId: 'ref:tenancies', month: 'month', date: 'date', amount: 'num', note: 'text' } },

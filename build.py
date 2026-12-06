@@ -66,7 +66,7 @@ def site_core(text: str) -> str:
 # site's words change. The Busy Business download never includes it: each suite is its own download.
 GROWTH_LIVE = os.environ.get("GROWTH_LIVE", "").strip().lower() in ("1", "true", "yes")
 GROWTH_APPS = ("library", "learning", "skills", "wins", "jobs", "cv", "stories", "contacts", "review")
-GROWTH_FILES = {"growth.html", "growth-home.js", "growth-worth.html", "growth-grow.html", "growth-sayit.html", "part-growth.js", "shared/growth.js", "shared/growth.css", "shared/filetext.js", "shared/growth-examples.js", "shared/linkedin.js"}
+GROWTH_FILES = {"shared/growth-recipes.js", "growth.html", "growth-home.js", "growth-worth.html", "growth-grow.html", "growth-sayit.html", "growth-browser.html", "part-growth.js", "shared/growth.js", "shared/growth.css", "shared/filetext.js", "shared/growth-examples.js", "shared/linkedin.js"}
 
 
 def growth_part(rel: str) -> bool:
@@ -77,7 +77,7 @@ def growth_part(rel: str) -> bool:
 # download (busy-home.zip). Its code id is "house", because "home" already means the dashboard.
 HOME_LIVE = os.environ.get("HOME_LIVE", "").strip().lower() in ("1", "true", "yes")
 HOUSE_APPS = ("papers", "contracts", "upkeep", "inventory", "letters", "moving", "binder", "costs")
-HOUSE_FILES = {"home.html", "home-suite.js", "home-tray.html", "home-dates.html", "home-people.html", "home-tax.html", "part-house.js", "part-household.js", "part-tax.js", "shared/house.js", "shared/house.css", "shared/house-examples.js", "shared/filetext.js",
+HOUSE_FILES = {"shared/house-recipes.js", "home.html", "home-suite.js", "home-tray.html", "home-dates.html", "home-people.html", "home-tax.html", "home-browser.html", "part-house.js", "part-household.js", "part-tax.js", "shared/house.js", "shared/house.css", "shared/house-examples.js", "shared/filetext.js",
                "shared/media/tuck-cheer.mp4", "shared/media/tuck-cheer.jpg"}
 
 
@@ -89,7 +89,7 @@ def house_part(rel: str) -> bool:
 # its files reach the website, the demo or any download.
 RENTALS_LIVE = os.environ.get("RENTALS_LIVE", "").strip().lower() in ("1", "true", "yes")
 RENTALS_APPS = ("homes", "rent", "rentcosts", "rentletters")
-RENTALS_FILES = {"rentals.html", "rentals-suite.js", "rentals-dates.html", "part-rentals.js", "shared/rentals.js", "shared/rentals.css", "shared/rentals-examples.js"}
+RENTALS_FILES = {"shared/rentals-recipes.js", "rentals.html", "rentals-suite.js", "rentals-dates.html", "rentals-browser.html", "part-rentals.js", "shared/rentals.js", "shared/rentals.css", "shared/rentals-examples.js"}
 
 
 # How many apps the site speaks of: three until Busy Rentals is live, four from that day. Every place that counts
@@ -108,7 +108,7 @@ def rentals_part(rel: str) -> bool:
 # was. Until then none of its files reach the website, the demo or any download (owner, 17 November 2026: wave one).
 KITCHEN_LIVE = os.environ.get("KITCHEN_LIVE", "").strip().lower() in ("1", "true", "yes")
 KITCHEN_APPS = ("kitchens", "recipes", "plan", "pantry")
-KITCHEN_FILES = {"kitchen.html", "kitchen-suite.js", "kitchen-calendar.html", "part-kitchen-calendar.js", "shared/kitchen.js", "shared/kitchen.css", "shared/kitchen-data.js", "shared/kitchen-words.js", "shared/kitchen-swaps.js", "shared/kitchen-examples.js"}
+KITCHEN_FILES = {"shared/kitchen-recipes.js", "kitchen.html", "kitchen-suite.js", "kitchen-calendar.html", "kitchen-browser.html", "part-kitchen-calendar.js", "shared/kitchen.js", "shared/kitchen.css", "shared/kitchen-data.js", "shared/kitchen-words.js", "shared/kitchen-swaps.js", "shared/kitchen-examples.js"}
 
 
 def kitchen_part(rel: str) -> bool:
@@ -186,6 +186,11 @@ separate, so nothing is lost.
 """
 
 
+# Shared scripts that only Busy Business's own pages load (Marketing, Projects, the Board, Set-up Guides, its Browser
+# page). They stay out of every other suite's download: unused there, and some name Busy Business's own expert.
+BUSINESS_SHARED = {"shared/mkt-content.js", "shared/mkt-dash.js", "shared/mkt-insights.js", "shared/projects.js", "shared/recipes.js"}
+
+
 def suite_zip_files(name: str) -> list:
     """What a suite needs: the shared core and its own tools, none of another suite's."""
     out = []
@@ -194,7 +199,7 @@ def suite_zip_files(name: str) -> list:
         if not p.is_file() or any(skip(part) for part in p.relative_to(APP).parents if part.name) or skip(p) or rel in NOT_IN_DOWNLOAD:
             continue
         s = suites_of(rel)
-        if rel.startswith("shared/places/workshop/"):  # the Workshop's rooms belong to Busy Business
+        if rel.startswith("shared/places/workshop/") or rel in BUSINESS_SHARED:  # the Workshop's rooms and Busy Business's own scripts
             continue
         if name in s or (rel.startswith("shared/") and not s):
             out.append(p)
@@ -509,7 +514,28 @@ FROM_PRICE = "$" + min(PRODUCTS[k]["amount"] for k in ("olaf", "ivy", "juno"))  
 
 # The one honest line about Claude, the same words under every expert's buy button (20 November 2026), so nobody
 # buys an expert they cannot run. One sentence, one translation.
-CLAUDE_LINE = "Works on your own Claude: the Claude app with a paid plan, or a Claude API key."
+CLAUDE_LINE = "Runs on your own computer (32 GB of memory or more), or via your Ollama account, or your Claude account."
+# Busy 3.0 (December 2026): the words every page shares about where the AI runs, the Busy browser and Groundwork
+# (launch-kit-3.0/site, one text unit each, so one translation serves every page).
+OWN_AI = "on your own computer, Ollama or Claude"  # the short form, where a line used to say "on your own Claude"
+AI_RUNS = ("Where the AI runs", "On your own computer (32 GB of memory or more), via your Ollama account, or via your Claude account. On your own computer, "
+           "what the expert reads stays there. Via an account, it goes to Ollama or Anthropic under your own account. Nothing goes through Busy.")
+EXPERT_RUNS = ("On your own computer, if it has 32 GB of memory or more, through the free Ollama app: what the expert reads then stays on your computer. "
+               "Or via your Ollama account, or via your Claude account, under their own plans and prices. You choose when you connect the expert, "
+               "and you can switch any time. The free app is complete on its own.")
+BROWSER_IN_APPS = "The Busy browser is part of the apps for Mac and Windows."
+GROUNDWORK_PAID = "In the paid apps, the expert follows the same recipes and ticks the same checklist."
+FAQ_3 = [("Can the expert work without paying for AI?", "Yes, on a computer with 32 GB of memory or more. The expert then runs on your own computer through the free Ollama app, "
+          "with a model of about 23 GB to download once, and what it reads stays on your computer. You still buy the expert once. On a computer with less memory, "
+          "the expert runs via your Ollama account or your Claude account, under their own plans and prices. On Windows this is part of the beta: tell us how it goes."),
+         ("Is it safe to let the expert click?", "You stay in charge. You sign in yourself, and the expert never types a password, a code or a card number. The expert opens "
+          "pages and clicks to find the way, and you watch every step in the browser. Before anything is saved, sent, published or paid, the expert shows what it will "
+          "do and waits for your yes. On money sites (your bank, the tax office, payment and checkout pages) the expert only guides: it points, you click. "
+          "Every step goes into a log in your Busy folder. Rather click yourself? Choose Show me where: the expert points, and you click."),
+         ("What is groundwork?", "Groundwork is the set-up you do once and keep using: tested recipes, one step at a time, each step with a check that shows it worked. "
+          "Busy shows them as a checklist with the steps beside the browser. You follow the steps and tick them off. It is free in every app, and each app has its own.")]
+# On a page that sells the paid edition, "What is groundwork?" ends with the paid sentence.
+FAQ_3_PAID = FAQ_3[:2] + [(FAQ_3[2][0], FAQ_3[2][1] + " " + GROUNDWORK_PAID)]
 # Where each expert is introduced on the site: their own page, or their section on their suite's page.
 EXPERT_PAGE = {"olaf": "business/olaf.html", "ivy": "growth/ivy.html", "juno": "home/juno.html", "wren": "rentals/wren.html", "sal": "kitchen/sal.html"}
 
@@ -535,6 +561,91 @@ def itch_button(key: str, label: str = None, big: bool = False, primary: bool = 
 
 def claude_line(cls: str = "") -> str:
     return f'<p class="claude-line{" " + cls if cls else ""}">{CLAUDE_LINE}</p>'
+
+
+# Busy 3.0's band on each suite page: what the free app gains (the Busy browser, Groundwork) and what the paid expert
+# does in it. Words from launch-kit-3.0/site (02 to 06); the third card names the expert, as the page sells it.
+NEW3 = {
+    "business": {"h2": "Analytics, Search Console and your other marketing sites, right beside your brand.",
+                 "lead": "Busy Business now has its own browser, in the middle of the app. Eight sites are pinned and ready: your website, Google Analytics, Search Console, Bing Webmaster Tools, Google Business Profile, Meta Business Suite, LinkedIn and Google Alerts. Two places are yours to fill.",
+                 "browser": "Free. You sign in once, and those sign-ins stay apart from everything else. An Analytics export lands in your Busy folder.",
+                 "groundwork": "Free. Tested set-up recipes for Google Analytics, Search Console, key events, leaving out your own visits, Bing and alerts. The steps sit beside the browser: follow them and tick them off.",
+                 "expert": ("🧭", "Olaf sets it up with you", "In Busy Business with Olaf, your brand consultant understands your brand, helps you build it and does the technical marketing for you, right here in this browser. He shows a plan first, and waits for your yes before anything is saved, sent, published or paid."),
+                 "meet": ("olaf.html", "Meet Olaf →")},
+    "growth": {"h2": "LinkedIn and your job sites, one click away.",
+               "lead": "Busy Growth now has its own browser, in the middle of the app. Your LinkedIn profile, LinkedIn Jobs, Indeed, Glassdoor, LinkedIn Learning, Coursera and your portfolio are pinned and ready, up to 10 sites in all.",
+               "browser": "Free. You sign in once, and those sign-ins stay apart from everything else. Your LinkedIn data file lands in your Busy folder.",
+               "groundwork": "Free. Tested set-up recipes for a LinkedIn profile that gets found, job alerts that fit you, your market rate, a learning plan and two recommendations. The steps sit beside the browser: follow them and tick them off.",
+               "expert": ("🌿", "Ivy works beside you", "In Busy Growth with Ivy, your career coach follows the same recipes in this browser. She reads a job ad, puts it in your Job Tracker and waits for your yes before anything is sent."),
+               "meet": ("ivy.html", "Meet Ivy →")},
+    "home": {"h2": "Your energy supplier, the government and the tax office, pinned and ready.",
+             "lead": "Busy Home now has its own browser, in the middle of the app. Your bank, your energy supplier, the government's own site, the tax office and Google Calendar are pinned and ready, up to 10 sites in all. The government and tax sites follow the language Busy is set to.",
+             "browser": "Free. You sign in yourself, always, and those sign-ins stay apart from everything else. The yearly bill you download lands in your Busy folder.",
+             "groundwork": "Free. Tested set-up recipes for your energy contract, every fixed cost, government post that reaches you, a family calendar and your tax return. The steps sit beside the browser: follow them and tick them off.",
+             "expert": ("🏡", "Juno works beside you", "In Busy Home with Juno, your household assistant follows the same recipes in this browser. She puts your energy contract in Contracts & Renewals and waits for your yes before a meter reading is sent."),
+             "meet": ("juno.html", "Meet Juno →")},
+    "rentals": {"h2": "Your listing site, host pages and the rent rules, together.",
+                "lead": "Busy Rentals now has its own browser, in the middle of the app. Your listing site, Airbnb hosting, Booking.com for partners, the tax office and the official rent rules are pinned and ready, up to 10 sites in all, chosen for your country.",
+                "browser": "Free. You sign in once, and those sign-ins stay apart from everything else. The payout reports you download land in your Busy folder.",
+                "groundwork": "Free. Tested set-up recipes for a listing that matches the home, calendars in step, the rules for your homes, rent that arrives on time and rental income ready for tax. The steps sit beside the browser: follow them and tick them off.",
+                "expert": ("🔑", "Wren works beside you", "In Busy Rentals with Wren, your property manager follows the same recipes in this browser. She checks your listing against the tenancy, corrects what differs and waits for your yes before she saves."),
+                "meet": ("wren.html", "Meet Wren →")},
+    "kitchen": {"h2": "Your supermarket, right next to your week plan.",
+                "lead": "Busy Kitchen now has its own browser, in the middle of the app. Your supermarket's online shop, a favourite recipe site of your kitchen, the feast days and cooking videos are pinned and ready, up to 10 sites in all.",
+                "browser": "Free. You sign in once, and those sign-ins stay apart from everything else. What you download lands in your Busy folder.",
+                "groundwork": "Free. Tested set-up recipes for groceries delivered from your list, this week's offers in your plan, the recipes you love in one box, and a feast planned without stress. The steps sit beside the browser: follow them and tick them off.",
+                "expert": ("🧂", "Sal works beside you", "In Busy Kitchen with Sal, your chef follows the same recipes in this browser. He fills the supermarket basket from your list, tells you what he could not find and stops before checkout. You pay yourself, always."),
+                "meet": ("sal.html", "Meet Sal →")},
+}
+# Pictures for a band, only where a plain caption fits what the picture shows (the test pictures were taken on local
+# test pages): (file in assets/shots/, width, height, caption).
+NEW3_PICTURES = {"business": ("olaf-analytics-test.jpg", 1600, 1035, "Olaf marks a key event on a test Analytics page, with the plan ticked off step by step.")}
+
+
+def new3_band(suite: str) -> str:
+    """The "New in Busy 3.0" band on a suite's page."""
+    x = NEW3[suite]
+    em, title, text = x["expert"]
+    cards = [("🌐", "The Busy browser", x["browser"], ""), ("✅", "Groundwork", x["groundwork"], ""),
+             (em, title, text, claude_line() + f'<p style="margin-top:10px"><a class="btn" href="{x["meet"][0]}">{e(x["meet"][1])}</a></p>')]
+    feats = "".join(f'<div class="card feat reveal pop" style="transition-delay:{i * .06:.2f}s"><span class="fe">{c[0]}</span><h3>{e(c[1])}</h3><p>{e(c[2])}</p>{c[3]}</div>'
+                    for i, c in enumerate(cards))
+    pic = ""
+    if suite in NEW3_PICTURES:
+        f, w, h, cap = NEW3_PICTURES[suite]
+        pic = (f'<figure class="tool-room reveal" style="margin-top:26px"><img src="../assets/shots/{f}" alt="{e(cap)}" width="{w}" height="{h}" loading="lazy">'
+               f'<figcaption class="center faint" style="margin-top:8px">{e(cap)}</figcaption></figure>')
+    return f"""<section class="section" id="new-3"><div class="wrap">
+    <div class="center reveal"><p class="kicker">New in Busy 3.0</p><h2 class="big">{e(x["h2"])}</h2><p class="lead">{e(x["lead"])}</p></div>
+    <div class="feats">{feats}</div>
+    <p class="center faint reveal" style="margin-top:14px">{BROWSER_IN_APPS}</p>{pic}
+  </div></section>"""
+
+
+# Busy 3.0 on each expert's own page: the expert in the Busy browser, beside you (after "One job, done").
+BROWSER_SECTION = {
+    "olaf": ("Olaf works in the Busy browser, beside you.", "Olaf understands your brand, helps you build it and does the technical marketing for you.",
+             [("🗺️", "A plan first", "Olaf shows the steps before he starts, and ticks them off as he goes. When he is done you see what changed, how to check it and how to undo it."),
+              ("🔐", "You stay in charge", "You sign in yourself, and Olaf never types a password, a code or a card number. He waits for your yes before anything is saved, sent, published or paid. Every step goes into a log in your folder."),
+              ("👉", "Two ways to work", "Do it with me: Olaf clicks and types. Show me where: Olaf points, and you click.")],
+             "The groundwork he does with you: Google Analytics on your website, Google Search Console, the results that matter as key events, your own visits left out, Bing Webmaster Tools, and alerts when people write about you. The same recipes are free in the app, as a checklist you follow yourself."),
+}
+for _k, _who, _she, _He in (("ivy", "Ivy", "she", "She"), ("juno", "Juno", "she", "She"), ("wren", "Wren", "she", "She"), ("sal", "Sal", "he", "He")):
+    BROWSER_SECTION[_k] = (f"{_who} works in the Busy browser, beside you.", NEW3[{"ivy": "growth", "juno": "home", "wren": "rentals", "sal": "kitchen"}[_k]]["expert"][2],
+                           [("🗺️", "A plan first", f"{_who} shows the steps before {_she} starts, and ticks them off as {_she} goes. When {_she} is done you see what changed and how to check it."),
+                            ("🔐", "You stay in charge", f"You sign in yourself, and {_who} never types a password, a code or a card number. {_He} waits for your yes before anything is saved, sent, published or paid. "
+                             + (f"On money sites (your bank, the tax office, payment and checkout pages) {_who} only guides: {_she} points, you click. " if _k in ("juno", "wren") else "")
+                             + "Every step goes into a log in your folder."),
+                            ("👉", "Two ways to work", f"Do it with me: {_who} clicks and types. Show me where: {_who} points, and you click.")], "")
+
+
+def browser_section(key: str) -> str:
+    h2, lead, cards, more = BROWSER_SECTION[key]
+    feats = "".join(f'<div class="card feat reveal pop" style="transition-delay:{i * .06:.2f}s"><span class="fe">{em}</span><h3>{e(n)}</h3><p>{e(d)}</p></div>' for i, (em, n, d) in enumerate(cards))
+    return f"""<section class="section" id="browser"><div class="wrap">
+    <div class="center reveal"><p class="kicker">New in Busy 3.0</p><h2 class="big">{e(h2)}</h2><p class="lead">{e(lead)}</p></div>
+    <div class="feats">{feats}</div>{f'<p class="center reveal" style="margin-top:18px;max-width:760px;margin-left:auto;margin-right:auto">{e(more)}</p>' if more else ""}
+  </div></section>"""
 
 
 def film(key: str, prefix: str = "../", label: str = None) -> str:
@@ -603,7 +714,7 @@ def paths_block(prefix: str, on_olaf: bool = False) -> str:
             <li><b>One plan for both</b>: every marketing action is a task on your team's Project Board</li>
             <li><b>Remembers everything</b>, researches the web and reads your sales numbers for a monthly review</li>
           </ul>
-          <p class="price"><b>{PRODUCTS["olaf"]["price"]}</b> <small>once, on your own Claude</small></p>
+          <p class="price"><b>{PRODUCTS["olaf"]["price"]}</b> <small>once, {OWN_AI}</small></p>
           <div class="row-flex">{itch_button("olaf", big=True)}{"" if on_olaf else f'<a class="btn btn-big" href="{prefix}business/olaf.html">Meet Olaf</a>'}<a class="btn btn-big" href="{prefix}app/apps/olaf/index.html">Try the demo</a></div>
           {claude_line()}
           <p class="fine">Already using the Studio? Olaf starts from your brand profile.</p>
@@ -616,7 +727,7 @@ def paths_block(prefix: str, on_olaf: bool = False) -> str:
           <tbody>
             <tr><td>Proven brand growth science built in</td><td>✓</td><td>✓</td></tr>
             <tr><td>Marketing</td><td>Brand profile, year plan, content calendar, insights</td><td>All of that, plus {n_skills} skills that do the work, with the growth coach and a project lead</td></tr>
-            <tr><td>AI</td><td>None: you do the work</td><td>Claude, on your own account: the Claude app with a paid plan, or a Claude API key</td></tr>
+            <tr><td>AI</td><td>None: you do the work</td><td>On your own computer (32 GB of memory or more), via your Ollama account, or via your Claude account</td></tr>
             <tr><td>Who decides what to do next</td><td>You</td><td>Olaf suggests, you approve</td></tr>
             <tr><td>Weekly check-ins and a 90-day plan</td><td>You plan it yourself</td><td>✓</td></tr>
             <tr><td>Does the work (reads your files, researches, writes it all)</td><td>You do it yourself</td><td>✓</td></tr>
@@ -624,8 +735,10 @@ def paths_block(prefix: str, on_olaf: bool = False) -> str:
             <tr><td>Reads your sales numbers</td><td>New customers on the Monitor tab</td><td>✓ Uses them in every monthly review</td></tr>
             <tr><td>Project planning</td><td>Project Planner: timeline, workload, updates you send</td><td>Olaf writes the plan, checks in weekly, re-plans and drafts updates</td></tr>
             <tr><td>Marketing actions as tasks on your Project Board</td><td>✓</td><td>✓</td></tr>
+            <tr><td>The Busy browser, with your marketing sites pinned</td><td>✓</td><td>✓</td></tr>
+            <tr><td>Groundwork: Analytics, Search Console, key events, Bing, alerts</td><td>You follow the steps and tick them off</td><td>Olaf does them with you, after your yes</td></tr>
             <tr><td>Your data</td><td>Your folder, never sent to us</td><td>Your folder, never sent to us</td></tr>
-            <tr><td>Price</td><td>Free</td><td>{PRODUCTS["olaf"]["price"]} once on itch.io, on your own Claude</td></tr>
+            <tr><td>Price</td><td>Free</td><td>{PRODUCTS["olaf"]["price"]} once on itch.io, {OWN_AI}</td></tr>
           </tbody>
         </table>
       </div>
@@ -847,7 +960,7 @@ def footer(prefix: str, tools: list) -> str:
     <p style="margin-top:22px"><b>🧩 Busy Games</b></p><ul><li><a href="{prefix}games/tucks-errand.html">Tuck's Errand</a></li>{games}<li><a href="{prefix}games/index.html">All games</a></li><li><a href="{PRODUCTS["tuck"]["url"]}" target="_blank" rel="noopener">Tuck's Errand, the full game · {PRODUCTS["tuck"]["price"]} ↗</a></li><li><a href="{PRODUCTS["street3d"]["url"]}" target="_blank" rel="noopener">Busy Street 3D · {PRODUCTS["street3d"]["price"]} ↗</a></li></ul></div>
   <div><b>🌱 Busy Growth</b><ul>{suite("growth", "growth", GROWTH_LIVE, f'<li><a href="{prefix}growth/ivy.html">🌿 Ivy by Busy</a></li><li><a href="{PRODUCTS["ivy"]["url"]}" target="_blank" rel="noopener">With Ivy · {PRODUCTS["ivy"]["price"]} ↗</a></li>')}</ul>
     <p style="margin-top:22px"><b>🏡 Busy Home</b></p><ul>{suite("house", "home", HOME_LIVE, f'<li><a href="{prefix}home/juno.html">🏡 Juno by Busy</a></li><li><a href="{PRODUCTS["juno"]["url"]}" target="_blank" rel="noopener">With Juno · {PRODUCTS["juno"]["price"]} ↗</a></li>')}</ul></div>
-  <p class="foot-claude">Each expert works on your own Claude: the Claude app with a paid plan, or a Claude API key.</p>
+  <p class="foot-claude">Each expert runs on your own computer (32 GB of memory or more), or via your Ollama account, or your Claude account.</p>
 </div>{download_panel(prefix)}</footer>"""
 
 
@@ -1259,7 +1372,7 @@ def suite_ld(folder: str, desc: str) -> str:
                     "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}})
             + jsonld({"@context": "https://schema.org", "@type": "SoftwareApplication", "name": f'{ex["name"]} by Busy', "applicationCategory": x["category"],
                       "operatingSystem": WREN_RUNS_ON, "url": f'{SITE_URL}/{folder}/{ex["page"]}',
-                      "description": f'The paid AI expert in {x["name"]}, on the owner’s own Claude.',
+                      "description": f'The paid AI expert in {x["name"]}, on the owner’s own computer, Ollama or Claude.',
                       "offers": {"@type": "Offer", "price": PRODUCTS[x["expert"]]["amount"], "priceCurrency": "USD", "url": PRODUCTS[x["expert"]]["url"]}}))
 
 
@@ -1276,14 +1389,15 @@ OLAF_PROJECT_FEATS = [
     ("🛟", "Back on track", "When a project slips, Olaf works out how late it really is and lays out the options: cut scope, move a date, or get help. You choose; it re-plans."),
     ("📣", "Updates and notes, done", "Updates your client reads, a brief for a freelancer, and meeting notes turned into tasks and decisions."),
 ]
-OLAF_FAQ = [("Is Olaf a person?", "No. Olaf is an AI brand consultant, running on Claude, Anthropic's AI. It follows proven marketing science, explains its reasoning in plain words, checks its writing, and never invents facts, reviews or numbers. You approve everything before it goes out."),
-       ("What does it cost?", f"Olaf comes inside {PRODUCTS['olaf']['name']}: {PRODUCTS['olaf']['price']} once on itch.io, an introductory price. Olaf works on your own Claude: the Claude app with a paid plan, or a Claude API key. With a key you pay Anthropic for what you use."),
-       ("What does the AI cost to run?", "In your own Claude app, Olaf works within your paid Claude plan. With a Claude API key you pay Anthropic for what Olaf uses. In our own tests with a key and Claude Sonnet: a weekly check-in cost about $0.10 to $0.15, making a full plan about $0.25 to $0.30, and writing a month of posts about $0.15. With a key you see the cost of every conversation and set a monthly limit."),
+OLAF_FAQ = [("Is Olaf a person?", "No. Olaf is an AI brand consultant. He runs on your own computer, via your Ollama account or via your Claude account. He follows proven marketing science, explains his reasoning in plain words, checks his writing, and never invents facts, reviews or numbers. You approve everything before it goes out."),
+       ("What does it cost?", f"Olaf comes inside {PRODUCTS['olaf']['name']}: {PRODUCTS['olaf']['price']} once on itch.io, an introductory price. The AI runs on your own computer (32 GB of memory or more), or via your Ollama account, or your Claude account. On your own computer, there is nothing more to pay."),
+       ("What does the AI cost to run?", "On your own computer, with 32 GB of memory or more, it costs nothing to run. Via your Ollama account, Ollama's own plans apply. In your own Claude app, Olaf works within your paid Claude plan. With a Claude API key you pay Anthropic for what Olaf uses. In our own tests with a key and Claude Sonnet: a weekly check-in cost about $0.10 to $0.15, making a full plan about $0.25 to $0.30, and writing a month of posts about $0.15. With a key you see the cost of every conversation and set a monthly limit."),
        ("Do I need the Marketing Studio first?", "No. If you have filled in the Studio's brand profile, Olaf starts from it. If not, Olaf's onboarding asks the questions itself, one at a time."),
-       ("Where is my data?", "In your own business folder. Olaf's briefing and his prepared work are files in that folder too, read by your own Claude. What Claude reads goes to Anthropic, under your own account, and never to us. We have no server that sees your business."),
-       ("Does Olaf post for me?", "No. Olaf writes and prepares; you post, send and publish. That keeps you in control of what goes out under your name."),
+       ("Where is my data?", "In your own business folder. On your own computer, what Olaf reads stays there. Via your Ollama account or your Claude account, it goes to Ollama or Anthropic under your own account, and never to us. We have no server that sees your business."),
+       # Busy 3.0: the more careful of the two answers in the launch kit, until the owner picks one after the real social post.
+       ("Does Olaf post for me?", "Olaf writes and prepares the post, and he can work in the Busy browser with you. Anything that goes out waits for your yes."),
        ("Which computers does it work on?", "Busy Business with Olaf is an app for Mac and Windows. The demo on this site runs in your browser and shows Olaf with an example business."),
-       ("Is Olaf in the free download?", "No. The free download has every Busy tool and the Marketing Studio. Olaf comes in its own download when you buy it, with Busy included. The demo on this site shows what it looks like with an example business.")]
+       ("Is Olaf in the free download?", "No. The free download has every Busy tool and the Marketing Studio. Olaf comes in its own download when you buy it, with Busy included. The demo on this site shows what it looks like with an example business.")] + FAQ_3_PAID
 
 
 # The seven groups of Olaf's skills, each in one plain line (the library's own descriptions are written for Claude).
@@ -1330,14 +1444,14 @@ def olaf_page(tools: list) -> str:
              ("Does the work", "✓ Drafts it all; you approve"),
              ("Reads your real sales numbers", "✓ From your Busy invoices"),
              ("Your data", "Stays on your computer"),
-             ("Cost", f'{PRODUCTS["olaf"]["price"]} once, on your own Claude')]
+             ("Cost", f'{PRODUCTS["olaf"]["price"]} once, {OWN_AI}')]
     ld = jsonld({"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Olaf by Busy", "applicationCategory": "BusinessApplication",
                  "operatingSystem": WREN_RUNS_ON, "url": f"{SITE_URL}/business/olaf.html",
                  "description": "An AI brand consultant for small businesses: a 90-day marketing plan, project plans, a weekly check-in and the work done with you, built on proven marketing science.",
                  "offers": {"@type": "Offer", "price": PRODUCTS["olaf"]["amount"], "priceCurrency": "USD", "url": PRODUCTS["olaf"]["url"]}}) + jsonld({
         "@context": "https://schema.org", "@type": "FAQPage",
         "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]})
-    return f"""{head("Olaf, your brand consultant · Busy", "Olaf plans your marketing and your projects, checks in every week and does the work with you. Built on proven marketing science. Works on your own Claude.", "business/olaf.html", "", ld, image="og-olaf.png")}
+    return f"""{head("Olaf, your brand consultant · Busy", "Olaf understands your brand, helps you build it and does the technical marketing for you, in the Busy browser beside you. Built on proven marketing science. On your own computer, Ollama or Claude.", "business/olaf.html", "", ld, image="og-olaf.png")}
 <body class="site app-grape">
 {nav("")}
 <main id="main">
@@ -1350,7 +1464,7 @@ def olaf_page(tools: list) -> str:
         <h1>Be the name people think of first.</h1>
         <p class="lead">Olaf is your brand consultant. He puts your brand on one page, plans your next 90 days and checks in every week. Then he prepares the work for your yes: the posts, the review requests, the reminders, the plan. Everything rests on decades of marketing science about how people really buy.</p>
         <div class="ctas">{itch_button("olaf", "Get Busy Business with Olaf", big=True)}<a class="btn btn-big" href="app/apps/olaf/index.html">👀 Try the demo</a></div>
-        <p class="note">{OLAF_PRICE} · On your own Claude · Nothing is sent to us</p>
+        <p class="note">{OLAF_PRICE} · On your own computer, Ollama or Claude · Nothing is sent to us</p>
         {claude_line()}
       </div>
       <div class="stage solo reveal from-right"><div class="mock" style="--active:var(--grape)"><div class="mock-bar"><i></i><i></i><i></i><b>Olaf</b></div>
@@ -1365,6 +1479,7 @@ def olaf_page(tools: list) -> str:
   </section>
   {film_top("olaf", "../")}
   <section class="section"><div class="wrap">{expert_intro("olaf", "Rivet", "app/shared/places/workshop/rivet-hello.png", "business/index.html#upstairs", "", free="business/download.html", job=True, meet="")}</div></section>
+  {browser_section("olaf")}
   <section class="section"><div class="wrap">
     <div class="center reveal"><h2 class="big">What Olaf does</h2><p class="lead">The free Marketing Studio gives you the playbooks. Olaf runs them with you, week after week.</p></div>
     <div class="feats">{"".join(f'<div class="card feat reveal pop" style="transition-delay:{i * .06:.2f}s"><span class="fe">{f[0]}</span><h3>{e(f[1])}</h3><p>{e(f[2])}</p></div>' for i, f in enumerate(feats))}</div>
@@ -1394,9 +1509,9 @@ def olaf_page(tools: list) -> str:
     <div class="card get-olaf reveal">
       <span class="e">🧭</span>
       <div><h2>Get Olaf</h2>
-        <p>Olaf comes inside <b>{PRODUCTS["olaf"]["name"]}</b>, sold on itch.io for {PRODUCTS["olaf"]["price"]} once: an introductory price. He runs on your own Claude usage.</p>
+        <p>Olaf comes inside <b>{PRODUCTS["olaf"]["name"]}</b>, sold on itch.io for {PRODUCTS["olaf"]["price"]} once: an introductory price. He runs on your own computer, Ollama or Claude.</p>
         <ul class="get-list"><li>Olaf: the growth coach, setup, dashboard, insights and content calendar</li><li>{n_skills} skills for marketing and projects, built on proven marketing science</li><li>The full Busy toolbox in the same download</li><li>Every update, no subscription</li></ul>
-        <div class="row-flex">{itch_button("olaf", big=True)}<a class="btn btn-big" href="claude-key.html">How Olaf connects to Claude</a></div>
+        <div class="row-flex">{itch_button("olaf", big=True)}<a class="btn btn-big" href="claude-key.html">How Olaf connects</a></div>
         {claude_line()}
         <p class="faint" style="font-size:.88rem;margin-top:8px">The free Busy download never contains Olaf. The demo shows an example business; Olaf's work and the AI run only in the paid version.</p></div>
     </div>
@@ -1492,7 +1607,10 @@ DOWNLOAD_DEMO = {"business": "app/index.html", "growth": "app/growth.html", "hom
 DOWNLOAD_EXPERT = {"business": ("olaf", "He puts your brand on one page and prepares the work."),
                    "growth": ("ivy", "She finds the words for your review, your raise and your next job."),
                    "home": ("juno", "She reads the letter and drafts the reply."),
-                   "rentals": ("wren", "She reads the tenancy and drafts every letter.")}
+                   "rentals": ("wren", "She reads the tenancy and drafts every letter."),
+                   "kitchen": ("sal", "He cooks with what is left and plans your week.")}
+if KITCHEN_LIVE:  # the free Busy Kitchen has installers too (3.0); its demo is the kitchen itself, in the browser
+    DOWNLOAD_DEMO["kitchen"] = "app/kitchen.html"
 
 
 def download_panel(prefix: str) -> str:
@@ -1644,10 +1762,10 @@ GROWTH_ANSWERS = [
     ("What is Busy Growth?", f"Busy Growth is a free app for Mac and Windows that keeps what you learn, what you can do and what you achieved, and turns it into a CV, a LinkedIn profile and interview stories. It has {len(GROWTH_TOOLS)} tools, and everything is saved in a folder on your own computer."),
     ("Who is it for?", "Busy Growth is for anyone with a review, a raise or a job change ahead: people in work who want their year on one page, and people applying for their next role."),
     ("What does it cost?", f"Busy Growth is free, with no account and no subscription. Ivy, the AI career coach, comes in the paid edition: Busy Growth with Ivy, {PRODUCTS['ivy']['price']} once on itch.io."),
-    ("Is there AI in the free version?", "No. The free Busy Growth has no AI and sends nothing anywhere. Only Ivy, in the paid edition, uses AI: Claude, on your own Claude account."),
+    ("Is there AI in the free version?", "No. The free Busy Growth has no AI. Busy sends nothing about you anywhere, and the browser goes only where you send it. Only Ivy, in the paid edition, uses AI: on your own computer, via your Ollama account or via your Claude account."),
     ("Where is my data?", "Busy Growth saves plain files in Documents/Busy/Growth on your own computer, or in a folder you choose. Put it in Google Drive or Dropbox to sync it. Nothing is sent to us."),
     ("Which languages?", "Busy Growth is in English, Dutch, German, Spanish, Italian and Brazilian Portuguese."),
-]
+] + FAQ_3_PAID
 
 
 def growth_page(tools: list) -> str:
@@ -1662,7 +1780,8 @@ def growth_page(tools: list) -> str:
     <div class="card ivy-card reveal"><img src="../assets/ivy-mark.svg" alt="" width="96" height="96">
       <div><p class="kicker">Ivy by Busy · {PRODUCTS["ivy"]["price"]} once</p><h2>Your career coach</h2>
       <p>Ivy turns what you learn into skills and wins, those into a stronger CV, and helps with every application and interview. Learn it, prove it, land it. Ivy never invents experience: every line comes with its proof.</p>
-      <p class="row-flex" style="margin-top:14px">{itch_button("ivy", "Get Busy Growth with Ivy")} {'<a class="btn" href="ivy.html">Meet Ivy</a> ' if GROWTH_LIVE else ""}<a class="btn" href="../claude-key.html">How Ivy connects to Claude</a></p>
+      <p style="margin-top:10px">{e(NEW3["growth"]["expert"][2])}</p>
+      <p class="row-flex" style="margin-top:14px">{itch_button("ivy", "Get Busy Growth with Ivy")} {'<a class="btn" href="ivy.html">Meet Ivy</a> ' if GROWTH_LIVE else ""}<a class="btn" href="../claude-key.html">How Ivy connects</a></p>
       {claude_line()}{"" if GROWTH_LIVE else film("ivy")}</div></div>
   </div></section>"""
     if not GROWTH_LIVE:
@@ -1697,7 +1816,7 @@ def growth_page(tools: list) -> str:
     desc = (f"Know what you’re worth. Say it well. Busy Growth is a free personal growth tool for your next review, raise and job: {len(GROWTH_TOOLS)} tools for skills, wins, CVs and more. No account. "
             f"With Ivy, your career coach, {PRODUCTS['ivy']['price']} once.")
     steps = [("⬇️", "Install Busy Growth", "The free app for Mac and Windows, in beta. No account, no AI."),
-             ("🌱", "Open it", "It works offline, and nothing is sent anywhere."),
+             ("🌱", "Open it", "Your files stay on your computer. The browser goes only where you send it."),
              ("📁", "Your own folder", "Your library, skills, wins and CVs are saved as plain files in Documents/Busy/Growth. Move it into Google Drive or Dropbox to sync it."),
              ("💼", "Start from LinkedIn", "Download your own data from LinkedIn and Busy fills in your jobs, education, skills and certificates in minutes.")]
     how = "".join(f'<div class="card feat reveal pop"><span class="fe">{em}</span><h3>{e(n)}</h3><p>{e(d)}</p></div>' for em, n, d in steps)
@@ -1710,6 +1829,7 @@ def growth_page(tools: list) -> str:
              model="../assets/pim/pim.glb", height=1.25, expert="ivy")}
   {film_top("ivy")}
   <section class="section"><div class="wrap">{expert_intro("ivy", "Pim", "../app/shared/places/glasshouse/pim-hello.png", "#upstairs", free_line=True, job=True)}</div></section>
+  {new3_band("growth")}
   <section class="section" id="tools"><div class="wrap">
     <div class="center reveal"><h2 class="big">{len(GROWTH_TOOLS)} tools that work together</h2><p class="lead">A gap in your skills becomes a plan, the plan becomes a win, the win becomes a CV line and an interview story.</p></div>
     <div class="feats">{feats}</div>
@@ -1724,6 +1844,7 @@ def growth_page(tools: list) -> str:
     <div class="center reveal"><h2 class="big">Get Busy Growth</h2><p class="lead">Free, the whole set. No account, no subscription, nothing sent to us.</p></div>
     <div class="feats">{how}</div>
     <div class="center" style="margin-top:22px">{app_download("Growth", "Busy Growth")}
+      <p class="faint" style="margin-top:10px">New in 3.0: the Busy browser and Groundwork, free in the app.</p>
       <p class="faint" style="margin-top:10px">Can’t install apps? <a href="../downloads/busy-growth.zip" download>Use the browser version (zip)</a> in Chrome or Edge.</p>
       <p class="faint" style="margin-top:10px">Want the expert too? <a class="out" href="{PRODUCTS["ivy"]["url"]}" target="_blank" rel="noopener">{PRODUCTS["ivy"]["name"]} · {PRODUCTS["ivy"]["price"]} <span aria-hidden="true">↗</span></a></p>
       {claude_line("center")}</div>
@@ -1814,7 +1935,7 @@ HOUSE_STEPS = [
      "acts": [("desk", "Thinking>Writing>Nodding", "An energy bill with a higher monthly amount. Here's what it says, and your reply.",
                "<b>📬 The energy bill, explained</b><span>Your monthly payment goes from €118 to €142 from 1 December.</span>"
                "<span>⏰ Send a meter reading before 14 November: the new amount may be too high.</span>"
-               "<span class=\"faint\">An example. Juno works from your own letters, on your own Claude.</span>", "")]},
+               "<span class=\"faint\">An example. Juno works from your own letters, on your own computer, Ollama or Claude.</span>", "")]},
     {"id": "home", "plate": "door", "title": "Take Tuck home", "say": "That's the tour! Take me home: I'm free, for Mac and Windows.", "move": "Waving", "acts": []},
 ]
 
@@ -1933,7 +2054,7 @@ def expert_intro(expert: str, guide: str, guide_pic: str, tour: str, prefix: str
         <a class="btn btn-primary" href="{tour}">👀 See {x["name"]} at work</a></figure>
       <div class="expert-duo">
         <div class="card"><img src="{guide_pic}" alt="" loading="lazy"><div><b>{guide} · free</b><small>Your guide downstairs: shows you every tool. Scripted, no AI.</small></div></div>
-        <div class="card"><img src="{prefix}assets/experts/{expert}-hello.png" alt="" loading="lazy"><div><b>{x["name"]}</b><small>The expert upstairs, on your own Claude. {e(x["price"]())}.</small></div></div>
+        <div class="card"><img src="{prefix}assets/experts/{expert}-hello.png" alt="" loading="lazy"><div><b>{x["name"]}</b><small>The expert upstairs, on your own computer, Ollama or Claude. {e(x["price"]())}.</small></div></div>
       </div>
     </div>{one_job(expert) if job else ""}
     <p class="two-doors reveal"><a class="btn btn-big" href="{free}">⬇️ Download free</a>{itch_button(expert, "Get it with " + x["name"], big=True)}{f'<a class="btn btn-big" href="{meet}">Meet {x["name"]}</a>' if meet else ""}</p>
@@ -2049,11 +2170,13 @@ EXPERTS_IN = ", ".join(f'{PRODUCTS[k]["who"]} in {PRODUCTS[k]["suite"]}' for k i
 PRICING_FAQ = [
     ("Do the free tools stay free?", "Yes. Every tool in every suite is free, with no account, no trial and no time limit. They have no AI in them."),
     ("What exactly do I buy?", f"The same app with its AI expert inside: {EXPERTS_IN}. You pay once and keep it. Updates are free."),
-    ("How does the expert run?", "The expert is Claude, made by Anthropic, and works on your own Claude: the Claude app with a paid plan, or a Claude API key. If you already pay for Claude, the expert's price is all you pay: you add the expert to your Claude app in three steps. With an API key you pay Anthropic for what you use, a few cents a conversation. The expert prepares the work; you say yes in Busy. The free app is complete on its own."),
+    ("I already bought an expert. Do I get 3.0?", "Yes. Busy 3.0 is a free update for everyone who bought. Download it again from your itch.io page and install it over the old one. Your folder stays where it is."),
+    ("How does the expert run?", EXPERT_RUNS),
+    *FAQ_3_PAID,
     ("Why itch.io?", "itch.io takes the payment and hands you the download, so we never see your card. The buttons on this site open the product's own page there in a new tab."),
     ("Are these the final prices?", "They are introductory prices. If they change, people who already bought keep what they have."),
     ("Which languages?", "English, Dutch, German, Spanish, Italian and Brazilian Portuguese: the apps, the experts' own screens and both games."),
-    ("Mac or Windows?", "The apps and Tuck's Errand run on Mac and Windows" + ("; the free Busy Kitchen opens in your browser" if KITCHEN_LIVE else "") + ". Busy Street 3D is for Mac with Apple silicon. The apps are not signed yet, so your computer warns you the first time you open one."),
+    ("Mac or Windows?", "The apps and Tuck's Errand run on Mac and Windows" + ("; the free Busy Kitchen also opens in your browser" if KITCHEN_LIVE else "") + ". Busy Street 3D is for Mac with Apple silicon. The apps are not signed yet, so your computer warns you the first time you open one."),
 ]
 
 # "Which one first?": one line per expert, starting from where the visitor is, most to gain first.
@@ -2077,16 +2200,16 @@ def which_first(prefix: str) -> str:
 
 def pricing_page(tools: list) -> str:
     """Free and paid: the one page that explains what is free, what is paid, what it costs and where to buy it."""
-    desc = "What Busy costs: the tools are free and stay free. Each suite also comes with an AI expert, paid once on itch.io. Prices, what you get and how the expert runs on your own Claude."
+    desc = "What Busy costs: the tools are free and stay free. Each suite also comes with an AI expert, paid once on itch.io. Prices, what you get and how the expert runs on your own computer, Ollama or Claude."
     faq = "".join(f"<details><summary>{e(q)}</summary><p>{e(a)}</p></details>" for q, a in PRICING_FAQ)
     ld = jsonld({"@context": "https://schema.org", "@type": "FAQPage",
                  "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in PRICING_FAQ]})
     live = experts_live()
     suites = [PRODUCTS[k]["suite"] for k in live]
     every_tool = "Every tool in " + ", ".join(suites[:-1]) + " and " + suites[-1]
-    # the free doors: an installer's page for each app; Busy Kitchen opens in the browser
+    # the free doors: an installer's page for each app
     doors = {"olaf": ("business/download.html", "⬇️ Business"), "ivy": ("growth/index.html#get", "⬇️ Growth"), "juno": ("home/index.html#get", "⬇️ Home"),
-             "wren": ("rentals/index.html#get", "⬇️ Rentals"), "sal": ("kitchen/index.html#get", "🍳 Kitchen")}
+             "wren": ("rentals/index.html#get", "⬇️ Rentals"), "sal": ("kitchen/index.html#get", "⬇️ Kitchen")}
     does = {"olaf": "<b>Olaf</b>, your brand consultant, builds your brand with you and prepares the work",
             "ivy": "<b>Ivy</b>, your career coach, finds the words for your review, your raise and your next job",
             "juno": "<b>Juno</b>, your household assistant, reads the letter, files it and drafts the reply",
@@ -2108,15 +2231,15 @@ def pricing_page(tools: list) -> str:
   <section class="section"><div class="wrap">
     <div class="paths">
       <article class="card path reveal pop"><span class="chip chip-mint">Free</span><span class="e">🧰</span><h3>The tools</h3>
-        <ul><li>{every_tool}</li><li>The four daily brain games, and six levels of Tuck's Errand</li><li>No account, no AI, no trial: free forever</li><li>Everything is saved in a folder on your own computer</li></ul>
+        <ul><li>{every_tool}</li><li>The four daily brain games, and six levels of Tuck's Errand</li><li>The Busy browser and Groundwork in every app</li><li>No account, no AI, no trial: free forever</li><li>Everything is saved in a folder on your own computer</li></ul>
         <p class="price"><b>Free</b> <small>forever</small></p>
         <div class="row-flex">{"".join(f'<a class="btn btn-big" href="{doors[k][0]}">{doors[k][1]}</a>' for k in live)}</div></article>
       <article class="card path featured reveal pop" style="transition-delay:.1s"><span class="chip chip-sun">Most help</span><span class="e">🧭</span><h3>The same app, with its expert</h3>
-        <ul>{"".join(f"<li>{does[k]}</li>" for k in live)}<li>Paid once on itch.io; updates are free</li></ul>
+        <ul>{"".join(f"<li>{does[k]}</li>" for k in live)}<li>Each expert works beside you in the Busy browser, and waits for your yes</li><li>Paid once on itch.io; updates are free</li></ul>
         <p class="price"><b>From {PRODUCTS["ivy"]["price"]}</b> <small>once</small></p>
         <div class="row-flex">{"".join(itch_button(k, buy[k]) for k in live)}</div>
         <p class="fine">{claude_small()} <span>{INTRO_PRICES}</span></p>
-        <p class="fine">If you already pay for Claude, the expert's price is all you pay. With an API key you pay Anthropic for what you use. The free app is complete on its own. <a href="claude-key.html">How the expert connects to your Claude →</a></p></article>
+        <p class="fine">On your own computer, the expert's price is all you pay. Via your Ollama account or your Claude account, their own plans and prices apply. The free app is complete on its own. <a href="claude-key.html">How the expert connects →</a></p></article>
     </div>
   </div></section>
   {street_block("", films=False)}
@@ -2304,25 +2427,26 @@ HOME_ANSWERS = [
     ("What is Busy Home?", "Busy Home is a free app for Mac and Windows for a household's paperwork: documents with their expiry dates, contracts with the last day to cancel, upkeep, an inventory, letters, a moving planner, a Just in Case binder and shared costs. Everything is saved in a folder on your own computer."),
     ("Who is it for?", "Busy Home is for any household, from one person to a family with pets: whoever looks after the contracts, the insurance, the letters and the dates."),
     ("What does it cost?", f"Busy Home is free, with no account and no subscription. Juno, the AI household assistant, comes in the paid edition: Busy Home with Juno, {PRODUCTS['juno']['price']} once on itch.io."),
-    ("Is there AI in the free version?", "No. The free Busy Home has no AI and sends nothing anywhere. Only Juno, in the paid edition, uses AI: Claude, on your own Claude account."),
+    ("Is there AI in the free version?", "No. The free Busy Home has no AI. Busy sends nothing about you anywhere, and the browser goes only where you send it. Only Juno, in the paid edition, uses AI: on your own computer, via your Ollama account or via your Claude account."),
     ("Where is my data?", "Busy Home saves plain files in Documents/Busy/Home on your own computer, or in a folder you choose. Put it in Google Drive or Dropbox to share it with your partner. Nothing is sent to us."),
     ("Which languages?", "Busy Home is in English, Dutch, German, Spanish, Italian and Brazilian Portuguese. Juno writes a letter in the language of the person who receives it."),
-]
+] + FAQ_3_PAID
 
 
 def home_page(tools: list) -> str:
     feats = tool_cards(HOME_TOOLS, "home", HOME_LIVE)
     buy = (f'<p class="row-flex" style="margin-top:14px">{itch_button("juno", "Get Busy Home with Juno")} ' + ('<a class="btn" href="juno.html">Meet Juno</a> ' if HOME_LIVE else "")
-           + f'<a class="btn" href="../claude-key.html">How Juno connects to Claude</a></p>{claude_line()}{"" if HOME_LIVE else film("juno")}')
+           + f'<a class="btn" href="../claude-key.html">How Juno connects</a></p>{claude_line()}{"" if HOME_LIVE else film("juno")}')
     juno = f"""<section class="section" id="juno"><div class="wrap">
     <div class="card ivy-card juno-card reveal"><img src="../assets/juno-mark.svg" alt="" width="96" height="96">
       <div><p class="kicker">Juno by Busy · {PRODUCTS["juno"]["price"]} once</p><h2>Your household assistant</h2>
       <p>Attach the letter you've been avoiding and Juno tells you what it means and what to do by when, with the reply already drafted. It reads your contracts and policies, says when to keep, switch or cancel, sorts a pile of scans, helps with a claim or a move, and sends you a short briefing each month. It works on your own folder and never gives legal advice: it tells you when to ask a professional.</p>
+      <p style="margin-top:10px">{e(NEW3["home"]["expert"][2])}</p>
       <ul class="get-list" style="margin-top:12px"><li>New in 2.1: tax time, a fair split for the household, pet care and the renewal check</li><li>Explains letters, bills and decisions, and spots scams</li><li>Writes cancellations, complaints, claims and objections in the recipient's language</li><li>Keeps every renewal, expiry and upkeep date in view</li></ul>
       {buy}</div></div>
   </div></section>"""
     steps = [("⬇️", "Install Busy Home", "The free app for Mac and Windows, in beta. No account, no AI."),
-             ("🏡", "Open it", "It works offline, and nothing is sent anywhere."),
+             ("🏡", "Open it", "Your files stay on your computer. The browser goes only where you send it."),
              ("📁", "Your own folder", "Your documents, scans and photos are saved as plain files in Documents/Busy/Home. Move it into Google Drive or Dropbox to share it with your partner."),
              ("🪪", "Start with your passports", "Add them with their expiry dates. Then your contracts: Busy shows the last day to cancel each one.")]
     how = "".join(f'<div class="card feat reveal pop"><span class="fe">{em}</span><h3>{e(n)}</h3><p>{e(d)}</p></div>' for em, n, d in steps)
@@ -2330,6 +2454,7 @@ def home_page(tools: list) -> str:
     <div class="center reveal"><h2 class="big">Get Busy Home</h2><p class="lead">Free, the whole set. No account, no subscription, nothing sent to us.</p></div>
     <div class="feats">{how}</div>
     <div class="center" style="margin-top:22px">{app_download("Home", "Busy Home")}
+      <p class="faint" style="margin-top:10px">New in 3.0: the Busy browser and Groundwork, free in the app.</p>
       <p class="faint" style="margin-top:10px">Can’t install apps? <a href="../downloads/busy-home.zip" download>Use the browser version (zip)</a> in Chrome or Edge.</p>
       <p class="faint" style="margin-top:10px">Want the expert too? <a class="out" href="{PRODUCTS["juno"]["url"]}" target="_blank" rel="noopener">{PRODUCTS["juno"]["name"]} · {PRODUCTS["juno"]["price"]} <span aria-hidden="true">↗</span></a></p>
       {claude_line("center")}</div>
@@ -2356,6 +2481,7 @@ def home_page(tools: list) -> str:
   {top}
   {film_top("juno") if HOME_LIVE else ""}
   {'<section class="section"><div class="wrap">' + expert_intro("juno", "Tuck", "../app/shared/places/house/tuck-hello.png", "#upstairs", free_line=True, job=True) + "</div></section>" if HOME_LIVE else ""}
+  {new3_band("home") if HOME_LIVE else ""}
   <section class="section" id="tools"><div class="wrap">
     <div class="center reveal"><h2 class="big">{len(HOME_TOOLS)} tools that work together</h2><p class="lead">A contract knows its cancellation letter, the move knows your contracts, and the Just in Case binder knows where every document is.{' <a href="../app/home.html">Try them all in the demo →</a>' if HOME_LIVE else ''}</p></div>
     <div class="feats">{feats}</div>
@@ -2393,7 +2519,7 @@ RENTALS_ANSWERS = [
     ("Who is it for?", "People who let one home or a few and run it themselves: someone who moved in with a partner and kept their flat, inherited a parent's home, or bought one for their pension."),
     ("Which countries does Busy Rentals cover?", "England, the Netherlands and Germany: each duty Busy keeps, with how often it comes back, its official page and the date Busy last checked it. In any other country, Busy keeps your homes, rent, deposits, costs and letters, without country dates."),
     ("What does it cost?", "Busy Rentals is free, with no account and no subscription. Wren, the AI property manager, comes in the paid edition: Busy Rentals with Wren, $4.99 once on itch.io."),
-    ("Is there AI in the free version?", "No. The free Busy Rentals has no AI and sends nothing anywhere. Only Wren, in the paid edition, uses AI: Claude, on your own Claude account."),
+    ("Is there AI in the free version?", "No. The free Busy Rentals has no AI. Busy sends nothing about you anywhere, and the browser goes only where you send it. Only Wren, in the paid edition, uses AI: on your own computer, via your Ollama account or via your Claude account."),
     ("Does Busy give legal or tax advice?", "No. Busy states each rule plainly, links the official page and shows when it was checked. For advice, ask a solicitor, an accountant or your landlords' association."),
 ]
 RENTALS_MORE_FAQ = [
@@ -2401,7 +2527,7 @@ RENTALS_MORE_FAQ = [
     ("Does Busy collect the rent or send letters?", "No. Busy keeps the record and drafts the letters; the rent and the letters go the way they do now."),
     ("Which languages?", "The app and the letters to tenants are in English, Dutch, German, Spanish, Italian and Brazilian Portuguese. A letter starts in the home's country's language, and you can choose another for each tenant."),
     ("Which computers?", "The free app is for Mac and Windows, in beta. The Windows installer has not yet been run by us on a Windows computer: tell us how it goes. Without installing, a folder that runs in Chrome or Edge is there too."),
-]
+] + FAQ_3_PAID
 # The country packs are the app's (app/shared/rentals.js): the site reads each pack's checked date, each duty's official
 # page and whether the pack marks it as optional or changing from there, so the site never says more than the app.
 RENTALS_PACK_OF = {"England": "england", "The Netherlands": "nl", "Germany": "de"}
@@ -2494,13 +2620,13 @@ WREN_FEATS = [("📄", "Reads the tenancy", "The dates, the rent, the deposit an
               ("📈", "The rent review", "The rent history, your country's rule and the earliest date. She explains; she never picks a figure for you."),
               ("🧾", "The tax year", "Costs sorted per home and by kind, and the year's figures ready for you or your accountant."),
               ("📰", "What changed for me", "Which rules marked as changing touch your homes, with the source and the date it was checked.")]
-WREN_FAQ = [("Is Wren a person?", "No. Wren is an AI property manager that runs on Claude, made by Anthropic, on your own Claude account. She works only from your own records and your country's rules in Busy, and shows the source for each rule."),
-            ("What does she cost?", "Wren comes in Busy Rentals with Wren: $4.99 once on itch.io. She runs on your own Claude: with the Claude app and a paid Claude plan, or with a Claude API key, when you pay Anthropic for what you use."),
-            ("Where are my tenants' details?", "In your own rentals folder on your computer. What Claude reads goes to Anthropic under your own account, never to us."),
-            ("Does Wren send letters?", "No. Wren drafts; every letter and every change waits for your yes, and you send it the way you always do."),
+WREN_FAQ = [("Is Wren a person?", "No. Wren is an AI property manager. She runs on your own computer, via your Ollama account or via your Claude account. She works only from your own records and your country's rules in Busy, and shows the source for each rule."),
+            ("What does she cost?", "Wren comes in Busy Rentals with Wren: $4.99 once on itch.io. The AI runs on your own computer (32 GB of memory or more), or via your Ollama account, or your Claude account. On your own computer, there is nothing more to pay."),
+            ("Where are my tenants' details?", "In your own rentals folder on your computer. On your own computer, what Wren reads stays there. Via your Ollama account or your Claude account, it goes to Ollama or Anthropic under your own account, never to us."),
+            ("Does Wren send letters?", "Only after your yes. Wren drafts every letter, and you send it the way you always do. On a listing site she saves a change only after your yes."),
             ("Does Wren give legal or tax advice?", "No. She explains what the official guidance says, with its source, and tells you when to ask a solicitor, an accountant or the tribunal."),
             ("Which countries does she know?", "England, the Netherlands and Germany, from the same country rules as the free app. Elsewhere she keeps your records and points you to your country's official guidance."),
-            ("Is Wren in the free download?", "No. The free Busy Rentals has every tool and no AI. Wren comes in her own download when you buy her, with Busy Rentals included.")]
+            ("Is Wren in the free download?", "No. The free Busy Rentals has every tool and no AI. Wren comes in her own download when you buy her, with Busy Rentals included.")] + FAQ_3_PAID
 
 
 def rentals_countries() -> str:
@@ -2560,6 +2686,7 @@ def rentals_page(tools: list) -> str:
     <div class="center reveal"><h2 class="big">Busy Rentals in short</h2></div>
     <div class="feats">{answers}</div>
   </div></section>
+  {new3_band("rentals")}
   <section class="section" id="tools"><div class="wrap">
     <div class="center reveal"><h2 class="big">{len(RENTALS_TOOLS)} tools that work together</h2><p class="lead">This month shows at most three things to do. The landlord's year shows every date. <a href="../app/rentals.html">Try them all in the demo →</a></p></div>
     <div class="feats">{feats}</div>
@@ -2569,7 +2696,7 @@ def rentals_page(tools: list) -> str:
     <div class="center reveal"><h2 class="big">Free, or with Wren</h2><p class="lead">{FREE_AND_PAID}</p></div>
     <div class="cmp offer reveal" role="region" aria-label="Busy Rentals, free and with Wren" tabindex="0"><table>
       <thead><tr><th></th><th>Busy Rentals<br><small>free</small></th><th>With Wren<br><small>{WREN["price"]} once</small></th></tr></thead><tbody>{cmp}
-      <tr><td>AI</td><td>None</td><td>Claude, on your own account</td></tr></tbody></table></div>
+      <tr><td>AI</td><td>None</td><td>On your own computer (32 GB of memory or more), via your Ollama account, or via your Claude account</td></tr></tbody></table></div>
   </div></section>
   <section class="section"><div class="wrap">
     <div class="card ivy-card reveal"><span style="font-size:3.4rem" aria-hidden="true">🔒</span>
@@ -2580,6 +2707,7 @@ def rentals_page(tools: list) -> str:
     <div class="center reveal"><h2 class="big">Get Busy Rentals</h2><p class="lead">Free, the whole set. No account, no subscription, no AI, nothing sent to us.</p></div>
     <div class="feats">{how}</div>
     <div class="center" style="margin-top:22px">{app_download("Rentals", "Busy Rentals")}
+      <p class="faint" style="margin-top:10px">New in 3.0: the Busy browser and Groundwork, free in the app.</p>
       <p class="faint" style="margin-top:10px">Can’t install apps? <a href="../downloads/busy-rentals.zip" download>Use the browser version (zip)</a> in Chrome or Edge.</p>
       <p class="faint" style="margin-top:10px">Want the expert too? <a class="out" href="{WREN["url"]}" target="_blank" rel="noopener">{WREN["name"]} · {WREN["price"]} <span aria-hidden="true">↗</span></a></p>
       {claude_line("center")}</div>
@@ -2588,6 +2716,7 @@ def rentals_page(tools: list) -> str:
     <div class="card ivy-card wren-card reveal"><img src="../assets/wren-mark.svg" alt="" width="96" height="96">
       <div><p class="kicker">Wren by Busy · {WREN["price"]} once</p><h2>Your property manager</h2>
       <p>Drop in the tenancy agreement and Wren fills in the dates, the rent and the deposit. She keeps the landlord's year, prepares the certificate round, compares check-out with check-in and drafts every letter to your tenants. Each one waits for your yes. She never gives legal or tax advice: she tells you when to ask a professional.</p>
+      <p style="margin-top:10px">{e(NEW3["rentals"]["expert"][2])}</p>
       <ul class="get-list" style="margin-top:12px"><li>Reads the tenancy and keeps every date</li><li>Drafts the letters, the deposit statement and the rent review</li><li>Fair to tenants and landlords alike</li></ul>
       <p class="row-flex" style="margin-top:14px">{itch_button("wren", "Get Busy Rentals with Wren")} <a class="btn" href="wren.html">More about Wren</a></p>
       {claude_line()}</div></div>
@@ -2623,12 +2752,12 @@ IVY_FEATS = [("📃", "Your worth on a page", "What you can do, what you achieve
              ("📈", "Review and raise", "Your year in a short pack for the review, and the case for a raise: the reasons from your own results and a range with its sources."),
              ("🗓️", "A learning plan", "A gap in your skills becomes a week-by-week plan in the Learning Planner, at the hours you really have, free resources first."),
              ("💼", "Your LinkedIn profile", "Headline, About and experience rewritten from your real wins, within LinkedIn's limits, ready to copy.")]
-IVY_FAQ = [("Is Ivy a person?", "No. Ivy is an AI career coach that runs on Claude, made by Anthropic, on your own Claude account. She works only from your own record in Busy Growth and from what you tell her."),
-           ("What does she cost?", f"Ivy comes in Busy Growth with Ivy: {PRODUCTS['ivy']['price']} once on itch.io. She runs on your own Claude: with the Claude app and a paid Claude plan, or with a Claude API key, when you pay Anthropic for what you use."),
+IVY_FAQ = [("Is Ivy a person?", "No. Ivy is an AI career coach. She runs on your own computer, via your Ollama account or via your Claude account. She works only from your own record in Busy Growth and from what you tell her."),
+           ("What does she cost?", f"Ivy comes in Busy Growth with Ivy: {PRODUCTS['ivy']['price']} once on itch.io. The AI runs on your own computer (32 GB of memory or more), or via your Ollama account, or your Claude account. On your own computer, there is nothing more to pay."),
            ("Does Ivy make things up for my CV?", "No. Ivy never invents experience, skills, results or numbers. Every line comes from your own wins, career and learning, and she says plainly where a role asks for something you have not done yet."),
-           ("Does Ivy apply for jobs or send messages?", "No. Ivy drafts the CV, the letter and the message. You read them, change them and send them yourself."),
-           ("Where is my career record?", "In your own Growth folder on your computer. What Claude reads goes to Anthropic under your own account, never to us."),
-           ("Is Ivy in the free download?", "No. The free Busy Growth has every tool and no AI. Ivy comes in her own download when you buy her, with Busy Growth included.")]
+           ("Does Ivy apply for jobs or send messages?", "In the Busy browser, Ivy can fill in an application form or a message with you, from your own records. Nothing is sent without your yes: you sign in yourself, and the yes card shows the words that go in."),
+           ("Where is my career record?", "In your own Growth folder on your computer, and it stays there. What Ivy needs for a job goes only to the AI you chose: a model on your own computer (nothing leaves it), your Ollama account, or your Claude account (Anthropic). Nothing goes to us."),
+           ("Is Ivy in the free download?", "No. The free Busy Growth has every tool and no AI. Ivy comes in her own download when you buy her, with Busy Growth included.")] + FAQ_3_PAID
 JUNO_FEATS = [("📬", "Explains the letter", "Who it is from, what it means and what must happen by when, with the reply drafted. She also points out the signs of a scam."),
               ("🧾", "Checks the bill", "A bill or a yearly statement read next to your contract and last time: what changed, whether it adds up, and when to pay."),
               ("📑", "Reads the contract", "A policy, an energy or phone contract, a lease: the cost, the term, the notice period and the last day to cancel, filled in."),
@@ -2637,12 +2766,12 @@ JUNO_FEATS = [("📬", "Explains the letter", "Who it is from, what it means and
               ("🗂️", "Sorts the pile", "Scans and photos, also from your phone: each one read, named, dated and filed, with what it asks of you."),
               ("🗓️", "The monthly briefing", "What is coming in the next eight weeks: last days to cancel, renewals, papers that expire and upkeep that falls due."),
               ("🧮", "Tax time and fair shares", "The papers for the yearly return gathered, with what is still missing, and who owes whom in the household, in the fewest payments.")]
-JUNO_FAQ = [("Is Juno a person?", "No. Juno is an AI household assistant that runs on Claude, made by Anthropic, on your own Claude account. She works only from your own papers and contracts in Busy Home, and quotes the document when it matters."),
-            ("What does she cost?", f"Juno comes in Busy Home with Juno: {PRODUCTS['juno']['price']} once on itch.io. She runs on your own Claude: with the Claude app and a paid Claude plan, or with a Claude API key, when you pay Anthropic for what you use."),
+JUNO_FAQ = [("Is Juno a person?", "No. Juno is an AI household assistant. She runs on your own computer, via your Ollama account or via your Claude account. She works only from your own papers and contracts in Busy Home, and quotes the document when it matters."),
+            ("What does she cost?", f"Juno comes in Busy Home with Juno: {PRODUCTS['juno']['price']} once on itch.io. The AI runs on your own computer (32 GB of memory or more), or via your Ollama account, or your Claude account. On your own computer, there is nothing more to pay."),
             ("Does Juno give legal or financial advice?", "No. Juno explains what a letter, a contract or a policy says and drafts the reply. For advice she tells you who to ask: a legal advice desk, your insurer, a tax adviser or debt counselling."),
-            ("Does Juno send letters or cancel contracts?", "No. Juno drafts; every letter and every change waits for your yes, and you send it the way you always do."),
-            ("Where are my papers?", "In your own Home folder on your computer. What Claude reads goes to Anthropic under your own account, never to us."),
-            ("Is Juno in the free download?", "No. The free Busy Home has every tool and no AI. Juno comes in her own download when you buy her, with Busy Home included.")]
+            ("Does Juno send letters or cancel contracts?", "Only after your yes. Juno drafts and prepares, and before anything is sent, signed or cancelled she shows it to you and waits for your yes. On your bank's site and the government's, you sign in yourself."),
+            ("Where are my papers?", "In your own Home folder on your computer, and it stays there. What Juno needs for a job goes only to the AI you chose: a model on your own computer (nothing leaves it), your Ollama account, or your Claude account (Anthropic). Nothing goes to us."),
+            ("Is Juno in the free download?", "No. The free Busy Home has every tool and no AI. Juno comes in her own download when you buy her, with Busy Home included.")] + FAQ_3_PAID
 SAL_FEATS = [("🍳", "Cook with what's left", "Tonight's dinner from what is in the fridge, the food that goes off first on top. When no dish fits, a new one of his own, marked as new."),
              ("🗓️", "Plan my week", "The coming dinners around your evenings, your allergies and diets, your budget and what needs using up, with a kitchen to travel to now and then."),
              ("🛒", "The shopping run", "The list from the week plan, minus what is already in the pantry, grouped the way your shop is laid out."),
@@ -2651,67 +2780,65 @@ SAL_FEATS = [("🍳", "Cook with what's left", "Tonight's dinner from what is in
              ("🎉", "Guests are coming", "A menu for the number at the table and their allergies, with a timeline for the day, so the cook sits down too."),
              ("🧯", "Fix this dish", "Too salty, too thin, split or burnt at the bottom: what to do now, step by step, and what to do next time."),
              ("👩‍🍳", "Teach me", "One technique explained step by step, a white sauce or a risotto, with why each step matters and a dish to practise on.")]
-SAL_FAQ = [("Is Sal a person?", "No. Sal is an AI chef that runs on Claude, made by Anthropic, on your own Claude account. He works from Busy Kitchen's dishes and from your own recipes, pantry and week plan."),
-           ("What does he cost?", f"Sal comes in Busy Kitchen with Sal: {SAL['price']} once on itch.io. He runs on your own Claude: with the Claude app and a paid Claude plan, or with a Claude API key, when you pay Anthropic for what you use."),
+SAL_FAQ = [("Is Sal a person?", "No. Sal is an AI chef. He runs on your own computer, via your Ollama account or via your Claude account. He works from Busy Kitchen's dishes and from your own recipes, pantry and week plan."),
+           ("What does he cost?", f"Sal comes in Busy Kitchen with Sal: {SAL['price']} once on itch.io. The AI runs on your own computer (32 GB of memory or more), or via your Ollama account, or your Claude account. On your own computer, there is nothing more to pay."),
            ("Are Sal's own recipes tested?", "No. A recipe Sal creates or adapts is new: it is marked as Sal's new recipe, not yet cooked by us. Busy's house recipes are checked against written rules, and are also not yet cooked by us."),
            ("Does Sal give diet or medical advice?", "No. Sal cooks: he can leave gluten or dairy out of the ingredients, and he lists the allergens. Managing an allergy, an illness or a diet is for a dietitian or a doctor."),
-           ("Does Sal order the shopping?", "No. Sal prepares the week plan and the shopping list. Each waits for your yes, and you do the shopping."),
-           ("Where are my recipes?", "In your own kitchen folder on your computer. What Claude reads goes to Anthropic under your own account, never to us."),
-           ("Is Sal in the free download?", "No. The free Busy Kitchen has the six kitchens and every tool, and no AI. Sal comes in his own download when you buy him, with Busy Kitchen included.")]
+           ("Does Sal order the shopping?", "Sal can fill your supermarket basket from the shopping list in the Busy browser. Ordering and paying are always yours: you sign in yourself, and Sal stops before checkout."),
+           ("Where are my recipes?", "In your own kitchen folder on your computer, and it stays there. What Sal needs for a job goes only to the AI you chose: a model on your own computer (nothing leaves it), your Ollama account, or your Claude account (Anthropic). Nothing goes to us."),
+           ("Is Sal in the free download?", "No. The free Busy Kitchen has the six kitchens and every tool, and no AI. Sal comes in his own download when you buy him, with Busy Kitchen included.")] + FAQ_3_PAID
 
 
 def expert_pages() -> dict:
     """What each expert's page says. The words that differ per expert; the shape is expert_page()."""
-    on_claude = lambda who: (f"Connect {who} to your Claude app: a plugin and a folder, set up in a few steps, with a paid Claude plan. "
-                             "Or use a Claude API key: then you pay Anthropic for what you use. Nothing goes through Busy.")
     return {
         "wren": {"folder": "rentals", "suite": "Busy Rentals", "color": "sky", "image": "og-wren.png", "category": "BusinessApplication", "promise": RENTALS_PROMISE,
                  "title": "Wren by Busy: your property manager",
-                 "desc": (f"Wren reads the tenancy, keeps the landlord's year and drafts every letter to your tenants, on your own Claude. "
-                          f"She never gives legal advice and never sends anything. Busy Rentals with Wren, {WREN['price']} once on itch.io."),
+                 "desc": (f"Wren reads the tenancy, keeps the landlord's year and drafts every letter to your tenants, and works beside you in the Busy browser. "
+                          f"She never gives legal advice, and anything she saves or sends waits for your yes. Busy Rentals with Wren, {WREN['price']} once on itch.io."),
                  "h1": "Wren, your property manager.",
                  "lead": "She reads the tenancy, keeps the landlord's year and drafts every letter to your tenants. Each one waits for your yes.",
-                 "note": "Mac and Windows · Runs on your own Claude · Never gives legal or tax advice · Never sends anything",
+                 "note": "Mac and Windows · On your own computer, Ollama or Claude · Never gives legal or tax advice · Every send waits for your yes",
                  "picture": '<img src="../assets/wren-mark.svg" alt="The Wren logo: a sky-blue key" width="260" height="260" style="width:260px;height:260px">',
                  "feats_lead": "From your own records in Busy Rentals and your country's rules, with the official source for each.", "feats": WREN_FEATS,
-                 "claude": "Connect Wren to the Claude app you already use: a plugin and a folder, set up in a few steps, with a paid Claude plan. Or use a Claude API key: then you pay Anthropic for what you use. Nothing goes through Busy.",
+                 "claude": AI_RUNS[1],
                  "never": ("⚖️", "Fair to both sides", "Wren never helps to refuse a tenant unlawfully, to skip a required check or to pressure someone out of their home. Letters are polite, clear and specific. She says when to ask a solicitor, an accountant or the tribunal."),
                  "faq": WREN_FAQ, "final": f"Busy Rentals with Wren: {WREN['price']} once on itch.io. The tools alone are free."},
         "ivy": {"folder": "growth", "suite": "Busy Growth", "color": "mint", "image": "og-ivy.png", "category": "BusinessApplication", "promise": "Know what you’re worth. Say it well.",
                 "title": "Ivy by Busy: your career coach",
-                "desc": (f"Ivy turns what you learned and did into your worth on a page, a CV for one job and the words for your review, on your own Claude. "
+                "desc": (f"Ivy turns what you learned and did into your worth on a page, a CV for one job and the words for your review, and works beside you in the Busy browser. "
                          f"She never invents experience. Busy Growth with Ivy, {PRODUCTS['ivy']['price']} once on itch.io."),
                 "h1": "Ivy, your career coach.",
                 "lead": "Know what you’re worth. Say it well. Ivy reads your skills, your wins and what you learned, and finds the words for a review, a raise or a job application. Every line waits for your yes.",
-                "note": "Mac and Windows · Runs on your own Claude · Never invents experience · Never sends anything",
+                "note": "Mac and Windows · On your own computer, Ollama or Claude · Never invents experience · Every send waits for your yes",
                 "picture": '<figure class="tool-room expert-room"><img src="../assets/experts/ivy-card.jpg" alt="Ivy in the room upstairs, rendered in the Busy Studio" width="1200" height="675"></figure>',
                 "feats_lead": "From your own record in Busy Growth: your skills, your wins, what you learned and the adverts you saved.", "feats": IVY_FEATS,
-                "claude": on_claude("Ivy"),
-                "never": ("🌱", "Only what is true", "Ivy never invents experience, skills, results or numbers: every line comes from your own record or from what you tell her. Where a role asks for something you have not done yet, she says so plainly. A salary range comes with its sources and is never a guarantee. She drafts; you send."),
+                "claude": AI_RUNS[1],
+                "never": ("🌱", "Only what is true", "Ivy never invents experience, skills, results or numbers: every line comes from your own record or from what you tell her. Where a role asks for something you have not done yet, she says so plainly. A salary range comes with its sources and is never a guarantee. She sends only after your yes."),
                 "faq": IVY_FAQ, "final": f"Busy Growth with Ivy: {PRODUCTS['ivy']['price']} once on itch.io. The tools alone are free."},
         "juno": {"folder": "home", "suite": "Busy Home", "color": "tomato", "image": "og-juno.png", "category": "LifestyleApplication", "promise": "Get your evenings back.",
                  "title": "Juno by Busy: your household assistant",
-                 "desc": (f"Juno explains the letter, drafts the reply and keeps every renewal in view, on your own Claude. "
+                 "desc": (f"Juno explains the letter, drafts the reply and keeps every renewal in view, and works beside you in the Busy browser. "
                           f"She never gives legal or financial advice. Busy Home with Juno, {PRODUCTS['juno']['price']} once on itch.io."),
                  "h1": "Juno, your household assistant.",
                  "lead": "Get your evenings back. Juno reads the letter you have been avoiding, says what to do by when and drafts the reply. Each step waits for your yes.",
-                 "note": "Mac and Windows · Runs on your own Claude · Never gives legal or financial advice · Never sends anything",
+                 "note": "Mac and Windows · On your own computer, Ollama or Claude · Never gives legal or financial advice · Every send waits for your yes",
                  "picture": '<figure class="tool-room expert-room"><img src="../assets/experts/juno-card.jpg" alt="Juno in the room upstairs, rendered in the Busy Studio" width="1200" height="675"></figure>',
                  "feats_lead": "From your own papers, contracts and dates in Busy Home.", "feats": JUNO_FEATS,
-                 "claude": on_claude("Juno"),
+                 "claude": AI_RUNS[1],
                  "never": ("⚖️", "Where Juno's help ends", "Juno explains and drafts. She never gives legal, tax, financial, insurance or medical advice, and never recommends an insurer, a bank or a loan. When the stakes are high she says so and names who to ask. She never asks for passwords or PINs."),
                  "faq": JUNO_FAQ, "final": f"Busy Home with Juno: {PRODUCTS['juno']['price']} once on itch.io. The tools alone are free."},
         "sal": {"folder": "kitchen", "suite": "Busy Kitchen", "color": "sun", "image": "og-kitchen.png", "category": "LifestyleApplication", "promise": KITCHEN_PROMISE,
                 "title": "Sal by Busy: your chef",
-                "desc": (f"Sal cooks with what is left, plans your week and reads the family's handwritten recipes, on your own Claude. "
+                "desc": (f"Sal cooks with what is left, plans your week and fills your supermarket basket from the list, beside you in the Busy browser. "
                          f"He never gives medical or diet advice. Busy Kitchen with Sal, {SAL['price']} once on itch.io."),
                 "h1": "Sal, your chef.",
                 "lead": "Bring the world to your table. Sal knows all six kitchens, cooks with what is in your fridge and plans the week around who is home. He prepares; you decide.",
-                "note": "Mac and Windows · Runs on your own Claude · Never gives medical or diet advice · Every change waits for your yes",
+                "note": "Mac and Windows · On your own computer, Ollama or Claude · Never gives medical or diet advice · Every change waits for your yes",
                 "picture": '<span class="expert-emoji" aria-hidden="true">🧂</span>',
                 "feats_lead": f"From Busy Kitchen's {KITCHEN_DISHES} dishes and your own Recipe Box, pantry and week plan.", "feats": SAL_FEATS,
-                "claude": on_claude("Sal"),
-                "never": ("🧂", "What Sal never does", "Sal gives no medical or diet advice and makes no health claims: for that, a dietitian or a doctor is the right person. A recipe he creates or adapts is marked new and not yet cooked by us. He lists the allergens and never calls a dish safe for an allergy: always check the labels of what you buy. He never shops, orders or pays."),
+                "claude": AI_RUNS[1],
+                "never": ("🧂", "What Sal never does", "Sal gives no medical or diet advice and makes no health claims: for that, a dietitian or a doctor is the right person. A recipe he creates or adapts is marked new and not yet cooked by us. He lists the allergens and never calls a dish safe for an allergy: always check the labels of what you buy. He fills a basket and stops before checkout: you order and pay yourself."),
                 "faq": SAL_FAQ, "final": f"Busy Kitchen with Sal: {SAL['price']} once on itch.io. Busy Kitchen alone is free.",
                 "nav": ("🍳 Open free", "index.html#get")},
     }
@@ -2752,6 +2879,7 @@ def expert_page(key: str, tools: list) -> str:
     </div>
   </section>
   <section class="section" style="padding-top:20px"><div class="wrap">{one_job(key, buy)}</div></section>
+  {browser_section(key)}
   <section class="section"><div class="wrap">
     <div class="center reveal"><h2 class="big">What {who} does</h2><p class="lead">{p["feats_lead"]}</p></div>
     <div class="feats">{feats}</div>
@@ -2759,7 +2887,7 @@ def expert_page(key: str, tools: list) -> str:
   {film_top(key)}
   <section class="section"><div class="wrap">
     <div class="paths">
-      <article class="card path reveal pop"><span class="e">☁️</span><h3>On your own Claude</h3>
+      <article class="card path reveal pop"><span class="e">☁️</span><h3>{AI_RUNS[0]}</h3>
         <p>{p["claude"]}</p></article>
       <article class="card path reveal pop" style="transition-delay:.1s"><span class="e">{em}</span><h3>{never_h}</h3>
         <p>{never}</p></article>
@@ -2813,7 +2941,7 @@ def rentals_llms(b: str) -> list:
              f"- [Busy Rentals]({b}/rentals/index.html): {RENTALS_WHAT} Free, no AI, no account. The landlord's year for England, the Netherlands and Germany is built in, each duty with its official source; elsewhere it keeps homes, rent, deposits, costs and letters without country dates. Never legal or tax advice.",
              f"- [Download Busy Rentals]({b}/rentals/index.html#get): the free Busy Rentals app for Mac and Windows (beta), or a zip for the browser."]
             + [f"- [{t['name']}]({b}/rentals/{t['id']}.html): {t['description']}" for t in suite_tools("rentals")]
-            + [f"- [Wren, the property manager]({b}/rentals/wren.html): reads the tenancy, keeps the landlord's year and drafts every letter for the owner's yes; never sends anything. In Busy Rentals with Wren, {WREN['price']} once on itch.io ({WREN['url']}), {ON_OWN_CLAUDE}."])
+            + [f"- [Wren, the property manager]({b}/rentals/wren.html): reads the tenancy, keeps the landlord's year and drafts every letter for the owner's yes; saves or sends only after the owner's yes; works in the Busy browser on the listing site and host pages. In Busy Rentals with Wren, {WREN['price']} once on itch.io ({WREN['url']}), {ON_OWN_CLAUDE}."])
 
 
 def rentals_llms_full(b: str) -> list:
@@ -2932,7 +3060,7 @@ WORKSHOP_STEPS = [
      "acts": [("desk", "Thinking>Writing>Nodding", "Studio Noor's next step: be easy to find. Three jobs for this week.",
                "<b>🧭 This week, for Studio Noor</b><span>☐ Opening hours, prices and six photos on your Google listing · 40 min</span>"
                "<span>☐ Ask your last five clients for a review · 20 min</span><span>☐ Two short posts about the new sign · 15 min</span>"
-               "<span class=\"faint\">An example. Olaf works from your own business, on your own Claude.</span>", "")]},
+               "<span class=\"faint\">An example. Olaf works from your own business, on your own computer, Ollama or Claude.</span>", "")]},
     {"id": "end", "plate": "front", "title": "Take the workshop home", "say": "That's the workshop! Take it home: free, for Mac and Windows.", "acts": []},
 ]
 # The order of the tour is the order of what Busy Business is for: grow the brand (the sign, the shop window, Olaf
@@ -2967,26 +3095,27 @@ BUSINESS_ANSWERS = [
     ("What is Busy Business?", "Busy Business is a free app for Mac and Windows with thirteen tools for a small business: a marketing studio and a brand kit, a project planner and a board, invoices and quotes, time, clients, documents, receipts, a money dashboard, subscriptions, trips and stock. Everything is saved in a folder on your own computer."),
     ("Who is it for?", "Busy Business is for freelancers, shops, makers and small studios of up to about ten people, who run the business themselves and want one place for the brand, the projects and the admin."),
     ("What does it cost?", f"Busy Business is free, with no account and no subscription. Olaf, the AI brand consultant, comes in the paid edition: Busy Business with Olaf, {PRODUCTS['olaf']['price']} once on itch.io."),
-    ("Is there AI in the free version?", "No. The free Busy Business has no AI and sends nothing anywhere. Only Olaf, in the paid edition, uses AI: Claude, on your own Claude account."),
+    ("Is there AI in the free version?", "No. The free Busy Business has no AI. Busy sends nothing about you anywhere, and the browser goes only where you send it. Only Olaf, in the paid edition, uses AI: on your own computer, via your Ollama account or via your Claude account."),
     ("Where is my data?", "Busy Business saves plain files in a folder you choose on your own computer. Put the folder in Google Drive, Dropbox or OneDrive for backups and syncing. We have no copy and no way to see it."),
     ("Which languages?", "Busy Business is in English, Dutch, German, Spanish, Italian and Brazilian Portuguese. Invoices, quotes and letters can be made in any of them."),
 ]
 BUSINESS_MORE_FAQ = [
-    ("What is Olaf?", f"Olaf is the AI brand consultant in Busy Business with Olaf. He works out where your business stands, makes a 90-day plan, runs your projects with you and prepares the work each step needs: posts, review requests, your newsletter, your local listing. Olaf is built on proven marketing science. {CLAUDE_LINE}"),
+    ("What is Olaf?", f"Olaf is the AI brand consultant in Busy Business with Olaf. He works out where your business stands, makes a 90-day plan, runs your projects with you and prepares the work each step needs: posts, review requests, your newsletter, your local listing. Olaf is built on proven marketing science. In the Busy browser he sets up your marketing sites with you, step by step, after your yes. {CLAUDE_LINE}"),
     ("What is the difference between the free Marketing Studio and Olaf?", "The Studio gives you the tools to do your own marketing: a brand profile, a year plan, a content calendar and insights from your invoices. You do the work, and there is no AI in it. Olaf is our AI brand consultant, right inside Busy: it works out where your business stands, makes a 90-day plan, checks in with you every week, and does the work each step needs. Both use the same marketing science."),
     ("Do I need Olaf to use the tools?", "No. Every tool, the Marketing Studio included, is free and complete on its own. Olaf is for owners who would rather be guided than figure out their marketing alone."),
-    ("Where does my data go when I use Olaf?", "What Olaf reads goes to Anthropic under your own Claude account, and nowhere else. Your files stay in your own folder, and the free tools have no AI."),
+    ("Where does my data go when I use Olaf?", "On your own computer, what Olaf reads stays there. Via your Ollama account or your Claude account, it goes to Ollama or Anthropic under your own account, and nowhere else. Your files stay in your own folder, and the free tools have no AI."),
     ("Can I use Google Drive?", "Yes. Install Google Drive for desktop and pick a folder inside it. Drive backs it up and keeps it in sync across your computers."),
     ("Which computers?", "Busy Business is an app for Mac and Windows, in beta. Without installing, a folder that runs in Chrome or Edge is there too. The demo on this site shows every tool with a pretend business."),
     ("Can I work on it with my team?", "Share the folder through Google Drive and everyone sees the same clients and invoices. Team Mode is on the workbench."),
     ("Do the invoices meet the rules?", "They include what EU invoices need: numbers that count up, dates, both parties, VAT per rate and your VAT number. Check with your accountant for anything special."),
-]
+] + FAQ_3_PAID
 
 
 def business_blocks(page: Path) -> None:
     """The generated parts of the hand-made Busy Business page: the film under the hero, Olaf with his worked example
     and the two doors, Busy Business in short, the questions, and the structured data that says the same."""
     put_block(page, "film", film_top("olaf"))
+    put_block(page, "new-3", new3_band("business"))
     # The free guide downstairs, the paid expert upstairs, one job done and the two doors: right after the film.
     put_block(page, "experts", '<section class="section"><div class="wrap">' + expert_intro("olaf", "Rivet", "../app/shared/places/workshop/rivet-hello.png", "#upstairs", free="download.html", job=True) + "</div></section>")
     put_block(page, "in-short", in_short("Busy Business", BUSINESS_ANSWERS))
@@ -2997,7 +3126,7 @@ def business_blocks(page: Path) -> None:
                   "operatingSystem": "macOS, Windows, ChromeOS (in Chrome or Edge)", "description": "Thirteen free, private tools for small businesses and freelancers.",
                   "url": f"{SITE_URL}/business/index.html", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}})
           + jsonld({"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Olaf by Busy", "applicationCategory": "BusinessApplication",
-                    "operatingSystem": WREN_RUNS_ON, "url": f"{SITE_URL}/business/olaf.html", "description": "The paid AI expert in Busy Business, on the owner’s own Claude.",
+                    "operatingSystem": WREN_RUNS_ON, "url": f"{SITE_URL}/business/olaf.html", "description": "The paid AI expert in Busy Business, on the owner’s own computer, Ollama or Claude.",
                     "offers": {"@type": "Offer", "price": PRODUCTS["olaf"]["amount"], "priceCurrency": "USD", "url": PRODUCTS["olaf"]["url"]}})
           + faq_ld(questions))
     put_block(page, "ld", ld.rstrip("\n"))
@@ -3061,8 +3190,8 @@ KITCHEN_ANSWERS = [
     ("Who is it for?", "Busy Kitchen is for home cooks who want dinner from what is in the fridge, and for anyone curious how families in six language worlds eat: at home, on feast days and through the seasons."),
     ("How does it find dinner?", "Type what is in your fridge, in any of the six languages. Busy Kitchen shows the dishes you can cook now, and the ones that need one or two things more. Salt, oil and the other basics are taken as read."),
     ("Are the recipes any good?", "Busy wrote every recipe in its own words, from how the dish is made at home in its region, and checked each one against written rules: the amounts, the oven, the allergens and how to know meat is cooked through. Nobody at Busy has cooked them all yet, and each recipe says so. Tell us how it went, and the recipes get better from what you tell us."),
-    ("What does it cost?", f"Nothing. Busy Kitchen is free, with no account and no AI. Busy Kitchen with Sal, your chef, is {SAL['price']} once on itch.io, and Sal works on your own Claude."),
-    ("Is there AI in the free version?", "No. The free Busy Kitchen has no AI and sends nothing anywhere: it matches your fridge to the dishes on your own computer. Only Sal, in the paid edition, uses AI: Claude, on your own Claude account. The pictures of the kitchens' places and customs were made with AI, and the app says so beside them."),
+    ("What does it cost?", f"Nothing. Busy Kitchen is free, with no account and no AI. Busy Kitchen with Sal, your chef, is {SAL['price']} once on itch.io, and Sal works on your own computer, Ollama or Claude."),
+    ("Is there AI in the free version?", "No. The free Busy Kitchen has no AI: it matches your fridge to the dishes on your own computer. Busy sends nothing about you anywhere, and the browser goes only where you send it. Only Sal, in the paid edition, uses AI: on your own computer, via your Ollama account or via your Claude account. The pictures of the kitchens' places and customs were made with AI, and the app says so beside them."),
     ("Where are my recipes?", "In a folder you choose on your own computer, as plain files. Put it in Google Drive, Dropbox, OneDrive or iCloud Drive and the shopping list reaches your phone. Nothing is sent to us.")]
 KITCHEN_MORE_FAQ = [
     ("Which kitchens are in it?", "The Dutch kitchen (the Netherlands, Flanders, and Surinamese and Indonesian-Dutch home cooking), the German (Germany, Austria and Switzerland), the Spanish (Spain and Latin America), the Italian (all twenty regions), the Portuguese (Brazil and Portugal) and the English (Britain, Ireland and the United States)."),
@@ -3071,7 +3200,7 @@ KITCHEN_MORE_FAQ = [
     ("What if I can't find an ingredient?", "Each kitchen has its ingredients abroad: what to use instead, close and never quite the same. A missing ingredient in Tonight shows its swap."),
     ("Are the pictures real?", "The pictures of the kitchens' places and customs are made with AI, to show each kitchen as it lives, and the app says so beside them."),
     ("Will the recipes keep changing?", "No. The collection is fixed and complete. We improve a recipe when people tell us how it went."),
-    ("Why six kitchens?", "Busy speaks six languages, and each language has a kitchen behind it. So Busy Kitchen is a cultural kitchen: the dishes those languages grew up with, at home and on their feast days.")]
+    ("Why six kitchens?", "Busy speaks six languages, and each language has a kitchen behind it. So Busy Kitchen is a cultural kitchen: the dishes those languages grew up with, at home and on their feast days.")] + FAQ_3_PAID
 KITCHEN_START_HERE = """Busy Kitchen - free: 1,886 dishes from six kitchens, matched to what's in your fridge.
 
 1. Move this Busy Kitchen folder somewhere you will find it again, like Documents.
@@ -3141,12 +3270,12 @@ def kitchen_page(tools: list) -> str:
                   "operatingSystem": "macOS, Windows, ChromeOS (in Chrome or Edge)", "description": desc, "url": f"{SITE_URL}/kitchen/index.html",
                   "inLanguage": ["en", "nl", "de", "es", "it", "pt-BR"], "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}})
           + jsonld({"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Sal by Busy", "applicationCategory": "LifestyleApplication",
-                    "operatingSystem": WREN_RUNS_ON, "url": f"{SITE_URL}/kitchen/sal.html", "description": "The paid AI expert in Busy Kitchen, on the owner’s own Claude.",
+                    "operatingSystem": WREN_RUNS_ON, "url": f"{SITE_URL}/kitchen/sal.html", "description": "The paid AI expert in Busy Kitchen, on the owner’s own computer, Ollama or Claude.",
                     "offers": {"@type": "Offer", "price": SAL["amount"], "priceCurrency": "USD", "url": SAL["url"]}})
           + jsonld({"@context": "https://schema.org", "@type": "FAQPage",
                     "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in KITCHEN_ANSWERS + KITCHEN_MORE_FAQ]}))
     hero = KITCHEN["kitchens"][3]["pictures"][0] if len(KITCHEN["kitchens"]) > 3 else {"id": "", "title": ""}
-    steps = [("🍳", "Open Busy Kitchen", "In your browser, straight away, or from a folder you download. No account, no AI."),
+    steps = [("⬇️", "Install Busy Kitchen", "The free app for Mac and Windows, in beta. No account, no AI."),
              ("📁", "Your own folder", "Choose a folder for your recipes, week plan, shopping list and pantry. In a synced folder, the list reaches your phone."),
              ("🧊", "Tell it what you have", "Type what is in your fridge, in your own language, and see what you can cook tonight."),
              ("🌍", "Travel tonight", "Or pick a kitchen, read its story and cook one of its dishes. Stamp your passport.")]
@@ -3174,6 +3303,7 @@ def kitchen_page(tools: list) -> str:
     <div class="center reveal"><h2 class="big">Busy Kitchen in short</h2></div>
     <div class="feats">{answers}</div>
   </div></section>
+  {new3_band("kitchen")}
   <section class="section" id="kitchens"><div class="wrap">
     <div class="center reveal"><h2 class="big">Six languages, six kitchens</h2><p class="lead">The dishes each language grew up with, at home and on its feast days: {KITCHEN_DISHES} in all.</p></div>
     <div class="kitchen-tiles">{kitchens}</div>
@@ -3201,8 +3331,9 @@ def kitchen_page(tools: list) -> str:
   <section class="section" id="get"><div class="wrap">
     <div class="center reveal"><h2 class="big">Get Busy Kitchen</h2><p class="lead">Free, the whole kitchen. No account, no subscription, no AI, nothing sent to us.</p></div>
     <div class="feats">{how}</div>
-    <div class="center" style="margin-top:22px"><div class="row-flex" style="justify-content:center"><a class="btn btn-primary btn-big" href="{pre}app/kitchen.html">🍳 Open it in your browser</a><a class="btn btn-big" href="{pre}downloads/busy-kitchen.zip" download>⬇️ Download (zip)</a></div>
-      <p class="faint" style="margin-top:10px">The download runs in Chrome or Edge, on Mac, Windows, ChromeOS and Linux: unzip it and open kitchen.html.</p>
+    <div class="center" style="margin-top:22px">{app_download("Kitchen", "Busy Kitchen")}
+      <p class="faint" style="margin-top:10px">New in 3.0: the Busy browser and Groundwork, free in the app.</p>
+      <p class="faint" style="margin-top:10px">Can’t install apps? <a href="{pre}downloads/busy-kitchen.zip" download>Use the browser version (zip)</a> in Chrome or Edge.</p>
       <p class="faint" style="margin-top:10px">Want the chef too? <a class="out" href="{SAL["url"]}" target="_blank" rel="noopener">{SAL["name"]} · {SAL["price"]} <span aria-hidden="true">↗</span></a></p>
       {claude_line("center")}</div>
   </div></section>
@@ -3211,6 +3342,7 @@ def kitchen_page(tools: list) -> str:
       <div><p class="kicker">Sal by Busy · {SAL["price"]} once</p><h2>Sal, your chef</h2>
       <p>Sal knows all six kitchens. He cooks with what's left when no recipe fits, plans your week around who is home, the allergies and what goes off first, and turns a photo of a handwritten family recipe into a recipe in your Recipe Box. He prepares; you decide.</p>
       <ul class="get-list" style="margin-top:12px"><li>Cook with what's left, and leftovers into lunch</li><li>Plan my week, a shopping run, guests are coming</li><li>Make it vegetarian, gluten-free or for two</li><li>Fix this dish, and teach me a technique</li></ul>
+      <p style="margin-top:10px">{e(NEW3["kitchen"]["expert"][2])}</p>
       <p style="margin-top:10px" class="faint">Sal never gives medical or diet advice, and every recipe he creates is marked new and not yet cooked by us.</p>
       <p class="row-flex" style="margin-top:14px">{itch_button("sal", "Get Busy Kitchen with Sal")} <a class="btn" href="sal.html">Meet Sal</a></p>
       {claude_line()}</div></div>
@@ -3268,11 +3400,11 @@ def kitchen_llms(b: str) -> list:
     return ["", "## Busy Kitchen: free home cooking from six kitchens", "",
             f"- [Busy Kitchen]({b}/kitchen/index.html): {KITCHEN_WHAT} Free, no account, no AI, in six languages. {KITCHEN['recipes']:,} house recipes and {KITCHEN['notes']} notes, "
             "written by Busy and checked against written rules (amounts, oven, the EU's 14 allergens, doneness), marked \"not yet cooked by us\".",
-            f"- [Get Busy Kitchen]({b}/kitchen/index.html#get): runs in Chrome or Edge, online at {b}/app/kitchen.html or from a downloaded folder (a zip), on Mac, Windows, ChromeOS and Linux. "
+            f"- [Get Busy Kitchen]({b}/kitchen/index.html#get): a free app for Mac and Windows (beta), or in Chrome or Edge, online at {b}/app/kitchen.html or from a downloaded folder (a zip), also on ChromeOS and Linux. "
             f"Feedback in the comments on {KITCHEN_FEEDBACK.split('#')[0]}.",
             f"- [What it does]({b}/kitchen/index.html#tools): " + " ".join(f"{n}: {d}" for _, n, d in KITCHEN_TOOLS),
             f"- [Sal, the chef]({b}/kitchen/sal.html): knows all six kitchens; cooks with what's left when no recipe fits, plans the week around who is home, the allergies and what goes off first, "
-            "and turns a photo of a handwritten family recipe into a recipe in the Recipe Box. He prepares, the owner decides; never medical or diet advice. "
+            "and turns a photo of a handwritten family recipe into a recipe in the Recipe Box. He prepares, the owner decides; never medical or diet advice; fills the supermarket basket in the Busy browser and stops before checkout. "
             f"In Busy Kitchen with Sal, {SAL['price']} once on itch.io ({SAL['url']}), {ON_OWN_CLAUDE}."]
 
 
@@ -3359,7 +3491,7 @@ GLASSHOUSE_STEPS = [
      "acts": [("desk", "Thinking>Writing>Nodding", "Three wins from the jar, three lines for your CV. All true, all yours.",
                "<b>✨ From your wins to your CV</b><span>• Cut the weekly ticket report from 3 hours to 20 minutes with Excel and SQL</span>"
                "<span>• Trained four colleagues on the new support dashboard</span><span>• Brought the first-reply time down to under 2 hours</span>"
-               "<span class=\"faint\">An example. Ivy works from your own wins, on your own Claude.</span>", "")]},
+               "<span class=\"faint\">An example. Ivy works from your own wins, on your own computer, Ollama or Claude.</span>", "")]},
     {"id": "end", "plate": "foot", "title": "Take the Glasshouse home", "say": "That's the climb! Take it home: free, for Mac and Windows.", "acts": []},
 ]
 GLASSHOUSE_DECALS = {"label": ("SQL · 12 Dec", False), "skill": ("Excel ★4", False)}
@@ -3482,6 +3614,9 @@ def hero_news() -> tuple:
     for name, page in SECTIONS.values():
         if name == "Busy " + u["version"].split(" ")[0]:
             return f"New: {name}", page
+    # a whole-Busy release (3.0, 4.0) names Busy itself (Busy 3.0, December 2026)
+    if re.fullmatch(r"\d+\.0", u["version"]):
+        return f"New: Busy {u['version']}", f"updates.html#{u.get('id') or 'v' + u['version']}"
     return f"New: version {u['version']}", f"updates.html#{u.get('id') or 'v' + u['version']}"
 
 
@@ -3846,7 +3981,7 @@ if KITCHEN_LIVE and (KITCHEN_SITE / "assets" / "films" / "busy-kitchen.mp4").exi
 # whose button goes to itch.io, the free door's words, where it leads)
 FILM_DOORS = {"busy-business": ("olaf", "⬇️ Download free", "business/download.html"), "busy-growth": ("ivy", "⬇️ Download free", "growth/index.html#get"),
               "busy-home": ("juno", "⬇️ Download free", "home/index.html#get"), "busy-rentals": ("wren", "⬇️ Download free", "rentals/index.html#get"),
-              "busy-kitchen": ("sal", "🍳 Open it in your browser", "app/kitchen.html"), "busy-games": ("", "⬇️ Download free", "games/index.html#get-app"),
+              "busy-kitchen": ("sal", "⬇️ Download free", "kitchen/index.html#get"), "busy-games": ("", "⬇️ Download free", "games/index.html#get-app"),
               "tucks-errand": ("tuck", "▶ Play six levels free", "games/tucks-errand.html"), "busy-street-3d": ("street3d", "", "")}
 
 
@@ -4166,7 +4301,7 @@ def robots_txt() -> str:
 
 
 # How every expert runs, in the same words wherever llms.txt names one (the pages say it at each buy button).
-ON_OWN_CLAUDE = "on the owner's own Claude (the Claude app with a paid plan, or a Claude API key)"
+ON_OWN_CLAUDE = "running on the owner's own computer (32 GB of memory or more), via their Ollama account, or via their Claude account"
 
 
 def llms_summary() -> str:
@@ -4185,7 +4320,9 @@ def llms_summary() -> str:
     return (f"Busy (busy.com.ai) makes free, private apps for work and life, in suites: {', '.join(suites[:-1])} and {suites[-1]}. "
             "The free apps have no account, no subscription and no AI, and nothing is sent to Busy. "
             f"Each suite except Busy Games also has a paid AI expert, bought once on itch.io: {prices}. "
-            "The experts work on the buyer's own Claude: the Claude app with a paid plan, or a Claude API key.")
+            "The experts run on the buyer's own computer (32 GB of memory or more), via their Ollama account, or via their Claude account. "
+            "Since Busy 3.0 (December 2026) every app has the Busy browser and Groundwork for free, and the expert works in that browser beside the owner, "
+            "with the owner's yes before anything is saved, sent, published or paid.")
 
 
 def write_llms(tools: list) -> None:
@@ -4198,17 +4335,23 @@ def write_llms(tools: list) -> None:
     lines = [f"# Busy", "", f"> {llms_summary()}", "",
              f"Busy, {DESCRIPTOR}, lives at {b}. It was called Busywork until October 2026. It is not related to BUSY accounting software (busy.in).", "",
              "Key facts:",
-             f"- Price: every suite's tools are free, with no account and no subscription. Each suite also has a paid edition with an AI expert, sold once on itch.io at an introductory price: Busy Business with Olaf {PRODUCTS['olaf']['price']} ({PRODUCTS['olaf']['url']}), Busy Growth with Ivy {PRODUCTS['ivy']['price']} ({PRODUCTS['ivy']['url']}), Busy Home with Juno {PRODUCTS['juno']['price']} ({PRODUCTS['juno']['url']}){wren_price}{sal_price}. Each expert works {ON_OWN_CLAUDE}. The games: Busy Street: Tuck's Errand {'free until 1 March 2027, then ' + GAME_LIST_PRICE['tuck'] if PROMO_3D else PRODUCTS['tuck']['price']} ({PRODUCTS['tuck']['url']}) and Busy Street 3D for Mac {'free until 1 March 2027, then ' + GAME_LIST_PRICE['street3d'] if PROMO_3D else PRODUCTS['street3d']['price']} ({PRODUCTS['street3d']['url']}).",
-             "- Data: saved as files in a folder the owner chooses on their own computer (it can sit in Google Drive, Dropbox, OneDrive or iCloud Drive). Nothing is sent to Busy. The games keep progress in the browser.",
+             f"- Price: every suite's tools are free, with no account and no subscription. Each suite also has a paid edition with an AI expert, sold once on itch.io at an introductory price: Busy Business with Olaf {PRODUCTS['olaf']['price']} ({PRODUCTS['olaf']['url']}), Busy Growth with Ivy {PRODUCTS['ivy']['price']} ({PRODUCTS['ivy']['url']}), Busy Home with Juno {PRODUCTS['juno']['price']} ({PRODUCTS['juno']['url']}){wren_price}{sal_price}. Each expert runs on the owner's own computer (32 GB of memory or more), via their Ollama account, or via their Claude account. The games: Busy Street: Tuck's Errand {'free until 1 March 2027, then ' + GAME_LIST_PRICE['tuck'] if PROMO_3D else PRODUCTS['tuck']['price']} ({PRODUCTS['tuck']['url']}) and Busy Street 3D for Mac {'free until 1 March 2027, then ' + GAME_LIST_PRICE['street3d'] if PROMO_3D else PRODUCTS['street3d']['price']} ({PRODUCTS['street3d']['url']}).",
+             "- Data: saved as files in a folder the owner chooses on their own computer (it can sit in Google Drive, Dropbox, OneDrive or iCloud Drive). Nothing is sent to Busy. The games keep progress in the browser. The built-in browser goes only where the owner sends it.",
              "- Works in: a free app per suite for Mac and Windows (beta), Busy Games included; or, without installing, Chrome and Edge from a downloaded folder (also on ChromeOS and Linux). The games run in any modern browser."
-             + (" Busy Kitchen runs in Chrome or Edge, online or from its downloaded folder." if KITCHEN_LIVE else ""),
-             f"- AI: none in the free tools. {', '.join(names[:-1])} and {names[-1]} work on the owner's own Claude: as a plugin in their own Claude app, which takes a paid Claude plan and no key, or with their own Claude API key. Nothing goes to Busy.",
+             + (" Busy Kitchen also runs in Chrome or Edge online." if KITCHEN_LIVE else ""),
+             f"- AI: none in the free tools. {', '.join(names[:-1])} and {names[-1]} run on the owner's own computer with a local model through Ollama (32 GB of memory or more; about a 23 GB download, and what the expert reads stays on the computer), via the owner's Ollama account, or via the owner's Claude account. Nothing goes to Busy.",
+             "- Busy 3.0 (December 2026): the Busy browser, free in every app. It opens in the centre of the app, with up to 10 pinned sites prepared for that app; sign-ins stay apart from everything else; downloads go into the Busy folder. "
+             "Groundwork, free in every app: tested set-up recipes shown as a checklist beside the browser (Business: Google Analytics, Search Console, key events, leaving out your own visits, Bing Webmaster Tools, alerts; "
+             "Growth: a LinkedIn profile that gets found, job alerts, your market rate, a learning plan, recommendations; Home: the energy contract, every fixed cost, government post, a family calendar, the tax return; "
+             "Rentals: a listing that matches the home, calendars in step, the rules, rent that arrives, the tax year; Kitchen: groceries delivered from the list, the week's offers, a recipe box, a feast). "
+             "In the paid apps the expert follows the same recipes in the same browser: it shows a plan, the owner signs in themselves, the expert never types passwords, codes or card numbers, "
+             "asks the owner's yes before anything is saved, sent, published or paid, and logs every step in the folder. Two modes: \"Do it with me\" (the expert clicks and types) and \"Show me where\" (the expert points, the owner clicks).",
              "- Languages: English, Dutch, German, Spanish, Italian and Brazilian Portuguese (the website under /nl/, /de/, /es/, /it/ and /pt-br/; the apps follow the computer's language). Invoices, quotes and letters can be made in any of them.",
              "", "## Busy Business: free tools for small businesses", "",
              f"- [Busy Business]({b}/business/index.html): {len(tools)} free tools for small businesses and freelancers, for three jobs: growing the brand (a marketing studio and a brand kit), delivering projects, and running the money and admin."]
     lines += [f"- [{t['name']}]({b}/business/{t['id']}.html): {t['description']}" for t in tools]
-    lines += [f"- [Olaf, the brand consultant]({b}/business/olaf.html): a 90-day marketing plan, project plans, a weekly check-in and the work done with the owner, on proven marketing science. In Busy Business with Olaf, {olaf_price} on itch.io ({PRODUCTS['olaf']['url']}), {ON_OWN_CLAUDE}.",
-              f"- [Download Busy Business]({b}/business/download.html): the free Busy Business app for Mac and Windows (beta); no AI, nothing sent anywhere. A zip for the browser is there too.",
+    lines += [f"- [Olaf, the brand consultant]({b}/business/olaf.html): understands the brand, helps build it and does the technical marketing with the owner, in the Busy browser (Google Analytics, Search Console, key events, Bing Webmaster Tools, alerts), plus a 90-day marketing plan, project plans and a weekly check-in, on proven marketing science. In Busy Business with Olaf, {olaf_price} on itch.io ({PRODUCTS['olaf']['url']}), {ON_OWN_CLAUDE}.",
+              f"- [Download Busy Business]({b}/business/download.html): the free Busy Business app for Mac and Windows (beta), with the Busy browser and Groundwork; no AI, and Busy sends nothing about the owner anywhere. A zip for the browser is there too.",
               f"- [All business tools]({b}/business/tools.html): what each tool does.",
               "", "## Busy Games: free daily brain games", "",
               f"- [Busy Games]({b}/games/index.html): four free logic puzzles in the browser or as a free app for Mac and Windows (beta), a new one every day and {GAME_LEVELS:,} levels each. No account."]
@@ -4219,7 +4362,7 @@ def write_llms(tools: list) -> None:
                   f"- [Busy Growth]({b}/growth/index.html): {len(GROWTH_TOOLS)} free tools: a library of what you read and learn, skills, wins, a learning plan, a job tracker, a CV builder, interview stories, contacts and a weekly review. Ivy, an AI career coach, comes with the paid edition.",
                   f"- [Download Busy Growth]({b}/growth/index.html#get): the free Busy Growth app for Mac and Windows (beta), or a zip for the browser."]
         lines += [f"- [{t['name']}]({b}/growth/{t['id']}.html): {t['description']}" for t in suite_tools("growth")]
-        lines += [f"- [Ivy, the career coach]({b}/growth/ivy.html): learn it, prove it, land it; never invents experience. In Busy Growth with Ivy, {PRODUCTS['ivy']['price']} once on itch.io ({PRODUCTS['ivy']['url']}), {ON_OWN_CLAUDE}."]
+        lines += [f"- [Ivy, the career coach]({b}/growth/ivy.html): learn it, prove it, land it; never invents experience; works in the Busy browser on LinkedIn, LinkedIn Jobs and the job sites, after the owner's yes. In Busy Growth with Ivy, {PRODUCTS['ivy']['price']} once on itch.io ({PRODUCTS['ivy']['url']}), {ON_OWN_CLAUDE}."]
     else:
         lines += ["", "## Busy Growth: free tools to grow your career (coming soon)", "",
                   f"- [Busy Growth]({b}/growth/index.html): a library of what you read and learn, skills, wins, a learning plan, a job tracker and a CV builder, plus Ivy, an AI career coach. Not released yet."]
@@ -4228,14 +4371,14 @@ def write_llms(tools: list) -> None:
                f"- [New in Busy Home 2.1]({b}/home/index.html#new): for a household of any size. " + " ".join(f"{n}: {d}" for _, n, d, _ in HOME_NEW),
                f"- [Download Busy Home]({b}/home/index.html#get): the free Busy Home app for Mac and Windows (beta), or a zip for the browser."]
               + [f"- [{t['name']}]({b}/home/{t['id']}.html): {t['description']}" for t in suite_tools("home")]
-              + [f"- [Juno, the household assistant]({b}/home/juno.html): explains letters, writes the replies and keeps the household ahead. In Busy Home with Juno, {PRODUCTS['juno']['price']} once on itch.io ({PRODUCTS['juno']['url']}), {ON_OWN_CLAUDE}."]
+              + [f"- [Juno, the household assistant]({b}/home/juno.html): explains letters, writes the replies and keeps the household ahead; works in the Busy browser on the energy supplier's and government sites; the owner signs in themselves. In Busy Home with Juno, {PRODUCTS['juno']['price']} once on itch.io ({PRODUCTS['juno']['url']}), {ON_OWN_CLAUDE}."]
               if HOME_LIVE else ["", "## Busy Home: free tools for household paperwork (coming soon)", "",
                f"- [Busy Home]({b}/home/index.html): documents, contracts with the last day to cancel, upkeep, a home inventory, letters, moving and a Just in Case binder. Not released yet."])
     lines += [
               "", "## About", "",
               f"- [About Busy]({b}/about.html): what it is, who it is for, and how it works.",
               f"- [Free and paid: what Busy costs]({b}/pricing.html): the tools are free and stay free; each suite's AI expert is paid once on itch.io.",
-              f"- [How the experts connect to Claude]({b}/claude-key.html): the Claude app the owner already has, or their own API key, and what each costs.",
+              f"- [How the experts connect]({b}/claude-key.html): the three ways an expert runs (the owner's own computer, their Ollama account or their Claude account), and what each costs.",
               f"- [What's new in Busy]({b}/updates.html): every release of the free apps and the website, newest first.",
               f"- [Films]({b}/films/index.html): the short films of the apps with their experts, the brain games and the game Busy Street.",
               f"- [Press kit]({b}/press.html): what Busy is in a few lines, with its logos, characters, pictures and films to download.",
@@ -4258,7 +4401,7 @@ def write_llms(tools: list) -> None:
             "4. Busy also keeps a daily backup in that folder. There is no account and no server: nothing is sent to us.",
             "", "## Editions", "",
             f"- Free app (Mac and Windows, beta) and free download: all {len(tools)} tools, the Marketing Studio included. No AI, no account, no subscription.",
-            f"- Busy Business with Olaf ({PRODUCTS['olaf']['price']} once on itch.io, {PRODUCTS['olaf']['url']}): the same tools plus Olaf, the brand consultant, on the owner's own Claude.",
+            f"- Busy Business with Olaf ({PRODUCTS['olaf']['price']} once on itch.io, {PRODUCTS['olaf']['url']}): the same tools plus Olaf, the brand consultant, on the owner's own computer, Ollama or Claude.",
             f"- Website demo: every tool filled with a pretend design studio, at {b}/app/index.html. Nothing is kept after the tab closes.", ""]
     for t in tools:
         full += [f"## {t['name']}", "", f"{t['h1']} {t['lead']}", "", f"Page: {b}/business/{t['id']}.html", "", "What it does:"]
@@ -4276,15 +4419,15 @@ def write_llms(tools: list) -> None:
     full += (["", "# Busy Growth: free tools to grow your career", "", f"Page: {b}/growth/index.html. Free, as its own app for Mac and Windows ({b}/growth/index.html#get) or a zip for the browser ({b}/downloads/busy-growth.zip), with a demo at {b}/app/growth.html. The tools:", ""]
              if GROWTH_LIVE else ["", "# Busy Growth: free tools to grow your career (coming soon)", "", f"Page: {b}/growth/index.html. Not released yet. Planned tools:", ""])
     full += [f"- {n}: {d}" for _, n, d in GROWTH_TOOLS]
-    full += ["", f"Ivy by Busy, the career coach, comes in Busy Growth with Ivy ({PRODUCTS['ivy']['price']} once on itch.io, {PRODUCTS['ivy']['url']}), on the owner's own Claude. Ivy never invents experience: every CV line comes with its proof."]
+    full += ["", f"Ivy by Busy, the career coach, comes in Busy Growth with Ivy ({PRODUCTS['ivy']['price']} once on itch.io, {PRODUCTS['ivy']['url']}), on the owner's own computer, Ollama or Claude. Ivy never invents experience: every CV line comes with its proof."]
     full += (["", "# Busy Home: free tools for household paperwork", "", f"Page: {b}/home/index.html. Free, as its own app for Mac and Windows ({b}/home/index.html#get) or a zip for the browser ({b}/downloads/busy-home.zip), with a demo at {b}/app/home.html. The tools:", ""]
              if HOME_LIVE else ["", "# Busy Home: free tools for household paperwork (coming soon)", "", f"Page: {b}/home/index.html. Not released yet. Planned tools:", ""])
     full += [f"- {n}: {d}" for _, n, d in HOME_TOOLS]
     if HOME_LIVE:
         full += ["", "New in Busy Home 2.1, for a household of any size:", ""] + [f"- {n}: {d}" for _, n, d, _ in HOME_NEW]
-    full += ["", f"Juno by Busy, the household assistant, comes in Busy Home with Juno ({PRODUCTS['juno']['price']} once on itch.io, {PRODUCTS['juno']['url']}), on the owner's own Claude. It explains letters, reads contracts and policies, writes replies and keeps renewals in view. It never gives legal advice.",
+    full += ["", f"Juno by Busy, the household assistant, comes in Busy Home with Juno ({PRODUCTS['juno']['price']} once on itch.io, {PRODUCTS['juno']['url']}), on the owner's own computer, Ollama or Claude. It explains letters, reads contracts and policies, writes replies and keeps renewals in view. It never gives legal advice.",
              "", "# Privacy in short", "",
-             "The tools never send us anything. Business data stays in the owner's folder; the games keep progress in the browser. The waitlists keep an email address in MailerLite, only to say when Olaf or Busy Growth can be had. What an expert reads goes to Anthropic under the owner's own Claude account or key, never to Busy.",
+             "The tools never send us anything. Business data stays in the owner's folder; the games keep progress in the browser. The waitlists keep an email address in MailerLite, only to say when Olaf or Busy Growth can be had. What an expert reads stays on the owner's computer when it runs there, or goes to Ollama or Anthropic under the owner's own account, never to Busy. The built-in browser goes only where the owner sends it.",
              f"Full text: {b}/privacy.html", ""]
     if RENTALS_LIVE:
         at = full.index("# Privacy in short") - 1
@@ -4298,10 +4441,17 @@ def write_llms(tools: list) -> None:
 def ai_models() -> list:
     """The models and list prices Olaf, Ivy and Juno offer, read from shared/ai.js so there is one source."""
     src = (APP / "shared" / "ai.js").read_text()
-    rows = re.findall(r"\{ id: '([^']+)', name: '([^']+)', model: '([^']+)', input: ([\d.]+), output: ([\d.]+)", src)
+    # Claude's models only: this page is about connecting to Claude (Ollama has its own guide in the app).
+    rows = re.findall(r"\{ (?:supplier: 'anthropic', )?id: '([^']+)', name: '([^']+)', model: '([^']+)', input: ([\d.]+), output: ([\d.]+)", src)
     if not rows:
         raise SystemExit("shared/ai.js: could not read the model list")
     return [{"id": i, "name": n, "model": m, "input": float(a), "output": float(b)} for i, n, m, a, b in rows]
+
+
+# The owner's decision of 5 December 2026: the Claude app way (plugin and folder) prepares the work as cards and does
+# not drive the Busy browser; work in the browser needs the expert running inside Busy.
+BROWSER_NEEDS = ("In the Busy browser, the expert works when it runs inside Busy: on your own computer, via your Ollama account, or with a Claude API key. "
+                 "Through the Claude app, it prepares the work for your yes outside the browser.")
 
 
 def claude_key_page(tools: list) -> str:
@@ -4322,14 +4472,20 @@ def claude_key_page(tools: list) -> str:
            ("What if someone gets my key?", "Delete it in the console under Settings → API keys, make a new one and paste that in. The old one stops working at once."),
            ("Can I use it on two computers?", "Yes. Paste the same key on each, or make one key per computer so you can switch one off on its own."),
            ("How do I see what I spent?", "Busy shows an estimate for this month in AI settings. The exact amount is in the console under Usage and Billing.")]
-    desc = "Two ways to connect a Busy expert to Claude: the Claude app with a paid plan, in three steps, or your own API key. What each costs."
+    desc = "Three ways to run a Busy expert: on your own computer, via your Ollama account, or via your Claude account. What each costs."
     names = [PRODUCTS[k]["who"] for k in experts_live()]
-    return f"""{head("How a Busy expert connects to your Claude", desc, "claude-key.html", "")}
+    ways = [("💻", "On your own computer", "Free to run, if your computer has 32 GB of memory or more. Busy uses the free Ollama app and a model of about 23 GB, downloaded once. What the expert reads stays on your computer."),
+            ("☁️", "Your Ollama account", "Bigger models on Ollama's servers, through the free Ollama app, signed in with your own Ollama account. Ollama's own plans apply."),
+            ("✳️", "Your Claude account", "Claude, made by Anthropic. The steps for your Claude account follow below.")]
+    cards = "".join(f'<div class="card feat reveal pop"><span class="fe">{em}</span><h3>{e(n)}</h3><p>{e(d)}</p></div>' for em, n, d in ways)
+    return f"""{head("How a Busy expert connects", desc, "claude-key.html", "")}
 <body class="site app-grape">
 {nav("", explore(""))}
 <main class="page">
-  <h1 class="reveal">Connect your expert to Claude</h1>
-  <p class="lead reveal">{", ".join(names[:-1])} and {names[-1]} think with Claude, the AI made by Anthropic. There are two ways to connect them. Both keep your work on your own computer, and nothing goes to us.</p>
+  <h1 class="reveal">Connect your expert</h1>
+  <p class="lead reveal">{", ".join(names[:-1])} and {names[-1]} think with an AI. You choose where it runs: on your own computer, via your Ollama account, or via your Claude account. You can switch any time in AI settings.</p>
+  <div class="feats" style="margin:18px 0 22px">{cards}</div>
+  <p class="reveal">{BROWSER_NEEDS}</p>
   <p class="reveal"><b>{CLAUDE_LINE}</b> New to Claude? The free app is complete on its own.</p>
   <p class="reveal"><b>Just bought on itch.io?</b> Download your app from its itch.io page and open it. Press Connect in the left rail: the app shows these same steps.</p>
   <h2>The easy way: the Claude app</h2>
@@ -4373,9 +4529,9 @@ def about_page(tools: list) -> str:
     facts = [("What it is", ENTITY),
              ("The suites", suites),
              ("Who it is for", who),
-             ("What it costs", f"Every suite's tools are free. A paid edition of each suite adds its AI expert, bought once on itch.io: {prices}. The experts work on the owner's own Claude: the Claude app with a paid plan, or a Claude API key."),
+             ("What it costs", f"Every suite's tools are free. A paid edition of each suite adds its AI expert, bought once on itch.io: {prices}. Each expert runs on your own computer (32 GB of memory or more), or via your Ollama account, or your Claude account."),
              ("Where the data lives", "In a folder the owner chooses on their own computer, as plain files. There is no account and no server, so nothing is sent to us. The games keep your streak in your browser."),
-             ("What it runs on", "Busy is desktop apps for Mac (macOS 13 or newer) and Windows (10 or 11), each with a demo that runs in the browser." + (" The free Busy Kitchen opens in the browser." if KITCHEN_LIVE else "") + " The games run in any modern browser."),
+             ("What it runs on", "Busy is desktop apps for Mac (macOS 13 or newer) and Windows (10 or 11), each with a demo that runs in the browser." + (" The free Busy Kitchen also opens in the browser." if KITCHEN_LIVE else "") + " The games run in any modern browser."),
              ("How the marketing tools work", "Busy Business's Marketing Studio and Olaf are built on proven marketing science: reach more buyers, be the business people think of in the moments they need you, and be easy to find and buy from."),
              ("Languages", "English, Dutch, German, Spanish, Italian and Brazilian Portuguese. Invoices, quotes and letters can be made in any of them."),
              ("The name", f"Busy, {DESCRIPTOR}, at busy.com.ai. Called Busywork until October 2026. Not related to BUSY accounting software.")]
@@ -4393,7 +4549,7 @@ def about_page(tools: list) -> str:
                  f'<p style="margin-top:14px"><a class="btn btn-primary" href="rentals/index.html#get">⬇️ Download free</a> <a class="btn" href="app/rentals.html">👀 See the demo</a> <a class="btn" href="{EXPERT_PAGE["wren"]}">Meet Wren →</a></p>')
     if KITCHEN_LIVE:
         more += (f'<h2>🍳 Busy Kitchen</h2>{tool_list("kitchen", KITCHEN_TOOLS, links=False)}'
-                 f'<p style="margin-top:14px"><a class="btn btn-primary" href="app/kitchen.html">🍳 Open it in your browser</a> <a class="btn" href="{EXPERT_PAGE["sal"]}">Meet Sal →</a></p>')
+                 f'<p style="margin-top:14px"><a class="btn btn-primary" href="kitchen/index.html#get">⬇️ Download free</a> <a class="btn" href="app/kitchen.html">🍳 Open it in your browser</a> <a class="btn" href="{EXPERT_PAGE["sal"]}">Meet Sal →</a></p>')
     return f"""{head("About Busy: free, private tools for work and life", desc, "about.html", "")}
 <body class="site app-sun">
 {nav("", explore(""))}
@@ -4519,7 +4675,7 @@ def press_page(tools: list) -> str:
   <h2>Short films</h2><p>Eight seconds each, made to loop.</p>{grid(films, "MP4")}
   <h2>Product films</h2><p>Half a minute to a minute each: the {APPS_COUNT} apps with their experts, the two Busy Street games and the brain games.</p>{grid(trailers, "MP4")}
   <h2>Where it is sold</h2><p>The tools and the brain games are free on this site. The paid apps and the Busy Street games are sold on itch.io, each on its own page, paid once:</p><ul>{sold}</ul>
-  <p>The experts work on the buyer’s own Claude: the Claude app with a paid plan, or a Claude API key.</p>
+  <p>Each expert runs on your own computer (32 GB of memory or more), or via your Ollama account, or your Claude account.</p>
   <h2>Share images</h2>{grid(shares, "PNG, 1200 × 630")}
 </main>
 {footer("", tools)}

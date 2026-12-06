@@ -38,12 +38,17 @@
     BW.modal({ title: `${tpl.emoji} ${esc(BW.t(tpl.name))}`, body: box, actions: [{ label: 'Cancel', kind: 'ghost' }, { label: 'Write it', kind: 'primary', onClick: () => { const v = ($('input[name=t]:checked', box) || {}).value; create(tpl, tenancies.find((t) => t.id === v)); } }] });
   }
   const langName = (l) => (R.LETTER_LANGS.find((x) => x[0] === l) || ['', l || ''])[1];
+  // One letter per click: a double click on a tile writes one letter, not two.
+  let writing = false;
   async function create(tpl, t) {
-    const home = homeOf(t), code = R.countryOf(home, BW.settings, lang());
-    const f = R.fillLetter(tpl.id, code, { s: BW.settings, home, t, today: BW.today(), uiLang: lang() });
-    let rec;
-    try { rec = await BW.store.put('rentletters', { template: tpl.id, tenancyId: t.id, to: t.tenants || '', title: f.title, body: f.body, lang: f.lang }); } catch (e) { return BW.error(e); }
-    await load(); edit(rec);
+    if (writing || !t) return;
+    writing = true;
+    try {
+      const home = homeOf(t), code = R.countryOf(home, BW.settings, lang());
+      const f = R.fillLetter(tpl.id, code, { s: BW.settings, home, t, today: BW.today(), uiLang: lang() });
+      const rec = await BW.store.put('rentletters', { template: tpl.id, tenancyId: t.id, to: t.tenants || '', title: f.title, body: f.body, lang: f.lang });
+      await load(); edit(rec);
+    } catch (e) { BW.error(e); } finally { writing = false; }
   }
 
   function edit(l) {
@@ -80,7 +85,8 @@
           try {
             // The tenant, the letter's date and the end of its id are in the name: two letters never share a file,
             // and the same letter made again replaces its own.
-            const name = R.fileName(r.title || 'Letter', r.to, r.sentAt || String(r.createdAt || '').slice(0, 10) || BW.today(), String(r.id || '').slice(-4));
+            // The day it was written is the day on the writer's own calendar, not the day in Greenwich.
+            const name = R.fileName(r.title || 'Letter', r.to, r.sentAt || R.localDay(r.createdAt) || BW.today(), String(r.id || '').slice(-4));
             const res = await BW.store.writeFile(`Letters/${name}.pdf`, R.pdf(r.title || 'Letter', r.body || '', { footer: '' }));
             BW.toast(res.saved ? `${BW.t('Saved to')} ${esc(res.where)}` : BW.t('The PDF is in your Downloads'), '📄');
           } catch (e) { BW.error(e); }

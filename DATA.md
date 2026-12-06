@@ -222,7 +222,8 @@ Busy makes go to `Letters/` and `Home/`.
   (`month`, `week`): always the latest figure, `rents` (how the rent changed: `[{ from: 'YYYY-MM-DD', rent }]`, oldest
   first; empty or missing means the rent was always `rent`; written with `BW.rentals.changeRent`, which also sets
   `rent` and `lastRentChange`), `payDay` (a whole day 1 to 31 for a monthly rent; a weekly rent is due on the weekday
-  of `start`), `lastRentChange`, `deposit`, `depositReceived`, `depositHeld`, `depositRef`, `depositProtectedAt`,
+  of `start`), `partMonth` (how a month, or week, the tenancy is only partly in is charged: `full` for the whole rent;
+  empty or missing means by its days), `lastRentChange`, `deposit`, `depositReceived`, `depositHeld`, `depositRef`, `depositProtectedAt`,
   `deductions`, `depositReturnedAt`, `letterLang` (the language letters to this tenancy are written in: en, nl, de, es,
   it, pt-br; empty means the home's country's), `notes`. What is due, late or allowed is worked out from the country
   pack, never stored. Deleting a tenancy deletes its rent payments, reports, letters and the checks recorded for it.

@@ -116,7 +116,9 @@
     .sort((a, b) => (BW.num(b.target) - BW.num(b.level)) - (BW.num(a.target) - BW.num(a.level)) || String(a.name).localeCompare(String(b.name)));
 
   // Learning time. Sessions are { date, minutes } on each learning item.
-  const mondayOf = (iso) => { const d = new Date(iso + 'T12:00:00'); const back = (d.getDay() + 6) % 7; d.setDate(d.getDate() - back); return d.toISOString().slice(0, 10); };
+  // The Monday of a day's week, in the calendar's own days: toISOString() is the day in London, which east of
+  // Greenwich by 13 hours or more (New Zealand in summer) is the day before.
+  const mondayOf = (iso) => BW.addDays(iso, -((new Date(iso + 'T12:00:00').getDay() + 6) % 7));
   G.weekStart = mondayOf;
   G.minutesBetween = (learning, from, to) => learning.reduce((sum, x) => sum + (Array.isArray(x.sessions) ? x.sessions : [])
     .filter((s) => s.date >= from && s.date <= to).reduce((a, s) => a + BW.num(s.minutes), 0), 0);
@@ -189,7 +191,8 @@
   G.careerSort = (list) => list.slice().sort((a, b) => (b.current ? 1 : 0) - (a.current ? 1 : 0) || ym(b.end || b.start).localeCompare(ym(a.end || a.start)) || ym(b.start).localeCompare(ym(a.start)));
   G.period = (e) => {
     // A month (2020-01), or only a year (2019) when that is all that is known.
-    const f = (v) => (!v ? '' : /^\d{4}$/.test(v) ? v : new Date(v + '-15T12:00:00').toLocaleDateString(BW.locale(), { month: 'short', year: 'numeric' }));
+    // Anything else (a full date from a file made elsewhere) is read by its year and month; what is no date shows as it is.
+    const f = (v) => { const m = /^(\d{4})(?:-(\d\d))?/.exec(String(v || '')); return !v ? '' : !m ? String(v) : !m[2] || +m[2] < 1 || +m[2] > 12 ? m[1] : new Date(`${m[1]}-${m[2]}-15T12:00:00`).toLocaleDateString(BW.locale(), { month: 'short', year: 'numeric' }); };
     return [f(e.start), e.current ? BW.t('now') : f(e.end)].filter(Boolean).join(' – ');
   };
   const lines = (s) => String(s || '').split('\n').map((x) => x.replace(/^\s*[-•*]\s*/, '').trim()).filter(Boolean);
@@ -255,7 +258,12 @@
 
   // ---------- Contacts ----------
   G.HOW = [['colleague', '👩‍💼 Colleague'], ['manager', '🧑‍🏫 Manager'], ['mentor', '🧭 Mentor'], ['recruiter', '🎯 Recruiter'], ['friend', '🙂 Friend'], ['event', '🎪 Met at an event'], ['linkedin', '💼 LinkedIn connection'], ['other', '✨ Other']];
-  const addMonths = (iso, n) => { const d = new Date(iso + 'T12:00:00'); d.setMonth(d.getMonth() + Number(n)); return d.toISOString().slice(0, 10); };
+  // The same day a number of months on; the 31st lands on a shorter month's last day, not in the month after.
+  const addMonths = (iso, n) => {
+    const [y, m, d] = String(iso).split('-').map(Number), first = new Date(y, m - 1 + Number(n), 1);
+    const last = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate(), p = (v) => String(v).padStart(2, '0');
+    return `${first.getFullYear()}-${p(first.getMonth() + 1)}-${p(Math.min(d, last))}`;
+  };
   // When to get back in touch: the date you set, or "every N months" after the last chat.
   G.nextContact = (c) => c.nextDate || (BW.num(c.every) > 0 && c.lastContact ? addMonths(c.lastContact, BW.num(c.every)) : '');
   G.catchUpDue = (contacts, today) => contacts.filter((c) => { const n = G.nextContact(c); return n && n <= today; })

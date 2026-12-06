@@ -256,13 +256,16 @@ def site_pages() -> list:
 
 # Words a script asks for with BW.t() that the extractor would take for code (one lowercase word).
 # Sentences put together at runtime that read badly when translated in parts: the whole sentence per case.
-EXTRA_KEYS = ["now", "today", "tomorrow", "yesterday", "of", "at", "{0} kept", "dishes", "cooked", "leftovers", "bought", "used up", "serves", "from", "recipe", "recipes", "hours", "h", "min", "person", "people", "fan", "gas mark"] + [f"Hi! Where should your {n} live?" for n in ("business", "growth folder", "home folder", "rentals folder", "kitchen folder")] \
+EXTRA_KEYS = ["now", "today", "tomorrow", "yesterday", "of", "at", "{0} kept", "dishes", "cooked", "leftovers", "bought", "used up", "serves", "from", "recipe", "recipes", "hours", "h", "min", "person", "people", "fan", "gas mark"] + [f"Hi. Where should your {n} live?" for n in ("business", "growth folder", "home folder", "rentals folder", "kitchen folder")] \
     + [f"Choose a folder for my {n}" for n in ("business", "growth folder", "home folder", "rentals folder", "kitchen folder")] \
     + [f"Your {n} is saved only in this browser: clearing your browsing data would delete it." for n in ("business", "growth folder", "home folder", "rentals folder", "kitchen folder")]
 # The words on the share images (tools/share_images.py), made in every language
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
 from share_images import texts as _share_texts  # noqa: E402
 EXTRA_KEYS += _share_texts()
+# The Busy browser's words that sit in attributes (hover titles, placeholders) or are one lowercase word
+EXTRA_KEYS += ["done", "steps", "Type a web address, or search", "Web address or search", "Your websites, right here in Busy", "Your sites", "Move left", "Move right",
+               "Forward", "Back", "Reload", "Stop", "Remove", "sites", "What you call it", "Pinned", "Pin this page"]
 # The demo business's weekly tasks: lines inside a Markdown file in examples.js (website demo only)
 DEMO_KEYS = ["Add prices, six photos and the booking link to your Google Business Profile",
              "Send the review request to the last five finished clients", 'Post the two "before the opening" posts Olaf wrote']

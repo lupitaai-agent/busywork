@@ -10,6 +10,12 @@
   const r2 = (v) => Math.round(v * 100) / 100;
   const R = (BW.rentals = {});
   R.days = days;
+  // The calendar day, here, of a moment Busy stamped on a record (createdAt, updatedAt are kept in Greenwich time):
+  // a letter written at half past midnight in Amsterdam was written today, not yesterday. '' when it is no moment.
+  R.localDay = (stamp) => {
+    const d = stamp ? new Date(stamp) : null;
+    return d && !isNaN(d) ? `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` : '';
+  };
   /* A typed amount of money. Like BW.num, but one kind of separator followed by exactly three digits is thousands:
      "1.250" (Dutch, German) and "1,000" (English) are 1250 and 1000, never 1.25 and 1. "12,5", "12.50" and
      "1.250,50" stay what BW.num makes of them. Every rent, deposit, payment and cost in Busy Rentals is read with it. */
@@ -267,39 +273,57 @@
      day (the month's last day when it has no such day; never before the tenancy starts), from the start month up to
      and including `toMonth` or the month the tenancy ended. A weekly rent: one amount on every pay day, the weekday of
      the start date, from the start to the end of `toMonth` or the day the tenancy ended. Each is the rent that
-     applied on its own date. */
+     applied on its own date.
+     A pay day opens a period that runs to the day before the next one. A period the tenancy is only partly in is
+     charged as the landlord chose for the tenancy (partMonth): by its days, the default, so a tenancy that starts on
+     the 20th with rent due on the 1st owes 12 of January's 31 days on the 20th, and one that ends on 5 March owes 5 of
+     March's 31; or with partMonth 'full', the period's whole rent, due on the same day. Nothing falls due after the
+     tenancy has ended. */
+  // How a period the tenancy is only partly in is charged: true for the full rent ('full'), else by its days.
+  R.partFull = (t) => !!t && t.partMonth === 'full';
   const lastDay = (ym) => new Date(Number(ym.slice(0, 4)), Number(ym.slice(5, 7)), 0).getDate();
-  const charges = (t, toMonth) => {
+  // A tenancy that ran before Busy kept its rent: the months before ledgerFrom count as settled ("paid up to now").
+  const charges = (t, toMonth) => allCharges(t, toMonth).filter((c) => !isDate(t.ledgerFrom) || c.date >= t.ledgerFrom);
+  const allCharges = (t, toMonth) => {
     const out = [];
     if (!isDate(t.start) || !monthly(t)) return out;
-    const end = isDate(t.endedAt) ? t.endedAt : '9999-12-31';
+    const end = isDate(t.endedAt) ? t.endedAt : '9999-12-31', stop = isDate(t.endedAt) ? BW.addDays(t.endedAt, 1) : '';
+    // the rent of the period [from, next) for the part [a, b) of it: by its days, or in full when the landlord chose so
+    const full = R.partFull(t);
+    const part = (rent, a, b, from, next) => (a === from && b === next ? { amount: r2(rent) } : { amount: r2(full ? rent : rent * days(a, b) / days(from, next)), part: true });
     if (t.rentPer === 'week') {
-      for (let d = t.start, guard = 0; d.slice(0, 7) <= toMonth && d <= end && guard < 5300; d = BW.addDays(d, 7), guard++) out.push({ date: d, month: d.slice(0, 7), amount: r2(R.rentAt(t, d)) });
+      for (let d = t.start, guard = 0; d.slice(0, 7) <= toMonth && d <= end && guard < 5300; guard++) {
+        const next = BW.addDays(d, 7);
+        out.push(Object.assign({ date: d, month: d.slice(0, 7) }, part(R.rentAt(t, d), d, stop && stop < next ? stop : next, d, next)));
+        d = next;
+      }
       return out;
     }
-    const day = R.payDay(t);
+    const day = R.payDay(t), on = (m) => `${m}-${String(Math.min(day, lastDay(m))).padStart(2, '0')}`;
     for (let m = t.start.slice(0, 7), guard = 0; m <= toMonth && m <= end.slice(0, 7) && guard < 1200; guard++) {
-      const on = `${m}-${String(Math.min(day, lastDay(m))).padStart(2, '0')}`, date = on < t.start ? t.start : on;
-      out.push({ date, month: m, amount: r2(monthly(t, date)) });
-      m = BW.addPeriod(`${m}-01`, 'month', 1).slice(0, 7);
+      const after = BW.addPeriod(`${m}-01`, 'month', 1).slice(0, 7), from = on(m), next = on(after);
+      const a = from < t.start ? t.start : from, b = stop && stop < next ? stop : next;
+      if (a < b) out.push(Object.assign({ date: a, month: m }, part(monthly(t, a), a, b, from, next)));
+      m = after;
     }
     return out;
   };
   // The rent due per month up to and including `toMonth`: { month, due, amount }. `due` is the pay day; for a weekly
   // rent the first pay day in the month, with every pay day of the month in `dues` and their sum as the amount.
+  // `part: true` marks a month with a period the tenancy is only partly in (charged by its days, or in full: R.partFull).
   R.rentDue = (t, toMonth) => {
     const out = [];
     for (const c of charges(t, toMonth)) {
       const m = out[out.length - 1];
-      if (m && m.month === c.month) { m.amount = r2(m.amount + c.amount); m.dues.push(c.date); }
-      else out.push({ month: c.month, due: c.date, amount: c.amount, dues: [c.date] });
+      if (m && m.month === c.month) { m.amount = r2(m.amount + c.amount); m.dues.push(c.date); if (c.part) m.part = true; }
+      else out.push(Object.assign({ month: c.month, due: c.date, amount: c.amount, dues: [c.date] }, c.part ? { part: true } : {}));
     }
     return out;
   };
   /* A running balance. Everything the tenant paid goes to the oldest amount first, whatever month a payment was noted
      for, so two months paid at once, a payment ahead and a late catch-up all come out right. Each month: due, amount,
-     paid (what the payments cover of it), open, late (part of it is still open after its pay day) and received (the
-     payments noted for that month, as typed). Then: open (everything open after its pay day), monthsLate (months with
+     paid (what the payments cover of it), open, late (part of it is still open after its pay day), received (the
+     payments noted for that month, as typed) and part (true when the tenancy is only partly in it). Then: open (everything open after its pay day), monthsLate (months with
      something late), weeksLate (weekly rent only: the weeks still open), per ('week' or 'month'), paid (all payments)
      and credit (paid ahead of everything due up to the end of this month). */
   R.rentStatus = (t, payments, today) => {
@@ -311,7 +335,7 @@
       left -= got;
       let m = months[months.length - 1];
       if (!m || m.month !== c.month) months.push(m = { month: c.month, due: c.date, amount: 0, paid: 0, open: 0, late: false, received: 0 });
-      m.amount += amount; m.paid += got; m.open += rest;
+      m.amount += amount; m.paid += got; m.open += rest; if (c.part) m.part = true;
       if (rest > 0 && c.date < today) { m.late = true; open += rest; weeks++; }
     }
     for (const m of months) {

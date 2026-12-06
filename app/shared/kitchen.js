@@ -139,14 +139,26 @@
   const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
   /* Which months a calendar line is about, and the day if it names one: "5–6 Jan" → [{m:0, d:5}],
      "Carnival (Feb/Mar)" → [{m:1}, {m:2}], "Advent" → December, "Easter" → March and April. */
-  const FEASTS = { advent: [11], christmas: [11], kerst: [11], natal: [11], natale: [11], navidad: [11], weihnacht: [11], sinterklaas: [10, 11], easter: [2, 3], pasen: [2, 3], ostern: [2, 3], pascua: [2, 3], pasqua: [2, 3], 'semana santa': [2, 3], carnival: [1, 2], carnaval: [1, 2], fasching: [1, 2], lent: [1, 2, 3], thanksgiving: [10], 'new year': [0, 11], halloween: [9], 'festa junina': [5, 6], 'são joão': [5] };
+  const FEASTS = { 'before advent': [10], advent: [11], christmas: [11], kerst: [11], natal: [11], natale: [11], navidad: [11], weihnacht: [11], sinterklaas: [10, 11], easter: [2, 3], pasen: [2, 3], ostern: [2, 3], pascua: [2, 3], pasqua: [2, 3], 'páscoa': [2, 3], 'semana santa': [2, 3], 'holy week': [2, 3], 'good friday': [2, 3], karfreitag: [2, 3], 'gründonnerstag': [2, 3], aschermittwoch: [1, 2], pentecost: [4, 5], carnival: [1, 2], carnaval: [1, 2], fasching: [1, 2], lent: [1, 2, 3], thanksgiving: [10], 'new year': [0, 11], halloween: [9], 'festa junina': [5, 6], 'são joão': [5] };
+  // The seasons of the six kitchens' home countries, for a line that names only a season ("Summer", "Late autumn to winter").
+  const SEASONS = { spring: [2, 3, 4], summer: [5, 6, 7], autumn: [8, 9, 10], winter: [11, 0, 1] };
+  // A month's name or its short form as a whole word: "Mar", "March", "Sept", never the "Mar" of Martinstag or San Marco.
+  const MONTH_RE = '(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)';
   K.whenMonths = (when, feast) => {
     const s = `${when || ''} ${feast || ''}`.toLowerCase();
     const found = [];
-    const re = /(\d{1,2})?(?:[–-]\d{1,2})?\s*\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*/g;
-    let m;
-    while ((m = re.exec(s))) found.push({ m: MONTHS.indexOf(m[2]), d: m[1] ? Number(m[1]) : 0 });
-    if (!found.length) for (const [k, ms] of Object.entries(FEASTS)) if (s.includes(k)) ms.forEach((x) => found.push({ m: x, d: 0 }));
+    const add = (m, d) => { if (!found.some((x) => x.m === m && x.d === (d || 0))) found.push({ m, d: d || 0 }); };
+    const re = new RegExp('(\\d{1,2})?(?:[–-]\\d{1,2})?\\s*\\b' + MONTH_RE + '\\b', 'g');
+    let m, last = null;
+    while ((m = re.exec(s))) {
+      const mon = MONTHS.indexOf(m[2].slice(0, 3));
+      // "Sep–Nov", "Nov–Feb" and "mid-Apr to 24 Jun" are every month from the first to the last.
+      if (last && /^\s*(?:[–-]|to)\s*(?:\d{1,2}\s*)?$/.test(s.slice(last.end, m.index + (m[1] ? m[0].indexOf(m[2]) : 0)))) for (let x = (last.m + 1) % 12; x !== mon; x = (x + 1) % 12) add(x, 0);
+      add(mon, m[1] ? Number(m[1]) : 0);
+      last = { m: mon, end: re.lastIndex };
+    }
+    if (!found.length) for (const [k, ms] of Object.entries(FEASTS)) if (s.includes(k) && !(k === 'advent' && s.includes('before advent'))) ms.forEach((x) => add(x, 0));
+    if (!found.length) for (const [k, ms] of Object.entries(SEASONS)) if (new RegExp('\\b' + k + '\\b').test(s)) ms.forEach((x) => add(x, 0));
     return found;
   };
   // Every kitchen's calendar lines, each with its months: [{ k, when, feast, what, g, months }]
@@ -156,7 +168,9 @@
     const t = new Date((iso || BW.today()) + 'T12:00:00');
     const month = t.getMonth(), day = t.getDate();
     const lines = K.calendar().filter((c) => !kitchenId || c.k === kitchenId);
-    const near = lines.filter((c) => c.months.some((x) => x.m === month && x.d && Math.abs(x.d - day) <= 10));
+    // Ten days either way, also across the turn of the year (New Year's Day is near on 28 December).
+    const away = (x) => Math.min(...[-1, 0, 1].map((y) => Math.abs(Math.round((new Date(t.getFullYear() + y, x.m, x.d, 12) - t) / 864e5))));
+    const near = lines.filter((c) => c.months.some((x) => x.d && away(x) <= 10));
     const inMonth = lines.filter((c) => !near.includes(c) && c.months.some((x) => x.m === month));
     return near.concat(inMonth);
   };
@@ -199,11 +213,11 @@
     K.recipeOf(d.id).then((r) => {
       if (!r) return;
       const box = BW.$('[data-recipe]', dr.body);
-      K.showRecipe(box, r);
+      const size = K.showRecipe(box, r);
       if (r.k !== 'r') return;
       const add = BW.$('[data-box]', dr.body), how = BW.$('[data-how]', dr.body);
       add.hidden = false; how.hidden = false;
-      add.onclick = () => K.toRecipeBox(d, r);
+      add.onclick = () => K.toRecipeBox(d, r, size && size());  // the copy is the size on screen
       how.onclick = () => K.howItWent(d, after);
     });
     return dr;
@@ -266,8 +280,10 @@
   K.amount = (q, u, f) => {
     if (q == null) return '';
     let v = q * f;
-    if (['g', 'ml'].includes(u)) v = v >= 100 ? Math.round(v / 10) * 10 : v >= 20 ? Math.round(v / 5) * 5 : Math.round(v);
-    else if (['kg', 'l'].includes(u)) v = Math.round(v * 100) / 100;
+    // At the recipe's own size an amount is what the recipe says (125 g stays 125 g); only a new size is rounded.
+    // A small weight keeps a decimal, so 0.2 g of saffron or half a sachet of yeast never reads "0 g".
+    if (['g', 'ml'].includes(u)) v = f === 1 ? q : v >= 100 ? Math.round(v / 10) * 10 : v >= 20 ? Math.round(v / 5) * 5 : v >= 5 ? Math.round(v) : Math.max(0.1, Math.round(v * 10) / 10);
+    else if (['kg', 'l'].includes(u)) v = f === 1 ? q : Math.max(0.05, Math.round(v * 20) / 20);  // to 50 g: 0.65 kg, never 0.63
     else v = Math.round(v * 4) / 4 || 0.25;
     const whole = Math.floor(v), part = v - whole, frac = { 0.25: '¼', 0.5: '½', 0.75: '¾' }[part];
     if (!['g', 'ml', 'kg', 'l', 'cm'].includes(u) && frac) return `${whole || ''}${frac}`;
@@ -280,7 +296,9 @@
   K.showRecipe = (el, r) => {
     if (r.k !== 'r') { el.innerHTML = r.n ? `<h3>${BW.t('How to enjoy it')}</h3><p>${esc(r.n)}</p>${K.allergenHtml(r.a)}` : ''; return; }
     const base = r.s || (r.y ? r.y[0] : 4);
-    let n = base;
+    // A dish for people opens at the household's size, as Week Plan & Shopping says ("How many eat"); a cake stays a cake.
+    const eat = Number(((BW.settings || {}).kitchenHousehold || {}).people);
+    let n = r.s && Number.isInteger(eat) && eat >= 1 && eat <= 20 ? eat : base;
     const min = (m) => (m >= 120 && m % 60 === 0 ? `${m / 60} ${BW.t('hours')}` : m >= 90 ? `${Math.floor(m / 60)} ${BW.t('h')} ${m % 60} ${BW.t('min')}` : `${m} ${BW.t('min')}`);
     const meta = [r.t[0] ? `${BW.t('Prep')} ${min(r.t[0])}` : '', r.t[1] ? `${BW.t('Cooking')} ${min(r.t[1])}` : '', r.t[2] ? `${BW.t('Waiting time')} ${min(r.t[2])}` : '',
       r.o ? `${BW.t('Oven')} ${r.o[0]} °C (${BW.t('fan')} ${r.o[1]} °C, ${BW.t('gas mark')} ${r.o[2]}, ${K.toF(r.o[0])} °F)` : '', BW.t(LEVEL[r.l] || '')].filter(Boolean);
@@ -307,14 +325,16 @@
       BW.$('[data-more]', el).onclick = () => { const step = base >= 8 ? Math.round(base / 4) : 1; n += step; draw(); };
     };
     draw();
+    return () => n;  // the size now on screen
   };
 
   /* The house recipe as your own copy in the Recipe Box, where you can change it, cook it step by step and print it. */
-  K.toRecipeBox = async (d, r) => {
-    const f = 1;
-    const ing = r.i.map(([q, u, name, note]) => [K.amount(q, u, f), q == null || !u || u === 'piece' ? '' : ['g', 'kg', 'ml', 'l', 'cm'].includes(u) ? u : K.unit(u, q), name, note ? `(${note})` : ''].filter(Boolean).join(' ')).join('\n');
+  K.toRecipeBox = async (d, r, n) => {
+    // n: the size chosen on screen (people, or cakes); without it, the recipe's own size.
+    const base = r.s || (r.y ? r.y[0] : 4), f = n > 0 ? n / base : 1;
+    const ing = r.i.map(([q, u, name, note]) => [K.amount(q, u, f), q == null || !u || u === 'piece' ? '' : ['g', 'kg', 'ml', 'l', 'cm'].includes(u) ? u : K.unit(u, q * f), name, note ? `(${note})` : ''].filter(Boolean).join(' ')).join('\n');
     try {
-      const rec = await BW.store.put('recipes', { name: d.name, kitchen: d.k, country: [d.g, d.where].filter(Boolean).join(', '), serves: r.s || '', minutes: r.t[0] + r.t[1],
+      const rec = await BW.store.put('recipes', { name: d.name, kitchen: d.k, country: [d.g, d.where].filter(Boolean).join(', '), serves: r.s ? (n > 0 ? n : r.s) : '', minutes: (r.t[0] || 0) + (r.t[1] || 0),
         ingredients: ing, steps: r.st.join('\n'), story: [d.story, r.tip, K.allergenText(r.a)].filter(Boolean).join('\n\n'), source: BW.t('Busy Kitchen (not yet cooked by us)'), tags: d.type || '' });
       BW.toast(BW.t('In your Recipe Box'), '📖');
       location.href = `${BW.root}apps/recipes/index.html#open/${encodeURIComponent(rec.id)}`;

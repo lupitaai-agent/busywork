@@ -163,6 +163,8 @@
         { k: 'rent', label: 'Rent', type: 'money', hint: [pack && pack.rentWhat ? BW.t(pack.rentWhat) : '', t.id ? BW.t('A new rent from a date? Record it in Rent & Deposits, so the months before keep the old rent.') : ''].filter(Boolean).join(' ') },
         { k: 'rentPer', label: 'Per', type: 'chips', options: [['month', BW.t('Month')], ['week', BW.t('Week')]] },
         { k: 'payDay', label: 'Paid on day of the month', type: 'number', ph: '1', hint: BW.t('A day from 1 to 31; in a shorter month, its last day. A weekly rent is due on the weekday of the start date.') },
+        { k: 'partMonth', label: 'A month the tenancy is only partly in', type: 'chips', options: [['', BW.t('Charged by its days')], ['full', BW.t('The full month’s rent')]], hint: BW.t('When the tenancy starts or ends inside a month. With a weekly rent, the same goes for a week.') },
+        { k: 'ledgerFrom', label: 'Follow the rent from', type: 'date', hint: BW.t('Started before you used Busy, with the rent paid up to now? Pick this month: the months before count as paid.') },
         { k: 'lastRentChange', label: 'Rent last changed on', type: 'date' },
         { k: 'deposit', label: 'Deposit', type: 'money', hint: pack ? BW.t(pack.deposit.capWhat) : '' },
         { k: 'depositReceived', label: 'Deposit received on', type: 'date' },

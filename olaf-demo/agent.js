@@ -82,6 +82,7 @@
     async list() { return (await BW.store.all(COLL)).sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || '')); },
     async get(id) { return BW.store.get(COLL, id); },
     async finish(s) { s.finished = true; await save(s); },
+    async save(s) { await save(s); },
     async remove(id) { await BW.store.remove(COLL, id); },
 
     // skillId: one of the skills, or '' for a conversation where Olaf chooses the skill himself ("Ask Olaf").
@@ -93,6 +94,8 @@
       system.push({ type: 'text', text: brandContext(skillId || '') });
       if (s) system.push({ type: 'text', text: skillContext(s) + `\n\n## Your other skills\n\nWhen the conversation moves on to another job, the same rule holds. ${HOW_TO_CHOOSE}\n\n${skillIndex(s.id)}` });
       else system.push({ type: 'text', text: `## Your skills\n\nNo skill was chosen for this conversation: you choose. ${HOW_TO_CHOOSE}\n\n${skillIndex()}` });
+      if (BW.olafOps) system.push({ type: 'text', text: BW.olafOps.PROMPT });
+      if (BW.olafWeb) system.push({ type: 'text', text: BW.olafWeb.prompt() });
       if (langNote()) system.push({ type: 'text', text: langNote() });
       const opening = [s ? `Run the ${s.id} skill now.` : 'The owner opened a conversation with you.'];
       if (instruction && instruction.trim()) opening.push('\nWhat the owner asked for:\n' + instruction.trim());
@@ -112,16 +115,17 @@
         s.messages.push({ role: 'user', content: dated + text.trim() }); s.view.push({ role: 'me', text: text.trim() });
       }
       const m = BW.ai.MODELS.find((x) => x.id === s.model) || BW.ai.model; // a conversation stays on the model it started with
-      const tools = WS.TOOLS.concat(BW.ai.webTools(m, { maxUses: 8 }));
+      const tools = WS.TOOLS.concat(BW.olafOps ? BW.olafOps.TOOLS : [], BW.olafWeb ? BW.olafWeb.tools() : [], BW.ai.webTools(m, { maxUses: 8 }));
       const bubble = { role: 'olaf', text: '' };
       s.view.push(bubble);
       let pauses = 0, fresh = true;
       try {
         for (let round = 0; round < MAX_ROUNDS; round++) {
           if (signal && signal.aborted) throw new DOMException('Stopped', 'AbortError');
-          BW.ai.checkReady();
+          BW.ai.checkReady(m);
           fresh = true;
           const startLen = bubble.text.length;
+          if (BW.expertKeepPictures) BW.expertKeepPictures(s.messages);
           const r = await BW.ai.once({ m, system: s.system, messages: s.messages, tools, maxTokens: 32000, signal,
             onText: (t) => { if (fresh && bubble.text.trim()) bubble.text += '\n\n'; fresh = false; bubble.text += t; if (ui.text) ui.text(t, bubble); }, onStatus: ui.status });
           const c = BW.ai.cost(r.usage, m);
@@ -158,7 +162,8 @@
           for (const b of calls) {
             (bubble.tools = bubble.tools || []).push(describe(b));
             if (ui.tool) ui.tool(b.name, describe(b));
-            const out = await WS.dispatch(b.name, b.input);
+            const out = BW.olafWeb && BW.olafWeb.handles(b.name) ? await BW.olafWeb.dispatch(b.name, b.input, { session: s, model: m, ask: ui.ask, show: ui.web, plan: ui.plan }) : BW.olafOps && BW.olafOps.handles(b.name) ? await BW.olafOps.dispatch(b.name, b.input, { model: m, ask: ui.ask }) : await WS.dispatch(b.name, b.input);
+            if (out && out.content) { results.push({ type: 'tool_result', tool_use_id: b.id, content: out.content }); continue; } // a page with its picture
             const isErr = out && typeof out === 'object';
             if (b.name === 'write_file' && !isErr) { const p = String(b.input.path || ''); if (p && !s.files.includes(p)) s.files.push(p); if (ui.file) ui.file(p); }
             results.push({ type: 'tool_result', tool_use_id: b.id, content: isErr ? out.error : out, is_error: isErr || undefined });
@@ -183,7 +188,37 @@
     if (b.name === 'use_skill') return 'Looking up how to do this well';
     if (b.name === 'business_numbers') return 'Reading your sales numbers';
     if (b.name === 'check_voice') return 'Checking the writing';
+    if (b.name === 'recipe_list' || b.name === 'recipe_get') return 'Reading the set-up steps';
+    if (b.name === 'browser_open') { try { return 'Opening ' + new URL(i.url).host.replace(/^www\./, ''); } catch (e) { return 'Opening a page'; } }
+    if (b.name === 'browser_look') return 'Looking at the page';
+    if (b.name === 'job_plan') return 'Making the plan';
+    if (b.name === 'job_step') return 'Step ' + (i.step || '') + ' done';
+    if (b.name === 'job_done') return 'Writing down what changed';
+    if (b.name === 'owner_turn') return 'Waiting for you';
+    if (b.name === 'browser_point') return 'Showing you where';
+    if (b.name === 'browser_click') return 'Clicking' + (i.why ? ': ' + String(i.why).slice(0, 60) : '');
+    if (b.name === 'browser_type') return 'Typing' + (i.why ? ': ' + String(i.why).slice(0, 60) : '');
+    if (b.name === 'browser_key') return 'Pressing ' + (i.key || 'a key');
+    if (b.name === 'browser_scroll') return 'Scrolling';
+    if (b.name === 'browser_back') return 'Going back';
+    if (b.name === 'browser_files') return 'Looking for your pictures';
+    if (b.name === 'browser_attach') return `Adding ${String(i.file || 'a file').split('/').pop()}`;
     if (b.name === 'operations_overview') return 'Reading your invoices, quotes and clients';
+    if (b.name === 'client_add') return `Adding ${i.name || 'a client'} to your clients`;
+    if (b.name === 'client_update') return `Updating ${i.client || 'a client'}`;
+    if (b.name === 'time_log') return `Logging ${i.hours || ''} h for ${i.client || 'a client'}`;
+    if (b.name === 'invoice_from_hours') return `Invoicing the open hours of ${i.client || 'a client'}`;
+    if (b.name === 'quote_to_invoice') return `Turning ${i.number || 'a quote'} into an invoice`;
+    if (b.name === 'payment_record') return `Recording a payment on ${i.number || 'an invoice'}`;
+    if (b.name === 'receipt_files') return 'Looking for your receipts';
+    if (b.name === 'receipt_read') return `Reading ${String(i.file || 'a receipt').split('/').pop()}`;
+    if (b.name === 'expense_add') return `Booking ${i.vendor || 'a cost'}`;
+    if (b.name === 'trip_log') return `Logging a trip to ${i.to || ''}`;
+    if (b.name === 'stock_list') return 'Reading your stock';
+    if (b.name === 'stock_update') return `Counting ${i.item || 'stock'}`;
+    if (b.name === 'subscriptions_list') return 'Reading your subscriptions';
+    if (b.name === 'subscription_update') return `Updating ${i.name || 'a subscription'}`;
+    if (b.name === 'books_overview') return 'Reading your money';
     if (b.name === 'invoice_get') return 'Reading ' + (i.number || 'an invoice');
     if (b.name === 'invoice_draft') return `Preparing a draft ${i.kind || 'invoice'} for ${i.client || 'a client'}`;
     if (b.name === 'document_add') return 'Writing ' + (i.title || 'a document');

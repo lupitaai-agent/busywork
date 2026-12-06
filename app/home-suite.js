@@ -45,7 +45,7 @@
       const from = H.compareFrom(c, today); if (!from || from > today || c.keptFor === c.end) return;
       const name = c.name || c.provider || 'Energy';
       add(62, { c: 'sun', e: '⚡', t: `${name}: ${BW.t('the deal ends')} ${H.when(H.days(today, c.end))}. ${BW.t('Compare now?')}`, s: BW.t('Choose a new deal before it ends, or it moves to the standard rate.'), b: 'Open it', href: `apps/contracts/index.html#open/${c.id}`, more: ['Done', null] },
-        { more: async () => { await BW.store.put('contracts', Object.assign({}, c0(c), { keptFor: c.end })); } });
+        { more: async () => { await BW.store.put('contracts', Object.assign({}, c, { keptFor: c.end })); } });
     });
     // Pets: a vaccination or a check-up due within two weeks.
     H.pets(members).forEach((pet) => H.petDue(pet, today).filter((d) => d.left <= 14).forEach((d) => add(d.left < 0 ? 80 : 50 - d.left, { c: 'mint', e: H.species(pet.species)[1],

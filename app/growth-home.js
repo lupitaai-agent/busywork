@@ -16,7 +16,7 @@
     const [library, learning, skills, wins, apps, contacts, reviews, cvs] = await Promise.all(['library', 'learning', 'skills', 'wins', 'applications', 'contacts', 'reviews', 'cvs'].map((n) => BW.store.all(n)));
     const moment = MOMENTS.some((m) => m[0] === s.moment) ? s.moment : 'growing';
     const yearAgo = BW.addDays(today, -365);
-    const results = wins.filter((w) => (w.date || '') >= yearAgo && (w.result || '').trim());
+    const results = wins.filter((w) => String(w.date || '') >= yearAgo && String(w.result || '').trim()); // a file made elsewhere may hold a number as a result
     const followUps = G.followUpsDue(apps, today), catchUp = G.catchUpDue(contacts, today);
     const doing = learning.filter((x) => x.status === 'doing');
     const weekMin = G.weekMinutes(learning, today), target = BW.num(s.learnHoursWeek) * 60;

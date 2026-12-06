@@ -13,7 +13,9 @@
   window.addEventListener('hashchange', () => { query = ''; kind = ''; route(); });
 
   async function route() {
-    const [id, tab] = decodeURIComponent(location.hash.slice(1)).split('/');
+    let hash = location.hash.slice(1);
+    try { hash = decodeURIComponent(hash); } catch (e) { /* a broken % in the address: read it as it is */ }
+    const [id, tab] = hash.split('/');
     const stamps = await K.stamps();
     if (id === 'passport') return passport(stamps);
     const k = K.kitchen(id);
@@ -42,7 +44,7 @@
       abroad: () => `<p class="muted">${BW.t('Hard to find where you live? What to use instead. Close, never quite the same.')}</p>${K.swapsOf(k.id).map((x) => `<p><b>${esc(x.name)}</b>: ${esc(x.use)}</p>`).join('')}`,
       calendar: () => k.calendar.map((c) => `<div class="line"><span><b>${esc(c.feast || c.when)}</b>${c.feast ? ` <small class="muted">${esc(c.when)}</small>` : ''}${c.g ? ` <small class="muted">· ${esc(c.g)}</small>` : ''}<br><span class="muted">${esc(c.what)}</span></span></div>`).join(''),
     }[tab] || (() => '');
-    const cooked = new Set(stamps.filter((s) => s.k === k.id).map((s) => s.dishId)).size;
+    const cooked = (K.passport(stamps).find((p) => p.k.id === k.id) || { n: 0 }).n;  // the same count as the passport shows
     main.innerHTML = `<div class="part-page">
       <p><a href="#">← ${BW.t('The six kitchens')}</a></p>
       <div class="kitchen-hero" style="background-image:url('${K.cover(k)}')" role="img" aria-label="${esc(k.pictures[0] ? k.pictures[0].title : '')}"><span class="ai-label">${BW.t('Made with AI')}</span></div>

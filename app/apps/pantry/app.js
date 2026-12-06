@@ -14,6 +14,7 @@
     { k: 'note', label: 'Note', ph: 'e.g. from Sunday’s roast' },
   ];
 
+  // onChange hears other tabs and a folder that changed underneath; after a save of its own the page draws itself again.
   BW.boot({ app: 'pantry', onReady: render, onChange: render });
 
   async function render() {
@@ -31,7 +32,7 @@
       <p class="faint">${BW.t('Use-by dates are on the packet; leftovers keep about three days in the fridge. When in doubt, throw it out.')}</p></div>`;
     $('[data-new]', main).onclick = () => edit({ where: 'fridge' });
     BW.$$('[data-open]', main).forEach((b) => { b.onclick = () => edit(list.find((p) => p.id === b.dataset.open)); });
-    BW.$$('[data-used]', main).forEach((b) => { b.onclick = async () => { const p = list.find((x) => x.id === b.dataset.used); try { await BW.store.remove('pantry', p.id); BW.toast(`${esc(p.name)}: ${BW.t('used up')}`, '✓', { label: BW.t('Undo'), run: () => BW.store.put('pantry', p) }); } catch (e) { BW.error(e); } }; });
+    BW.$$('[data-used]', main).forEach((b) => { b.onclick = async () => { const p = list.find((x) => x.id === b.dataset.used); try { await BW.store.remove('pantry', p.id); BW.toast(`${esc(p.name)}: ${BW.t('used up')}`, '✓', { label: BW.t('Undo'), run: () => BW.store.put('pantry', p).then(render).catch(BW.error) }); await render(); } catch (e) { BW.error(e); } }; });
   }
 
   function edit(p) {

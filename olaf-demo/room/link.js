@@ -374,7 +374,7 @@ The skill "${x.id}" of the ${CFG.plugin} plugin explains the rest.
     const where = BW.store ? BW.store.where : '';
     const desk = window.BW_HOST && window.BW_HOST.revealFolder;
     const body = BW.html(`<div class="connect">
-      <div class="idea best-key"><span class="e">🔑</span><div><b>${esc(BW.t('The best experience: a Claude API key.'))}</b> ${esc(BW.t(`${x.name} then works right here in Busy, in one conversation, with everything already open. You pay Anthropic for what you use.`))}
+      <div class="idea best-key"><span class="e">🔑</span><div><b>${esc(BW.t('The best experience: your own AI key.'))}</b> ${esc(BW.t(`${x.name} then works right here in Busy, in one conversation, with everything already open. Choose Claude, the best quality, or Ollama, free and private on this computer.`))}
         <div style="margin-top:8px"><button type="button" class="btn" data-usekey>🔑 ${BW.t('Use a key')}</button></div></div></div>
       <p class="lead">${esc(BW.t('Or use the Claude app you already have:'))} ${esc(BW.t(`${x.name} works on the Claude you already have. No key, no second bill. Three steps, about two minutes.`))}</p>
       ${folder() ? '' : `<p class="idea"><span class="e">📁</span><span>${BW.t('First let Busy save in a folder (the folder button in the rail). Claude and Busy meet in that folder.')}</span></p>`}
@@ -412,13 +412,19 @@ The skill "${x.id}" of the ${CFG.plugin} plugin explains the rest.
   async function paint() {
     const box = BW.$('[data-helper]');
     if (!box) return;
-    const m = mode(), on = m === 'claude' && await connected();
+    // An expert already set up with a key or Ollama (in its own room) counts as connected that way.
+    const keyReady = BW.ai && BW.ai.ready ? BW.ai.ready() : !!(ls.get('bw.claudeKey') || ls.get('bw.localReady'));
+    const m = mode() || (keyReady ? 'key' : ''), on = m === 'claude' && await connected();
     const pic = x.pic === false ? `<span class="he" aria-hidden="true">${x.emoji || '💬'}</span>` : `<img src="${BW.root}apps/${x.id}/room/${x.id}-hello.png" alt="" data-pic>`, role = BW.t(x.role);
     // The expert's own room (the animated figure, the skills, the files) stays one click away, whichever way they work.
     const room = `<a class="room-go" href="${BW.root}apps/${x.id}/index.html">${esc(BW.t(`Open ${x.name}`))}</a>`;
-    box.innerHTML = m === 'key' ? `${pic}<b>${esc(x.name)}</b><span>${role}.</span><a class="go" href="${BW.root}apps/${x.id}/index.html">${esc(BW.t(`Open ${x.name}`))} →</a>`
+    // With a key (or Ollama): where the expert thinks, in plain words.
+    const model = String((BW.ai && BW.ai.model && BW.ai.model.id) || ls.get('bw.claudeModel') || '');
+    const onComputer = BW.ai && BW.ai.supplier ? BW.ai.supplier.id === 'local' : /:/.test(model);
+    const runs = onComputer ? (/(^|[-:])cloud$/.test(model) ? 'On your Ollama account.' : 'Free, on this computer.') : 'On your Claude account.';
+    box.innerHTML = m === 'key' ? `${pic}<b>${esc(x.name)} <small class="on">●</small></b><span>${role}. ${BW.t(runs)}</span><a class="go" href="${BW.root}apps/${x.id}/index.html">${esc(BW.t(`Open ${x.name}`))} →</a>`
       : on ? `${pic}<b>${esc(x.name)} <small class="on" title="${esc(BW.t('Connected to your Claude'))}">●</small></b><span>${role}. ${BW.t('On your own Claude.')}</span><span class="go-row"><button type="button" class="go" data-ask>${esc(BW.t(`Ask ${x.name}`))} →</button>${room}</span>`
-        : `${pic}<b>${esc(x.name)}</b><span>${role}. ${BW.t(m === 'claude' ? 'Waiting for the first hello from Claude.' : 'Works on the Claude you already have.')}</span><span class="go-row"><button type="button" class="go" data-connect>${m === 'claude' ? BW.t('Open the steps') : esc(BW.t(`Connect ${x.name}`))} →</button>${room}</span>`;
+        : `${pic}<b>${esc(x.name)}</b><span>${role}. ${BW.t(m === 'claude' ? 'Waiting for the first hello from Claude.' : 'On this computer, your Ollama account or your Claude account.')}</span><span class="go-row"><button type="button" class="go" data-connect>${m === 'claude' ? BW.t('Open the steps') : esc(BW.t(`Connect ${x.name}`))} →</button>${room}</span>`;
     box.hidden = false;
     const img = BW.$('[data-pic]', box); if (img) img.onerror = () => img.remove();
     const a = BW.$('[data-ask]', box); if (a) a.onclick = () => BW.askExpert();

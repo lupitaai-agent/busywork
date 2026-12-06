@@ -16,7 +16,7 @@ class El {
   get content() { return { firstElementChild: new El('div') }; }
   get firstElementChild() { return this.children[0] || null; }
   append(...c) { this.children.push(...c); } prepend(...c) { this.children.unshift(...c); }
-  remove() {} after() {} before() {} click() { if (this.onclick) this.onclick(); } select() {}
+  remove() {} after() {} before() {} click() { if (this.onclick) this.onclick(); } select() {} focus() {} blur() {}
   setAttribute(k, v) { this.attributes[k] = String(v); } getAttribute(k) { return this.attributes[k] ?? null; }
   addEventListener() {} removeEventListener() {}
   // Any lookup finds a fresh element, so start-up code that wires up its buttons runs through.

@@ -116,7 +116,7 @@
     const [emo] = G.KINDS[x.kind] || G.KINDS.link;
     const icon = x.kind === 'file' ? G.fileKind(x.fileName) : emo;
     const host = x.url ? (String(x.url).match(/^https?:\/\/([^/]+)/i) || [, ''])[1].replace(/^www\./, '') : '';
-    const snip = query ? G.snippet(x, query) : (x.notes || x.highlights || '').slice(0, 140);
+    const snip = query ? G.snippet(x, query) : String(x.notes || x.highlights || '').slice(0, 140);
     return `<div class="row" data-id="${x.id}" tabindex="0">
       <span class="icon-big">${icon}</span>
       <span class="main"><b>${esc(x.title || x.url || x.fileName || 'Untitled')}</b>
@@ -195,7 +195,9 @@
     const m = u.match(/^https?:\/\/(?:www\.)?([^/?#]+)(\/[^?#]*)?/i);
     if (!m) return u;
     const last = (m[2] || '').split('/').filter(Boolean).pop() || '';
-    const words = decodeURIComponent(last).replace(/\.[a-z0-9]+$/i, '').replace(/[-_]+/g, ' ').trim();
+    let name = last;
+    try { name = decodeURIComponent(last); } catch (e) { /* a stray % in the address: the name as it is */ }
+    const words = name.replace(/\.[a-z0-9]+$/i, '').replace(/[-_]+/g, ' ').trim();
     return words ? `${words.charAt(0).toUpperCase()}${words.slice(1)} (${m[1]})` : m[1];
   };
 

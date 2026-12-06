@@ -103,7 +103,7 @@ test('deposits: the cap per country, the date to protect it in England, the date
 
 test('the rent ledger: what was due, what was paid, what is late', async () => {
   const R = (await rentals()).rentals;
-  const t = { id: 't', start: '2026-08-15', rent: 1000, payDay: 1 };
+  const t = { id: 't', start: '2026-08-01', rent: 1000, payDay: 1 };
   const pays = [{ tenancyId: 't', month: '2026-08', amount: 1000 }, { tenancyId: 't', month: '2026-09', amount: 1000 }, { tenancyId: 't', month: '2026-10', amount: 400 }, { tenancyId: 'x', month: '2026-11', amount: 1000 }];
   const s = R.rentStatus(t, pays, T);
   assert.deepEqual(plain(s.months.map((m) => [m.month, m.paid, m.open, m.late])), [['2026-08', 1000, 0, false], ['2026-09', 1000, 0, false], ['2026-10', 400, 600, true], ['2026-11', 0, 1000, true]]);
@@ -268,6 +268,65 @@ test('a rent change keeps history: earlier months keep the rent they had', async
   assert.equal(R.monthlyRent(t), 1100); assert.equal(R.monthlyRent(t, '2026-03-01'), 1000);
 });
 
+test('a tenancy that starts or ends inside a rent period owes that period by its days, and nothing after it has ended', async () => {
+  const R = (await rentals()).rentals;
+  const due = (t, to) => plain(R.rentDue(t, to).map((m) => [m.month, m.due, m.amount]));
+  // rent due on the 1st, moved in on the 20th: 12 of January's 31 days, due on the day the tenancy starts
+  const nl = { id: 'n', start: '2026-01-20', rent: 1000, payDay: 1 };
+  assert.deepEqual(due(nl, '2026-03'), [['2026-01', '2026-01-20', 387.1], ['2026-02', '2026-02-01', 1000], ['2026-03', '2026-03-01', 1000]]);
+  // the tenant paid exactly that: nothing is open, and nothing is called late
+  let s = R.rentStatus(nl, [{ tenancyId: 'n', month: '2026-01', amount: 387.1 }, { tenancyId: 'n', month: '2026-02', amount: 1000 }], '2026-02-20');
+  assert.equal(s.open, 0); assert.equal(s.monthsLate, 0); assert.equal(s.credit, 0);
+  // moved out on 5 March: 5 of March's 31 days; ended on the last day of a month: that month in full
+  assert.deepEqual(due(Object.assign({}, nl, { endedAt: '2026-03-05' }), '2026-06'), [['2026-01', '2026-01-20', 387.1], ['2026-02', '2026-02-01', 1000], ['2026-03', '2026-03-01', 161.29]]);
+  assert.deepEqual(due({ id: 'f', start: '2026-01-01', endedAt: '2026-02-28', rent: 1000, payDay: 1 }, '2026-06'), [['2026-01', '2026-01-01', 1000], ['2026-02', '2026-02-01', 1000]]);
+  // periods from the 20th to the 19th (rent due on the day of the month the tenancy began): two whole periods, and
+  // no rent falls due on 20 March, the day after the tenancy ended
+  const uk = { id: 'u', start: '2026-01-20', endedAt: '2026-03-19', rent: 1000, payDay: 20 };
+  assert.deepEqual(due(uk, '2026-06'), [['2026-01', '2026-01-20', 1000], ['2026-02', '2026-02-20', 1000]]);
+  s = R.rentStatus(uk, [{ tenancyId: 'u', amount: 2000 }], '2026-06-01');
+  assert.equal(s.open, 0, 'an ended tenancy that paid every period owes nothing'); assert.equal(s.months.length, 2);
+  // a pay day late in the month: the last period is cut at the end date (28 February to 5 March is 6 of its 28 days)
+  assert.deepEqual(due({ id: 'p', start: '2026-01-10', endedAt: '2026-03-05', rent: 1000, payDay: 28 }, '2026-06'), [['2026-01', '2026-01-28', 1000], ['2026-02', '2026-02-28', 214.29]]);
+  // a rent that changed: the part period is a part of the rent of its own day
+  const up = R.changeRent({ id: 'c', start: '2026-01-01', rent: 1000, payDay: 1 }, 1240, '2026-03-01');
+  assert.deepEqual(due(Object.assign({}, up, { endedAt: '2026-03-10' }), '2026-06').pop(), ['2026-03', '2026-03-01', 400]);
+  // a weekly rent: a last week cut short is charged by its days (Thursday to Saturday is 3 of 7)
+  const w = { id: 'w', start: '2026-01-01', endedAt: '2026-01-10', rent: 280, rentPer: 'week' };
+  assert.deepEqual(plain(R.rentDue(w, '2026-03')), [{ month: '2026-01', due: '2026-01-01', amount: 400, dues: ['2026-01-01', '2026-01-08'], part: true }]);
+  // the ledger marks the months that are a part, so the page can say why the amount differs
+  assert.deepEqual(plain(R.rentStatus(Object.assign({}, nl, { endedAt: '2026-03-05' }), [], '2026-04-01').months.map((m) => !!m.part)), [true, false, true]);
+  // a rent by the year is a twelfth a month, and its part months go the same way
+  assert.deepEqual(due({ id: 'y', start: '2026-01-16', rent: 12400, rentPer: 'year', payDay: 1 }, '2026-02'), [['2026-01', '2026-01-16', 533.33], ['2026-02', '2026-02-01', 1033.33]]);
+});
+
+test('the landlord chooses per tenancy how a part month is charged: by its days (the default) or the full month', async () => {
+  const R = (await rentals()).rentals;
+  const due = (t, to) => plain(R.rentDue(t, to).map((m) => [m.month, m.due, m.amount, !!m.part]));
+  const base = { id: 'n', start: '2026-01-20', endedAt: '2026-03-05', rent: 1000, payDay: 1 };
+  // no choice stored, an empty one or 'days': by its days, as before
+  for (const partMonth of [undefined, '', 'days']) {
+    const t = Object.assign({}, base, partMonth === undefined ? {} : { partMonth });
+    assert.equal(R.partFull(t), false);
+    assert.deepEqual(due(t, '2026-06'), [['2026-01', '2026-01-20', 387.1, true], ['2026-02', '2026-02-01', 1000, false], ['2026-03', '2026-03-01', 161.29, true]], `partMonth ${partMonth}`);
+  }
+  // the full month: the same days, the whole rent, still marked as a part month
+  const full = Object.assign({}, base, { partMonth: 'full' });
+  assert.equal(R.partFull(full), true);
+  assert.deepEqual(due(full, '2026-06'), [['2026-01', '2026-01-20', 1000, true], ['2026-02', '2026-02-01', 1000, false], ['2026-03', '2026-03-01', 1000, true]]);
+  // the running balance follows it: three full months paid is nothing open
+  const s = R.rentStatus(full, [{ tenancyId: 'n', amount: 3000 }], '2026-06-01');
+  assert.equal(s.open, 0); assert.equal(s.credit, 0); assert.deepEqual(plain(s.months.map((m) => m.amount)), [1000, 1000, 1000]);
+  // by its days, the same payments leave money paid ahead
+  assert.equal(R.rentStatus(base, [{ tenancyId: 'n', amount: 3000 }], '2026-06-01').credit, 1451.61);
+  // a weekly rent: the last week cut short is the whole week's rent
+  const w = { id: 'w', start: '2026-01-01', endedAt: '2026-01-10', rent: 280, rentPer: 'week' };
+  assert.equal(R.rentDue(w, '2026-03')[0].amount, 400);
+  assert.equal(R.rentDue(Object.assign({}, w, { partMonth: 'full' }), '2026-03')[0].amount, 560);
+  // whole months stay whole either way
+  assert.deepEqual(due({ id: 'f', start: '2026-01-01', endedAt: '2026-02-28', rent: 1000, payDay: 1, partMonth: 'full' }, '2026-06'), [['2026-01', '2026-01-01', 1000, false], ['2026-02', '2026-02-01', 1000, false]]);
+});
+
 test('a running balance: payments fill the oldest month first', async () => {
   const R = (await rentals()).rentals;
   const t = { id: 'o', start: '2026-09-01', rent: 1000, payDay: 1 };
@@ -427,6 +486,13 @@ test('check-in against check-out by the rooms’ names: two rooms with one name 
   assert.deepEqual(plain(R.compareReports(null, { rooms: [{ room: 'Hall', condition: 'good' }] }).map((x) => [x.room, x.missing])), [['Hall', true]]);
 });
 
+test('the day a record was made is the day on the calendar here, not the day in Greenwich', async () => {
+  const R = (await rentals()).rentals, at = new Date(2026, 10, 17, 0, 30), late = new Date(2026, 10, 17, 23, 30);
+  assert.equal(R.localDay(at.toISOString()), '2026-11-17', 'half past midnight is today');
+  assert.equal(R.localDay(late.toISOString()), '2026-11-17', 'half past eleven at night is still today');
+  assert.equal(R.localDay(''), ''); assert.equal(R.localDay('not a date'), ''); assert.equal(R.localDay(undefined), '');
+});
+
 test('file names: the tenant and the date are in them, and a name never climbs out of its folder', async () => {
   const R = (await rentals()).rentals;
   const s = { ownerName: 'Ann' }, home = { name: 'Flat 2' };
@@ -439,4 +505,14 @@ test('file names: the tenant and the date are in them, and a name never climbs o
   assert.equal(R.fileName('Flat 1/2: rear', null, '', 'check-in'), 'Flat 12 rear check-in');
   const long = R.fileName('A very long title of a letter that goes on and on about the repair at the flat in Utrecht', 'Yara Smit & Daan Kok', '2026-11-16', 'zz99');
   assert.ok(long.length <= 80 && long.endsWith('Yara Smit & Daan Kok 2026-11-16 zz99'), 'a long title is cut, not what tells two files apart');
+});
+
+test('a tenancy that ran before Busy: the months before ledgerFrom count as paid, the months after are followed', async () => {
+  const R = (await rentals()).rentals;
+  const t = { id: 't1', start: '2025-09-01', rent: 1150, rentPer: 'month', payDay: 1 };
+  assert.equal(R.rentStatus(t, [], T).monthsLate, 15, 'without it every month since the start is open');
+  const st = R.rentStatus(Object.assign({}, t, { ledgerFrom: '2026-11-01' }), [], T);
+  assert.equal(st.months.length, 1);
+  assert.equal(st.months[0].month, '2026-11');
+  assert.equal(st.open, 1150);
 });

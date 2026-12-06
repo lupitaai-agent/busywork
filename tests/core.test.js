@@ -72,3 +72,21 @@ test('VAT rates come from the settings, without doubles', async () => {
   BW.settings.vatRates = '21; 9, 0 9';
   assert.deepEqual(plain(BW.vatRates()), [21, 9, 0]);
 });
+
+test('a dialog takes one answer at a time: a double click on Save runs it once', async () => {
+  const { BW } = await busywork();
+  const made = [], html = BW.html;
+  BW.html = (src) => { const el = html(src); if (/^<button class="btn/.test(String(src).trim())) made.push(el); return el; };
+  let runs = 0, closed = 0, release;
+  BW.modal({ title: 'Rent', body: '<p>May</p>', onClose: () => closed++, actions: [{ label: 'Cancel', kind: 'ghost' }, { label: 'Save', kind: 'primary', onClick: () => { runs++; return new Promise((r) => { release = r; }); } }] });
+  const save = made[made.length - 1];
+  const first = save.onclick(), second = save.onclick();   // the second click lands while the first is still saving
+  release(); await first; await second;
+  assert.equal(runs, 1, 'saved once'); assert.equal(closed, 1, 'and closed once');
+  // an answer that keeps the dialog open (a wrong amount) can be given again
+  made.length = 0; runs = 0;
+  BW.modal({ title: 'Rent', body: '', actions: [{ label: 'Save', onClick: () => { runs++; return false; } }] });
+  await made[0].onclick(); await made[0].onclick();
+  assert.equal(runs, 2);
+  BW.html = html;
+});

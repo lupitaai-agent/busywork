@@ -20,7 +20,7 @@ Page: https://busy.com.ai/business/
 ## Editions
 
 - Free app (Mac and Windows, beta) and free download: all 13 tools, the Marketing Studio included. No AI, no account, no subscription.
-- Busy Business with Olaf ($7.99 once on itch.io, https://busyai.itch.io/busy-business): the same tools plus Olaf, the brand consultant, on the owner's own Claude.
+- Busy Business with Olaf ($7.99 once on itch.io, https://busyai.itch.io/busy-business): the same tools plus Olaf, the brand consultant, on the owner's own computer, Ollama or Claude.
 - Website demo: every tool filled with a pretend design studio, at https://busy.com.ai/app/index.html. Nothing is kept after the tab closes.
 
 ## Invoices & Quotes
@@ -297,14 +297,17 @@ Projects:
 - Updates and notes, done: Updates your client reads, a brief for a freelancer, and meeting notes turned into tasks and decisions.
 
 Questions:
-- Is Olaf a person? No. Olaf is an AI brand consultant, running on Claude, Anthropic's AI. It follows proven marketing science, explains its reasoning in plain words, checks its writing, and never invents facts, reviews or numbers. You approve everything before it goes out.
-- What does it cost? Olaf comes inside Busy Business with Olaf: $7.99 once on itch.io, an introductory price. Olaf works on your own Claude: the Claude app with a paid plan, or a Claude API key. With a key you pay Anthropic for what you use.
-- What does the AI cost to run? In your own Claude app, Olaf works within your paid Claude plan. With a Claude API key you pay Anthropic for what Olaf uses. In our own tests with a key and Claude Sonnet: a weekly check-in cost about $0.10 to $0.15, making a full plan about $0.25 to $0.30, and writing a month of posts about $0.15. With a key you see the cost of every conversation and set a monthly limit.
+- Is Olaf a person? No. Olaf is an AI brand consultant. He runs on your own computer, via your Ollama account or via your Claude account. He follows proven marketing science, explains his reasoning in plain words, checks his writing, and never invents facts, reviews or numbers. You approve everything before it goes out.
+- What does it cost? Olaf comes inside Busy Business with Olaf: $7.99 once on itch.io, an introductory price. The AI runs on your own computer (32 GB of memory or more), or via your Ollama account, or your Claude account. On your own computer, there is nothing more to pay.
+- What does the AI cost to run? On your own computer, with 32 GB of memory or more, it costs nothing to run. Via your Ollama account, Ollama's own plans apply. In your own Claude app, Olaf works within your paid Claude plan. With a Claude API key you pay Anthropic for what Olaf uses. In our own tests with a key and Claude Sonnet: a weekly check-in cost about $0.10 to $0.15, making a full plan about $0.25 to $0.30, and writing a month of posts about $0.15. With a key you see the cost of every conversation and set a monthly limit.
 - Do I need the Marketing Studio first? No. If you have filled in the Studio's brand profile, Olaf starts from it. If not, Olaf's onboarding asks the questions itself, one at a time.
-- Where is my data? In your own business folder. Olaf's briefing and his prepared work are files in that folder too, read by your own Claude. What Claude reads goes to Anthropic, under your own account, and never to us. We have no server that sees your business.
-- Does Olaf post for me? No. Olaf writes and prepares; you post, send and publish. That keeps you in control of what goes out under your name.
+- Where is my data? In your own business folder. On your own computer, what Olaf reads stays there. Via your Ollama account or your Claude account, it goes to Ollama or Anthropic under your own account, and never to us. We have no server that sees your business.
+- Does Olaf post for me? Olaf writes and prepares the post, and he can work in the Busy browser with you. Anything that goes out waits for your yes.
 - Which computers does it work on? Busy Business with Olaf is an app for Mac and Windows. The demo on this site runs in your browser and shows Olaf with an example business.
 - Is Olaf in the free download? No. The free download has every Busy tool and the Marketing Studio. Olaf comes in its own download when you buy it, with Busy included. The demo on this site shows what it looks like with an example business.
+- Can the expert work without paying for AI? Yes, on a computer with 32 GB of memory or more. The expert then runs on your own computer through the free Ollama app, with a model of about 23 GB to download once, and what it reads stays on your computer. You still buy the expert once. On a computer with less memory, the expert runs via your Ollama account or your Claude account, under their own plans and prices. On Windows this is part of the beta: tell us how it goes.
+- Is it safe to let the expert click? You stay in charge. You sign in yourself, and the expert never types a password, a code or a card number. The expert opens pages and clicks to find the way, and you watch every step in the browser. Before anything is saved, sent, published or paid, the expert shows what it will do and waits for your yes. On money sites (your bank, the tax office, payment and checkout pages) the expert only guides: it points, you click. Every step goes into a log in your Busy folder. Rather click yourself? Choose Show me where: the expert points, and you click.
+- What is groundwork? Groundwork is the set-up you do once and keep using: tested recipes, one step at a time, each step with a check that shows it worked. Busy shows them as a checklist with the steps beside the browser. You follow the steps and tick them off. It is free in every app, and each app has its own. In the paid apps, the expert follows the same recipes and ticks the same checklist.
 
 # Busy Street: Tuck's Errand: a free game
 
@@ -377,7 +380,7 @@ Page: https://busy.com.ai/growth/. Free, as its own app for Mac and Windows (htt
 - Contacts: The people in your corner, your LinkedIn connections included, with a reminder when it's time to catch up.
 - Weekly review: Ten minutes on Friday: what moved, what was hard, what's next.
 
-Ivy by Busy, the career coach, comes in Busy Growth with Ivy ($1.49 once on itch.io, https://busyai.itch.io/busy-growth), on the owner's own Claude. Ivy never invents experience: every CV line comes with its proof.
+Ivy by Busy, the career coach, comes in Busy Growth with Ivy ($1.49 once on itch.io, https://busyai.itch.io/busy-growth), on the owner's own computer, Ollama or Claude. Ivy never invents experience: every CV line comes with its proof.
 
 # Busy Home: free tools for household paperwork
 
@@ -401,7 +404,7 @@ New in Busy Home 2.1, for a household of any size:
 - Drop here: A folder for the scans and photos from your phone: they wait in the tray to be filed.
 - The renewal check: Last year's price beside this year's, and a reminder to compare energy deals before a fixed deal ends.
 
-Juno by Busy, the household assistant, comes in Busy Home with Juno ($1.49 once on itch.io, https://busyai.itch.io/busy-home), on the owner's own Claude. It explains letters, reads contracts and policies, writes replies and keeps renewals in view. It never gives legal advice.
+Juno by Busy, the household assistant, comes in Busy Home with Juno ($1.49 once on itch.io, https://busyai.itch.io/busy-home), on the owner's own computer, Ollama or Claude. It explains letters, reads contracts and policies, writes replies and keeps renewals in view. It never gives legal advice.
 
 # Busy Rentals: free rental management for one home or a few
 
@@ -411,7 +414,7 @@ Page: https://busy.com.ai/rentals/. Be the landlord people hope for. Rental mana
 - Who is it for? People who let one home or a few and run it themselves: someone who moved in with a partner and kept their flat, inherited a parent's home, or bought one for their pension.
 - Which countries does Busy Rentals cover? England, the Netherlands and Germany: each duty Busy keeps, with how often it comes back, its official page and the date Busy last checked it. In any other country, Busy keeps your homes, rent, deposits, costs and letters, without country dates.
 - What does it cost? Busy Rentals is free, with no account and no subscription. Wren, the AI property manager, comes in the paid edition: Busy Rentals with Wren, $4.99 once on itch.io.
-- Is there AI in the free version? No. The free Busy Rentals has no AI and sends nothing anywhere. Only Wren, in the paid edition, uses AI: Claude, on your own Claude account.
+- Is there AI in the free version? No. The free Busy Rentals has no AI. Busy sends nothing about you anywhere, and the browser goes only where you send it. Only Wren, in the paid edition, uses AI: on your own computer, via your Ollama account or via your Claude account.
 - Does Busy give legal or tax advice? No. Busy states each rule plainly, links the official page and shows when it was checked. For advice, ask a solicitor, an accountant or your landlords' association.
 
 ## England: some of the dates Busy keeps (checked 16 November 2026)
@@ -530,13 +533,16 @@ Page: https://busy.com.ai/rentals/wren.html. $4.99 once on itch.io (https://busy
 - What changed for me: Which rules marked as changing touch your homes, with the source and the date it was checked.
 
 Questions:
-- Is Wren a person? No. Wren is an AI property manager that runs on Claude, made by Anthropic, on your own Claude account. She works only from your own records and your country's rules in Busy, and shows the source for each rule.
-- What does she cost? Wren comes in Busy Rentals with Wren: $4.99 once on itch.io. She runs on your own Claude: with the Claude app and a paid Claude plan, or with a Claude API key, when you pay Anthropic for what you use.
-- Where are my tenants' details? In your own rentals folder on your computer. What Claude reads goes to Anthropic under your own account, never to us.
-- Does Wren send letters? No. Wren drafts; every letter and every change waits for your yes, and you send it the way you always do.
+- Is Wren a person? No. Wren is an AI property manager. She runs on your own computer, via your Ollama account or via your Claude account. She works only from your own records and your country's rules in Busy, and shows the source for each rule.
+- What does she cost? Wren comes in Busy Rentals with Wren: $4.99 once on itch.io. The AI runs on your own computer (32 GB of memory or more), or via your Ollama account, or your Claude account. On your own computer, there is nothing more to pay.
+- Where are my tenants' details? In your own rentals folder on your computer. On your own computer, what Wren reads stays there. Via your Ollama account or your Claude account, it goes to Ollama or Anthropic under your own account, never to us.
+- Does Wren send letters? Only after your yes. Wren drafts every letter, and you send it the way you always do. On a listing site she saves a change only after your yes.
 - Does Wren give legal or tax advice? No. She explains what the official guidance says, with its source, and tells you when to ask a solicitor, an accountant or the tribunal.
 - Which countries does she know? England, the Netherlands and Germany, from the same country rules as the free app. Elsewhere she keeps your records and points you to your country's official guidance.
 - Is Wren in the free download? No. The free Busy Rentals has every tool and no AI. Wren comes in her own download when you buy her, with Busy Rentals included.
+- Can the expert work without paying for AI? Yes, on a computer with 32 GB of memory or more. The expert then runs on your own computer through the free Ollama app, with a model of about 23 GB to download once, and what it reads stays on your computer. You still buy the expert once. On a computer with less memory, the expert runs via your Ollama account or your Claude account, under their own plans and prices. On Windows this is part of the beta: tell us how it goes.
+- Is it safe to let the expert click? You stay in charge. You sign in yourself, and the expert never types a password, a code or a card number. The expert opens pages and clicks to find the way, and you watch every step in the browser. Before anything is saved, sent, published or paid, the expert shows what it will do and waits for your yes. On money sites (your bank, the tax office, payment and checkout pages) the expert only guides: it points, you click. Every step goes into a log in your Busy folder. Rather click yourself? Choose Show me where: the expert points, and you click.
+- What is groundwork? Groundwork is the set-up you do once and keep using: tested recipes, one step at a time, each step with a check that shows it worked. Busy shows them as a checklist with the steps beside the browser. You follow the steps and tick them off. It is free in every app, and each app has its own. In the paid apps, the expert follows the same recipes and ticks the same checklist.
 
 # Busy Kitchen: the cultural kitchen of six languages
 
@@ -572,10 +578,10 @@ Q: Are the recipes any good?
 A: Busy wrote every recipe in its own words, from how the dish is made at home in its region, and checked each one against written rules: the amounts, the oven, the allergens and how to know meat is cooked through. Nobody at Busy has cooked them all yet, and each recipe says so. Tell us how it went, and the recipes get better from what you tell us.
 
 Q: What does it cost?
-A: Nothing. Busy Kitchen is free, with no account and no AI. Busy Kitchen with Sal, your chef, is $1.49 once on itch.io, and Sal works on your own Claude.
+A: Nothing. Busy Kitchen is free, with no account and no AI. Busy Kitchen with Sal, your chef, is $1.49 once on itch.io, and Sal works on your own computer, Ollama or Claude.
 
 Q: Is there AI in the free version?
-A: No. The free Busy Kitchen has no AI and sends nothing anywhere: it matches your fridge to the dishes on your own computer. Only Sal, in the paid edition, uses AI: Claude, on your own Claude account. The pictures of the kitchens' places and customs were made with AI, and the app says so beside them.
+A: No. The free Busy Kitchen has no AI: it matches your fridge to the dishes on your own computer. Busy sends nothing about you anywhere, and the browser goes only where you send it. Only Sal, in the paid edition, uses AI: on your own computer, via your Ollama account or via your Claude account. The pictures of the kitchens' places and customs were made with AI, and the app says so beside them.
 
 Q: Where are my recipes?
 A: In a folder you choose on your own computer, as plain files. Put it in Google Drive, Dropbox, OneDrive or iCloud Drive and the shopping list reaches your phone. Nothing is sent to us.
@@ -601,8 +607,17 @@ A: No. The collection is fixed and complete. We improve a recipe when people tel
 Q: Why six kitchens?
 A: Busy speaks six languages, and each language has a kitchen behind it. So Busy Kitchen is a cultural kitchen: the dishes those languages grew up with, at home and on their feast days.
 
+Q: Can the expert work without paying for AI?
+A: Yes, on a computer with 32 GB of memory or more. The expert then runs on your own computer through the free Ollama app, with a model of about 23 GB to download once, and what it reads stays on your computer. You still buy the expert once. On a computer with less memory, the expert runs via your Ollama account or your Claude account, under their own plans and prices. On Windows this is part of the beta: tell us how it goes.
+
+Q: Is it safe to let the expert click?
+A: You stay in charge. You sign in yourself, and the expert never types a password, a code or a card number. The expert opens pages and clicks to find the way, and you watch every step in the browser. Before anything is saved, sent, published or paid, the expert shows what it will do and waits for your yes. On money sites (your bank, the tax office, payment and checkout pages) the expert only guides: it points, you click. Every step goes into a log in your Busy folder. Rather click yourself? Choose Show me where: the expert points, and you click.
+
+Q: What is groundwork?
+A: Groundwork is the set-up you do once and keep using: tested recipes, one step at a time, each step with a check that shows it worked. Busy shows them as a checklist with the steps beside the browser. You follow the steps and tick them off. It is free in every app, and each app has its own. In the paid apps, the expert follows the same recipes and ticks the same checklist.
+
 
 # Privacy in short
 
-The tools never send us anything. Business data stays in the owner's folder; the games keep progress in the browser. The waitlists keep an email address in MailerLite, only to say when Olaf or Busy Growth can be had. What an expert reads goes to Anthropic under the owner's own Claude account or key, never to Busy.
+The tools never send us anything. Business data stays in the owner's folder; the games keep progress in the browser. The waitlists keep an email address in MailerLite, only to say when Olaf or Busy Growth can be had. What an expert reads stays on the owner's computer when it runs there, or goes to Ollama or Anthropic under the owner's own account, never to Busy. The built-in browser goes only where the owner sends it.
 Full text: https://busy.com.ai/privacy.html

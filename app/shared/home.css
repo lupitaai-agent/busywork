@@ -171,6 +171,9 @@ a.line:hover span { text-decoration: underline; }
 .gauge { height: 14px; margin: 6px 0 10px; border: 2px solid var(--border); border-radius: 99px; background: var(--surface); overflow: hidden; }
 .gauge i { display: block; height: 100%; background: var(--c, var(--mint)); border-right: 2px solid var(--border); }
 .year { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 5px; margin-top: 10px; }
+/* The small year: its first month (this one) has room for a short name, so "D J F M" reads as Dec, Jan, Feb. */
+.year:not(.big) { grid-template-columns: minmax(0, 2fr) repeat(11, minmax(0, 1fr)); }
+.year div.now { padding: 4px 3px; }
 .year div { position: relative; min-width: 0; height: 52px; padding: 4px 4px; border: 2px solid var(--border); border-radius: 10px; background: var(--surface); font-size: .66rem; font-weight: 800; overflow: hidden; }
 .year div.f { background: color-mix(in srgb, var(--mint) 35%, var(--surface)); } .year div.d { background: var(--mint); color: #1E1B2E; }
 .year div.e { border-style: dashed; border-color: var(--ink-3); color: var(--ink-3); background: transparent; }

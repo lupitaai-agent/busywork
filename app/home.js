@@ -41,8 +41,12 @@
     if (ready) add(80, { c: 'pink', e: '📣', t: `${BW.fmtDate(ready.date, { weekday: 'long' })}'s post is ready`, s: `Marketing · ${ready.channel || 'A post'}: ${ready.title}`, b: 'Read and post', href: 'apps/marketing/index.html#tab/content' });
     const quote = invoices.filter((i) => i.kind === 'quote' && i.status === 'sent' && i.validUntil && i.validUntil >= today && i.validUntil <= week)[0];
     if (quote) { const d = daysBetween(today, quote.validUntil); add(75, { c: 'sky', e: '💬', t: d === 1 ? `The quote for ${nameOf(quote)} runs out tomorrow` : `The quote for ${nameOf(quote)} runs out in ${d} days`, s: 'Operations · a short call often settles it', b: 'Open the quote', href: `apps/invoices/index.html#edit/${quote.id}` }); }
-    if (!profile || !profile.onboarded) add(profile ? 70 : 96, { c: 'sun', e: '🪧', t: 'Put your brand on one page', s: 'Brand · what you sell, when people need you, what makes you recognisable. Ten minutes.', b: 'Start', href: 'brand.html' });
-    else if (pct < 100) add(60, { c: 'sun', e: '🪧', t: `Your brand page is ${pct}% filled in`, s: 'Brand · a few answers are still missing', b: 'Finish it', href: 'brand.html' });
+    // With Olaf, the brand goes on one page in his interview: it fills the same profile and his brand documents.
+    const olaf = BW.entitlements && BW.entitlements.edition ? (await BW.entitlements.edition('olaf').catch(() => '')) === 'full' : false;
+    const told = (files.find((f) => f.path === 'brand-documents/brand-growth-profile.md') || {}).content || '';
+    const toldOlaf = olaf && told.length > 400 && (told.match(/\[FILL/g) || []).length <= 8;
+    if (!toldOlaf && (!profile || !profile.onboarded)) add(profile ? 70 : 96, { c: 'sun', e: '🪧', t: 'Put your brand on one page', s: 'Brand · what you sell, when people need you, what makes you recognisable. Ten minutes.', b: 'Start', href: olaf ? 'apps/olaf/index.html#skill/onboarding' : 'brand.html' });
+    else if (profile && profile.onboarded && pct < 100) add(60, { c: 'sun', e: '🪧', t: `Your brand page is ${pct}% filled in`, s: 'Brand · a few answers are still missing', b: 'Finish it', href: 'brand.html' });
     if (profile && !inMonth(year[0]).length) add(65, { c: 'pink', e: '🗓️', t: `Nothing is planned for ${BW.fmtDate(year[0] + '-01', { month: 'long' })}`, s: 'Marketing · buyers look every month', b: 'Plan something', href: 'apps/marketing/index.html#tab/plan' });
     const drafts = invoices.filter((i) => i.kind === 'invoice' && i.status === 'draft');
     if (drafts.length) add(55, { c: 'mint', e: '✉️', t: drafts.length === 1 ? `An invoice for ${nameOf(drafts[0])} is ready to send` : `${drafts.length} invoices are ready to send`, s: 'Operations · a draft earns nothing', b: 'Send it', href: drafts.length === 1 ? `apps/invoices/index.html#edit/${drafts[0].id}` : 'apps/invoices/index.html' });
@@ -69,6 +73,7 @@
     const stage = Number((journey.match(/\*\*Current stage:\*\*\s*(\d)/) || [])[1]) || 0;
     const stageName = stage ? ((journey.match(new RegExp(`- \\[[ x]\\] ${stage}\\. (.+?)(?: \\(|$)`, 'm')) || [])[1] || '') : '';
     const brandCard = stage ? `${ui.k(BW.t('Your brand'))}<h2>${BW.t('Step')} ${stage} ${BW.t('of')} 6: ${esc(BW.t(stageName))}</h2>${ui.dots(stage - 1, 6, true)}`
+      : toldOlaf && !profile ? `${ui.k(BW.t('Your brand'))}<h2>${BW.t('Your brand is on one page')}</h2><p class="s">${BW.t('Olaf keeps it in his brand documents.')}</p>`
       : profile ? `${ui.k(BW.t('Your brand'))}<h2>${pct === 100 ? BW.t('Your brand is on one page') : `${pct}% ${BW.t('of your brand page is filled in')}`}</h2>${ui.gauge(pct, 'sun')}`
         : `${ui.k(BW.t('Your brand'))}<h2>${BW.t('Not written down yet')}</h2><p class="s">${BW.t('It is the most valuable thing your business owns.')}</p>`;
     const cells = year.map((m, i) => ({ m, state: inMonth(m).length ? (inMonth(m).every((a) => a.status === 'done') && i === 0 ? 'done' : 'planned') : 'empty', title: inMonth(m).map((a) => a.title).join(' · ') }));

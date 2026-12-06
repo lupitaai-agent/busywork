@@ -64,6 +64,7 @@
             <td class="acts">${m.open ? `<button class="btn" data-pay="${m.month}">${BW.t('Paid')}</button>` : `<button class="btn btn-ghost" data-receipt="${m.month}">📄 ${BW.t('Receipt')}</button>`}${m.received ? `<button class="btn btn-ghost" data-unpay="${m.month}" title="${BW.t('Remove')}" aria-label="${BW.t('Remove')}">✕</button>` : ''}</td></tr>`).join('')}
         </tbody></table></div>
         ${s.months.length ? '' : `<p class="s">${BW.t('Add the start date and the rent to the tenancy, and the months appear here.')}</p>`}
+        ${s.months.slice(-24).some((m) => m.part) ? `<p class="s">${BW.t(R.partFull(t) ? 'A month the tenancy is only partly in is charged in full.' : 'A month the tenancy is only partly in is charged by its days.')}</p>` : ''}
         <h3 style="margin-top:18px">🛡️ ${BW.t('The deposit')}</h3>
         ${ds.amount ? `<p>${money(ds.amount, t)}${ds.cap != null ? ` · ${BW.t('at most')} ${money(ds.cap, t)}` : ''}${t.depositHeld ? ` · ${esc(t.depositHeld)}` : ''}</p>
           ${ds.over ? `<p class="duty-state overdue">⚠️ ${BW.t('Above the most allowed here.')}</p>` : ''}

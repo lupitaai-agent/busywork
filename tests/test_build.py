@@ -296,6 +296,13 @@ class HomeLaunch(unittest.TestCase):
         for n in ("index.html", "growth.html", "apps/invoices/index.html", "apps/library/index.html", "shared/growth.js", "shared/ai.js", "shared/house-examples.js"):
             self.assertNotIn(f"Busy Home/{n}", names)
         self.assertIn("Busy Home/shared/filetext.js", names, "the PDF reader is shared with Growth")
+        self.assertIn("Busy Home/shared/house-recipes.js", names, "the household set-up beside the browser")
+        for n in sorted(build.BUSINESS_SHARED):  # scripts only Busy Business's pages load: unused here, and some name its expert
+            self.assertNotIn(f"Busy Home/{n}", names)
+            self.assertTrue((build.APP / n).is_file(), f"{n} is still a file of the app")
+        loaded = {src.split("shared/")[-1] for page in build.APP.rglob("*.html") if build.suites_of(page.relative_to(build.APP).as_posix())
+                  for src in re.findall(r'<script src="([^"]+)"', page.read_text()) if "shared/" in src}
+        self.assertFalse({n for n in build.BUSINESS_SHARED if n.split("shared/")[-1] in loaded}, "no page of another suite loads one of them")
         self.assertFalse([n for n in names if n.startswith("Busy Home/apps/") and n.split("/")[2] not in build.HOUSE_APPS], "only household tools")
         for n in names:
             if n.endswith((".js", ".html")):

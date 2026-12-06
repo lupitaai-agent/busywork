@@ -132,7 +132,7 @@
         // drawn again after the first save, so the listener goes on them, not on the drawer.
         $('[data-name="status"]', box).addEventListener('click', (e) => {
           const b = e.target.closest('[data-name="status"] button');
-          if (b) { const moved = G.moveTo(Object.assign({}, r, { status: x.status }), b.dataset.v, BW.today()); ['appliedAt', 'nextDate', 'nextStep', 'reachedInterview', 'heardBack', 'closedAt', 'history'].forEach((k) => { r[k] = moved[k]; const el = $(`[name="${k}"]`, box); if (el) el.value = moved[k] || ''; }); x.status = b.dataset.v; save(); }
+          if (b && b.dataset.v !== x.status) { const moved = G.moveTo(Object.assign({}, r, { status: x.status }), b.dataset.v, BW.today()); ['appliedAt', 'nextDate', 'nextStep', 'reachedInterview', 'heardBack', 'closedAt', 'history'].forEach((k) => { r[k] = moved[k]; const el = $(`[name="${k}"]`, box); if (el) el.value = moved[k] || ''; }); x.status = b.dataset.v; save(); }
         });
         const ad = $('[name="adText"]', box);
         if (ad) ad.addEventListener('input', BW.debounce(() => { const m = $('[data-match]', box); if (m) m.innerHTML = matchHtml(ad.value); const w = $('[data-words]', box); if (w) w.innerHTML = wordsHtml(Object.assign({}, r, { adText: ad.value })); }, 300));

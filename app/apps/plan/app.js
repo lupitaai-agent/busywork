@@ -7,6 +7,7 @@
   const K = BW.kitchen;
   const main = $('#main');
 
+  // onChange hears other tabs and a folder that changed underneath; after a save of its own the page draws itself again.
   BW.boot({ app: 'plan', onReady: render, onChange: render });
 
   const household = () => Object.assign({ people: 2, allergies: '' }, BW.settings.kitchenHousehold || {});
@@ -38,12 +39,16 @@
       </aside></div></div>`;
 
     BW.$$('[data-add]', main).forEach((b) => { b.onclick = () => pick(b.dataset.add, recipes); });
-    BW.$$('[data-del]', main).forEach((b) => { b.onclick = async () => { try { await BW.store.remove('plan', b.dataset.del); } catch (e) { BW.error(e); } }; });
-    BW.$$('[data-left]', main).forEach((b) => { b.onclick = async () => { const m = plan.filter((p) => p.date === b.dataset.left); try { await BW.store.putMany('plan', m.map((p) => Object.assign(p, { leftovers: !p.leftovers }))); } catch (e) { BW.error(e); } }; });
-    BW.$$('[data-tick]', main).forEach((c) => { c.onchange = async () => { const x = shopping.find((s) => s.id === c.dataset.tick); try { await BW.store.put('shopping', Object.assign(x, { done: c.checked })); } catch (e) { BW.error(e); } }; });
+    BW.$$('[data-del]', main).forEach((b) => { b.onclick = async () => { try { await BW.store.remove('plan', b.dataset.del); await render(); } catch (e) { BW.error(e); } }; });
+    BW.$$('[data-left]', main).forEach((b) => { b.onclick = async () => { const m = plan.filter((p) => p.date === b.dataset.left); try { await BW.store.putMany('plan', m.map((p) => Object.assign(p, { leftovers: !p.leftovers }))); await render(); } catch (e) { BW.error(e); } }; });
+    BW.$$('[data-tick]', main).forEach((c) => { c.onchange = async () => { const x = shopping.find((s) => s.id === c.dataset.tick); try { await BW.store.put('shopping', Object.assign(x, { done: c.checked })); await render(); } catch (e) { BW.error(e); } }; });
     const nw = $('[data-new]', main);
-    nw.onkeydown = async (e) => { if (e.key !== 'Enter' || !nw.value.trim()) return; try { await BW.store.put('shopping', { text: nw.value.trim() }); } catch (err) { BW.error(err); } };
-    const clear = $('[data-clear]', main); if (clear) clear.onclick = async () => { try { await BW.store.removeWhere('shopping', (x) => x.done); } catch (e) { BW.error(e); } };
+    nw.onkeydown = async (e) => {
+      if (e.key !== 'Enter' || !nw.value.trim() || nw.disabled) return;
+      nw.disabled = true;  // one Enter, one line on the list
+      try { await BW.store.put('shopping', { text: nw.value.trim() }); await render(); const again = $('[data-new]', main); if (again) again.focus(); } catch (err) { nw.disabled = false; BW.error(err); }
+    };
+    const clear = $('[data-clear]', main); if (clear) clear.onclick = async () => { try { await BW.store.removeWhere('shopping', (x) => x.done); await render(); } catch (e) { BW.error(e); } };
     $('[data-fill]', main).onclick = () => fill(plan.filter((p) => p.date >= today && !p.leftovers), pantry, recipes, shopping);
     $('[data-phone]', main).onclick = async () => { try { await BW.store.writeFile('Shopping list.txt', new Blob([listText(open)], { type: 'text/plain' })); BW.toast(BW.t('Shopping list.txt is in your kitchen folder'), '📱'); } catch (e) { BW.error(e); } };
     $('[data-print]', main).onclick = () => {
@@ -58,12 +63,12 @@
     $('[data-people]', main).oninput = saveHh; $('[data-allergies]', main).oninput = saveHh;
   }
 
-  const listText = (open) => `${BW.t('Shopping list')} · ${BW.fmtDate(BW.today(), { weekday: 'long', day: 'numeric', month: 'long' })}\n\n${open.map((x) => `☐ ${x.text}`).join('\n')}\n`;
+  const listText = (open) => `${BW.t('Shopping list')} · ${BW.fmtDate(BW.today(), { weekday: 'long', day: 'numeric', month: 'long' })}\n\n${open.map((x) => `☐ ${x.text || ''}`).join('\n')}\n`;
 
   // The ingredients of the planned dinners, minus the pantry, staples and what is on the list already.
   async function fill(meals, pantry, recipes, shopping) {
     const have = pantry.filter((p) => !p.gone).map((p) => K.words(K.canon(p.name)));
-    const onList = new Set(shopping.map((x) => x.text.toLowerCase()));
+    const onList = new Set(shopping.map((x) => String(x.text || '').toLowerCase()));
     const add = [];
     for (const m of meals) {
       const r = m.recipeId && recipes.find((x) => x.id === m.recipeId);
@@ -78,7 +83,7 @@
       }
     }
     if (!add.length) return BW.toast(BW.t(meals.length ? 'Everything for the plan is in the pantry or on the list.' : 'Plan a dinner first.'), '🛒');
-    try { await BW.store.putMany('shopping', add); BW.toast(`${add.length} ${BW.t('things on the list')}`, '🛒'); } catch (e) { BW.error(e); }
+    try { await BW.store.putMany('shopping', add); BW.toast(`${add.length} ${BW.t('things on the list')}`, '🛒'); await render(); } catch (e) { BW.error(e); }
   }
 
   // Choose what to cook on a day: your recipes first, then any dish of the six kitchens.
@@ -92,7 +97,7 @@
       const dishes = w.length ? K.dishes.filter((d) => ok(`${d.name} ${d.en} ${d.ing}`)).slice(0, 40).map((d) => ({ dishId: d.id, name: d.name, k: d.k, label: `${K.kitchen(d.k).flag} ${d.name}${d.en && d.en !== d.name ? ' · ' + d.en : ''}` })) : [];
       const all = mine.concat(dishes);
       res.innerHTML = all.map((x, i) => `<button class="line link" data-i="${i}" style="width:100%;text-align:left"><span>${esc(x.label)}</span></button>`).join('') || `<p class="muted">${BW.t(w.length ? 'Nothing found.' : 'Type a dish or an ingredient.')}</p>`;
-      BW.$$('[data-i]', res).forEach((b) => { b.onclick = async () => { const x = all[Number(b.dataset.i)]; delete x.label; try { await BW.store.put('plan', Object.assign({ date: day }, x)); m.close(); } catch (e) { BW.error(e); } }; });
+      BW.$$('[data-i]', res).forEach((b) => { b.onclick = async () => { const x = all[Number(b.dataset.i)]; delete x.label; try { await BW.store.put('plan', Object.assign({ date: day }, x)); m.close(); await render(); } catch (e) { BW.error(e); } }; });
     };
     $('[data-q]', m.body).oninput = (e) => draw(e.target.value);
     draw('');

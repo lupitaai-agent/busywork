@@ -146,7 +146,7 @@
     });
   }
   const dataUrl = (blob) => new Promise((ok) => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.readAsDataURL(blob); });
-  const size = (url) => new Promise((ok) => { const i = new Image(); i.onload = () => ok([i.width, i.height]); i.src = url; });
+  const size = (url) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok([i.width, i.height]); i.onerror = () => no(new Error('No photo')); i.src = url; });
 
   // The family cookbook: a title page, then one recipe per page with its story and photo.
   async function cookbook(list) {
@@ -166,7 +166,9 @@
       para([k ? BW.t(k.name) : '', r.country, r.from ? `${BW.t('from')} ${r.from}` : '', r.serves ? `${BW.t('serves')} ${r.serves}` : ''].filter(Boolean).join(' · '), 10, false, 12);
       if (r.photo) {
         try {
-          const url = await dataUrl(await BW.store.readFile(photoPath(r)));
+          // The PDF holds JPEGs only, and a photo in the folder can be a PNG or WebP under the .jpg name (one kept from
+          // a screenshot, or put there by hand): every photo goes through asJpeg first. One that cannot be read is left out.
+          const url = await dataUrl(await asJpeg(await BW.store.readFile(photoPath(r))));
           const [pw, ph] = await size(url);
           const w = W - 2 * M, h = Math.min(260, (w * ph) / pw);
           doc.image(url, pw, ph, M, y, (h * pw) / ph, h); y += h + 14;

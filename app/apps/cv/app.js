@@ -20,18 +20,22 @@
         'import': () => BW.linkedin.importFlow({ onDone: async () => { await load(); render(); } }),
       });
     },
-    onChange: async (what) => { if (what === 'cvs' && dirty) return; await load(); if (cur) cur = cvs.find((x) => x.id === cur.id) || cur; if (!$('.drawer-wrap')) render(); },
+    // Words typed in the last half second are saved first: reading the folder again must never put the older text back.
+    onChange: async (what) => { if (what === 'cvs' && dirty) return; await flush(); await load(); if (cur) cur = cvs.find((x) => x.id === cur.id) || cur; if (!$('.drawer-wrap')) render(); },
   });
   async function load() { [cvs, career, skills, wins] = await Promise.all(['cvs', 'career', 'skills', 'wins'].map((n) => BW.store.all(n))); }
 
-  const later = BW.debounce(async () => {
+  // Saves the version being edited, now: before another version takes its place on screen, and before the folder is read again.
+  async function flush() {
     if (!cur || !dirty) return;
     dirty = false;
     try { await BW.store.put('cvs', cur); const el = $('[data-saved]', main); if (el) el.textContent = 'All changes saved ✓'; } catch (e) { dirty = true; BW.error(e); }
-  }, 500);
+  }
+  const later = BW.debounce(flush, 500);
   const changed = () => { dirty = true; const el = $('[data-saved]', main); if (el) el.textContent = 'Saving…'; later(); preview(); };
 
   async function newVersion(from) {
+    await flush();
     const base = from ? Object.assign({}, from, { id: undefined, createdAt: undefined, updatedAt: undefined, name: `${from.name || 'CV'} (copy)` })
       : { name: cvs.length ? `CV ${cvs.length + 1}` : 'My CV', headline: BW.settings.headline || '', summary: '', include: career.map((e) => e.id),
         skillIds: skills.filter((s) => BW.num(s.level) >= 3).map((s) => s.id), winIds: wins.filter((w) => w.result).slice(0, 4).map((w) => w.id), extras: BW.settings.languages || '' };
@@ -97,7 +101,7 @@
     $('[data-view]', main).onclick = (e) => { const b = e.target.closest('[data-v]'); if (b && b.dataset.v !== view) { view = b.dataset.v; render(); } };
     if (view === 'linkedin') return linkedinView($('[data-li]', main));
     preview();
-    $('[data-version]', main).onchange = (e) => { cur = cvs.find((c) => c.id === e.target.value); render(); };
+    $('[data-version]', main).onchange = async (e) => { await flush(); cur = cvs.find((c) => c.id === e.target.value) || cur; render(); };
     $('[data-copy]', main).onclick = () => newVersion(cur);
     $('[data-new-v]', main).onclick = () => newVersion();
     $('[data-pdf]', main).onclick = savePdf;

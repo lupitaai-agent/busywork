@@ -121,6 +121,84 @@ test('the proxy transport sends no key', async () => {
   assert.equal(calls[0].init.headers['x-api-key'], undefined);
 });
 
+test('Aethir: its own address, a bearer key, the plain Messages format, and the Claude key stays home', async () => {
+  const { BW, calls } = await claude([answer([{ type: 'text', chunks: ['Hal', 'lo'] }])]);
+  BW.ai.setKey('aethir', 'mesh-test-key-0000000000');
+  BW.ai.model = 'deepseek-v4-pro';
+  assert.equal(BW.ai.supplier.id, 'aethir');
+  assert.equal(BW.ai.key, 'mesh-test-key-0000000000');
+  assert.equal(BW.ai.keyFor('anthropic'), 'sk-ant-test-0000');
+  const tools = [{ name: 'read_file', description: 'Read', input_schema: { type: 'object', properties: {} } }].concat(BW.ai.webTools());
+  const r = await BW.ai.once({ system: [{ type: 'text', text: 'One.' }, { type: 'text', text: 'Two.' }], messages: [{ role: 'user', content: 'Hi' }], tools, maxTokens: 64000 });
+  assert.equal(calls[0].url, 'https://mesh-api.aethir.com/v1/messages');
+  const h = calls[0].init.headers;
+  assert.equal(h.authorization, 'Bearer mesh-test-key-0000000000');
+  assert.equal(h['x-api-key'], undefined);
+  assert.equal(JSON.stringify(calls[0].init).includes('sk-ant-'), false);
+  const b = calls[0].body;
+  assert.equal(b.model, 'deepseek-v4-pro');
+  assert.equal(b.system, 'One.\n\nTwo.');
+  assert.equal(b.max_tokens, 32000);
+  assert.deepEqual(b.tools.map((t) => t.name), ['read_file']);
+  for (const k of ['output_config', 'cache_control', 'fallbacks']) assert.equal(b[k], undefined, k);
+  assert.equal(r.content[0].text, 'Hallo');
+});
+
+test('Aethir: no web tools of its own, cost at its prices, plain errors, and the Mac app relays the request', async () => {
+  const relayed = [];
+  const { BW, calls, win } = await claude([new Response(JSON.stringify({ code: 412, msg: 'TOKEN_INVALID' }), { status: 401 })]);
+  BW.ai.model = 'kimi-k2.6';
+  assert.equal(BW.ai.webTools().length, 0);
+  assert.equal(BW.ai.ready(), false);
+  assert.throws(() => BW.ai.checkReady(), /Add your Aethir API key/);
+  assert.equal(BW.ai.ready(BW.ai.MODELS[0]), true); // Claude is still ready
+  BW.ai.setKey('aethir', 'mesh-test-key-0000000000');
+  await assert.rejects(BW.ai.once({ messages: [{ role: 'user', content: 'x' }] }), /Aethir did not accept this API key/);
+  assert.equal(calls.length, 1);
+  assert.equal(BW.ai.cost({ input_tokens: 1e6, output_tokens: 1e6 }).toFixed(2), '3.72');
+  win.BW_HOST = { aiRelay: async (who, body, key) => { relayed.push({ who, model: body.model, key }); return answer([{ type: 'text', chunks: ['ok'] }]); } };
+  const r = await BW.ai.once({ messages: [{ role: 'user', content: 'x' }] });
+  assert.deepEqual(plain(relayed), [{ who: 'aethir', model: 'kimi-k2.6', key: 'mesh-test-key-0000000000' }]);
+  assert.equal(calls.length, 1);
+  assert.equal(r.content[0].text, 'ok');
+  // What Aethir sends when its service cannot reach the model, and for a model it does not serve.
+  win.BW_HOST.aiRelay = async () => new Response(JSON.stringify({ error: { code: '503', message: 'Downstream error' } }), { status: 503 });
+  await assert.rejects(BW.ai.once({ messages: [{ role: 'user', content: 'x' }] }), /Aethir could not reach the model just now\. Try again in a few minutes\. If it keeps happening, check your balance at mesh\.aethir\.com/);
+  win.BW_HOST.aiRelay = async () => new Response(JSON.stringify({ error: { code: '502', message: 'no routers' } }), { status: 502 });
+  await assert.rejects(BW.ai.once({ messages: [{ role: 'user', content: 'x' }] }), /does not serve this model/);
+});
+
+test('Ollama on this computer: no key, free, relayed by the app, plain errors; Aethir is not offered', async () => {
+  const relayed = [];
+  const { BW, calls, win } = await claude([new Response(JSON.stringify({ error: { message: "model 'qwen3.6:35b' not found" } }), { status: 404 })]);
+  BW.ai.model = 'qwen3.6:35b';
+  assert.equal(BW.ai.supplier.id, 'local');
+  assert.equal(BW.ai.ready(), false); // no key, but not set up yet
+  assert.throws(() => BW.ai.checkReady(), /Set up Ollama first/);
+  BW.ai.setLocalReady('qwen3.6:35b');
+  assert.equal(BW.ai.ready(), true);
+  assert.equal(BW.ai.webTools().length, 0);
+  assert.equal(BW.ai.cost({ input_tokens: 1e6, output_tokens: 1e6 }), 0);
+  await assert.rejects(BW.ai.once({ messages: [{ role: 'user', content: 'x' }] }), /This model is not on this computer yet/);
+  assert.equal(calls[0].url, 'http://localhost:11434/v1/messages');
+  win.BW_HOST = { aiRelay: async (who, body, key) => { relayed.push({ who, model: body.model, key }); return answer([{ type: 'text', chunks: ['ok'] }]); } };
+  const r = await BW.ai.once({ messages: [{ role: 'user', content: 'x' }] });
+  assert.deepEqual(plain(relayed), [{ who: 'local', model: 'qwen3.6:35b', key: '' }]);
+  assert.equal(r.content[0].text, 'ok');
+  win.BW_HOST.aiRelay = async () => { throw new Error('OLLAMA_NOT_RUNNING'); };
+  await assert.rejects(BW.ai.once({ messages: [{ role: 'user', content: 'x' }] }), /Ollama is not running on this computer\. Open the Ollama app/);
+});
+
+test('an answer cut off in the middle of a tool call is an error, never a tool call with half its input', async () => {
+  const cut = sse([
+    { type: 'message_start', message: { usage: { input_tokens: 10, output_tokens: 1 } } },
+    { type: 'content_block_start', index: 0, content_block: { type: 'tool_use', id: 't0', name: 'write_file', input: {} } },
+    { type: 'content_block_delta', index: 0, delta: { type: 'input_json_delta', partial_json: '{"path":"output/pl' } },
+  ]);
+  const { BW } = await claude([cut]);
+  await assert.rejects(BW.ai.once({ messages: [{ role: 'user', content: 'x' }], tools: [{ name: 'write_file', description: '', input_schema: { type: 'object' } }] }), /dropped before the answer was complete/);
+});
+
 test('markdown answers are escaped: no HTML from the model reaches the page', async () => {
   const { BW } = await busywork(['shared/ai.js']);
   const html = BW.md('Hi <img src=x onerror=alert(1)> **bold** [link](javascript:alert(1))\n\n| a | b |\n|-|-|\n| 1 | <b>2</b> |');

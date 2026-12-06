@@ -29,7 +29,7 @@
       if (DEMO) await demoData();
       await WS.ensureSeeded();
       render();
-      BW.route({ tab: (t) => { tab = t === 'coach' ? 'home' : t; session = null; render(); }, skill: (id) => start(id, ''), projects: (id) => { tab = 'projects'; focusProject = id || null; session = null; render(); }, file: (f) => { openFile = decodeURIComponent(f); tab = 'files'; session = null; render(); } });
+      BW.route({ tab: (t) => { tab = t === 'coach' ? 'home' : t; session = null; render(); }, skill: (id) => start(id, ''), connect: () => { if (BW.ai.supplier.id !== 'anthropic') BW.ai.model = BW.ai.modelsOf('anthropic')[0].id; BW.ai.setup({ who: 'Olaf', onDone: render, at: 'paste' }); }, ask: (q) => { let title = ''; try { title = sessionStorage.getItem('bw.olaf.askTitle') || ''; sessionStorage.removeItem('bw.olaf.askTitle'); } catch (e) { /* no storage */ } start('', q, { web: true, title }); }, projects: (id) => { tab = 'projects'; focusProject = id || null; session = null; render(); }, file: (f) => { openFile = decodeURIComponent(f); tab = 'files'; session = null; render(); } });
     },
     onChange: async (name) => { if (['olaf-files', 'mktplan', 'mktnumbers', 'mktcontent', 'mktsettings', 'invoices', 'clients', '*'].includes(name)) { await WS.load(); if (!session) render(); } },
   });
@@ -42,27 +42,58 @@
   function render() {
     if (locked) return; // the unlock screen stays until a valid licence reloads the page
     if (session) return renderSession();
+    // Leaving the conversation while a question waits: the answer is no, so nothing final happens out of sight.
+    if (pendingAsk) answerAsk('no');
+    leaveWeb();
     main.innerHTML = `
       <div class="page-head" style="padding-bottom:10px">
         <div><h1><img class="olaf-title-mark" src="../../shared/icons/olaf.svg" alt=""> Olaf <span class="chip chip-sun" style="vertical-align:middle;font-size:.75rem">Early access</span></h1>
           <p class="lead">Your AI expert for marketing and projects. It works out where you stand, plans what comes next, checks in every week and does the work with you.</p></div>
         <div class="spacer"></div>
-        <button class="btn" data-ai>${BW.ai.ready() ? '🤖 AI is on' : '🔌 Connect AI'}</button>
+        ${BW.ai.ready() || DEMO ? `<button class="btn" data-ai title="⚙️ AI settings">${BW.ai.ready() ? `${BW.ai.supplier.id === 'local' ? '🖥️' : '✳️'} ${esc(BW.t(whereNow()))}` : '🔌 Connect AI'}</button>` : ''}
       </div>
+      ${DEMO ? '' : firstSteps()}
       ${DEMO ? `<div class="demo-bar"><span><b>This is the Olaf demo</b>, with an example business. You can look around everything; Olaf's work and the AI only run in the full version.</span><a class="btn btn-primary" href="${OLAF_PAGE}">Get Olaf →</a></div>` : ''}
       <div class="studio-tabs" role="tablist">${TABS.map(([k, l]) => `<button role="tab" data-tab="${k}" aria-selected="${tab === k}">${l}</button>`).join('')}</div>
       <div data-view></div>`;
     $$('[data-tab]', main).forEach((b) => b.onclick = () => { tab = b.dataset.tab; render(); });
-    $('[data-ai]', main).onclick = connect;
+    { const ai = $('[data-ai]', main); if (ai) ai.onclick = connect; }
+    bindFirstSteps();
     const views = { home: viewHome, insights: viewInsights, content: viewContent, projects: viewProjects, skills: viewSkills, files: viewFiles, history: viewHistory };
     (views[tab] || viewHome)($('[data-view]', main));
+  }
+
+  /* ---------- the first ten minutes: how Olaf thinks, the business on one page, then Olaf at work on the owner's own
+     website (no sign-in needed), so the first thing he does shows what he is for. Gone once all three are done. ---------- */
+  const FIRST_LOOK = 'bw.olaf.firstLook';
+  function firstSteps() {
+    const steps = [
+      [BW.ai.ready(), '🔌', 'Choose how Olaf thinks', 'On this computer, your Ollama account or your Claude account.', 'connect', 'Choose'],
+      [WS.isFilled('brand-documents/brand-growth-profile.md'), '🪧', 'Tell Olaf about your business', 'A short conversation: what you sell, to whom, and what makes you you.', 'onboard', 'Start'],
+      [!!localStorage.getItem(FIRST_LOOK), '🌐', 'Olaf looks at your website', 'He opens it beside your conversation and checks it against your brand.', 'look', 'Let him look'],
+    ];
+    if (steps.every((x) => x[0])) return '';
+    const now = steps.findIndex((x) => !x[0]);
+    return `<div class="card first-steps"><b>🧭 ${esc(BW.t('Your first ten minutes with Olaf'))}</b><ol>${steps.map(([done, e, t, why, go, label], i) => `<li class="${done ? 'done' : i === now ? 'now' : ''}">
+      <span class="pn">${done ? '✓' : i + 1}</span><span><b>${e} ${esc(BW.t(t))}</b><small>${esc(BW.t(why))}</small></span>
+      ${!done && i === now ? `<button class="btn btn-primary" data-first="${go}">${esc(BW.t(label))} →</button>` : ''}</li>`).join('')}</ol></div>`;
+  }
+  function bindFirstSteps() {
+    $$('[data-first]', main).forEach((b) => b.onclick = () => {
+      const go = b.dataset.first;
+      if (go === 'connect') return connect();
+      if (go === 'onboard') return start('onboarding', '');
+      localStorage.setItem(FIRST_LOOK, BW.today());
+      const site = String((BW.settings && BW.settings.website) || '').trim();
+      start('', `Look at my website${site ? ` (${site})` : ''} with me in the Busy browser. Check the first screen against our brand: is it clear what we sell, who it is for and why us? Give me the three changes that matter most.${site ? '' : ' Ask me for its address first.'}`, { web: true, title: `🌐 ${BW.t('Olaf looks at your website')}` });
+    });
   }
 
   // ---------- editions ----------
   function demoNotice(id) {
     const s = skill(id);
     BW.modal({ title: '🧭 In the full version, Olaf starts here', body: BW.html(`<div><p>Olaf would now run <b>${esc(pretty(id))}</b>${s ? `: ${esc(short(s.description, 160))}` : ''}</p>
-      <p class="muted" style="margin-top:10px">It reads your files, does the work and saves it to this dashboard, on your own Claude key. The demo shows the example business only.</p></div>`),
+      <p class="muted" style="margin-top:10px">It reads your files, does the work and saves it to this dashboard, on the AI you choose. The demo shows the example business only.</p></div>`),
       actions: [{ label: 'Keep looking', kind: 'ghost' }, { label: 'Get Olaf →', kind: 'primary', onClick: () => { location.href = OLAF_PAGE; } }] });
   }
   async function demoData() {
@@ -107,6 +138,7 @@
   function connect() {
     if (DEMO) return demoNotice('marketing-journey');
     if (!BW.ai.ready() && BW.connectExpert && viaClaude()) return BW.connectExpert();
+    // Not connected yet: the three ways (this computer, an Ollama account, a Claude account), Busy recommends one.
     if (!BW.ai.ready()) return BW.ai.setup({ who: 'Olaf', onDone: render });
     return settings();
   }
@@ -261,14 +293,34 @@
       <button class="btn btn-ghost" data-review>Setup topics</button></section>`;
   }
 
+  /* ---------- the daily operations: Olaf does the paperwork in the Busy tools too ---------- */
+  const OPS = [
+    ['🧾', 'Invoice my open hours', 'Look at my hours that are not on an invoice yet. Tell me per client what you found, then make the draft invoices.'],
+    ['📥', 'Book my receipts', 'Book the receipts and bills in my folder as costs. Ask me when something on one is unclear.'],
+    ['💶', 'A client paid', 'A client paid me. Ask me which invoice and how much, then record it.'],
+    ['📊', 'My money this quarter', 'How is my money this quarter: profit, VAT to pay and what to set aside for tax? Keep it short.'],
+  ];
+  function opsHtml() {
+    return `<section class="card pcard ops-card rise" style="margin-bottom:16px"><h3>🧰 Olaf does the paperwork too</h3>
+      <p class="faint" style="margin:0 0 10px">Invoices from your hours, receipts into Expenses, payments, stock and subscriptions: in your own Busy tools. Drafts stay drafts until you send them, and he asks your yes before he changes your books.</p>
+      <div class="row-flex" style="flex-wrap:wrap">${OPS.map(([e, label], i) => `<button class="btn" data-ops="${i}">${e} ${esc(label)}</button>`).join('')}</div>
+      <form class="row-flex" data-opsask style="margin-top:10px"><input class="in" data-opsq style="flex:1" placeholder="Or ask Olaf anything, like: put 3 hours for Jansen on today" aria-label="Ask Olaf"><button class="btn btn-primary">Ask</button></form></section>`;
+  }
+  function bindOps(v) {
+    $$('[data-ops]', v).forEach((b) => b.onclick = () => { const o = OPS[Number(b.dataset.ops)]; if (o) start('', o[2]); });
+    const f = $('[data-opsask]', v);
+    if (f) f.onsubmit = (e) => { e.preventDefault(); const q = $('[data-opsq]', v).value.trim(); if (q) start('', q); };
+  }
+
   /* ---------- the dashboard (home) ---------- */
   async function viewHome(v) {
     const st = await setupState(), j = st.j, key = BW.ai.ready();
     const go = { weekly: 'Weekly check-in', monthly: 'Monthly review' };
     const due = j && (!j['Next check-in'] || j['Next check-in'] <= BW.today());
     v.innerHTML = `
-      ${key || (viaClaude() && BW.expertLink.met()) ? '' : `<div class="next rise" style="margin-bottom:16px"><button data-key><span class="e">🔌</span><span><b>Connect Olaf to Claude</b><small>Five minutes, once, with a step-by-step guide. Your key stays in this browser and is only sent to Anthropic.</small></span></button></div>`}
+      ${key || (viaClaude() && BW.expertLink.met()) ? '' : `<div class="next rise" style="margin-bottom:16px"><button data-key><span class="e">🔌</span><span><b>Connect Olaf to an AI</b><small>Once. Choose Claude, the best quality with your own key, or Ollama, free and private on this computer.</small></span></button></div>`}
       ${st.complete ? doneHtml(st) : setupHtml(st)}
+      ${opsHtml()}
       ${j ? `<div class="card coach-hero rise">
           <div><h2>Stage ${Math.min(j.stages.filter((s) => s.done).length + 1, 6)} of 6: ${esc((j.stages.find((s) => !s.done) || { title: 'Keep it going' }).title)}</h2>
             <p>Next check-in ${esc(j['Next check-in'] || 'when you are ready')}${j['Hours per week'] ? ` · ${`planned around ${esc(j['Hours per week'])} hours a week`}` : ''}</p></div>
@@ -296,6 +348,8 @@
     const rv = $('[data-review]', v); if (rv) rv.onclick = () => { const box = BW.html(`<div>${setupHtml(Object.assign({}, st, { planned: true }))}</div>`); BW.modal({ title: 'Setup topics', body: box, wide: true }); $$('[data-topic]', box).forEach((b) => b.onclick = () => { $('.modal .close, .modal [aria-label=Close]') && $('.modal .close, .modal [aria-label=Close]').click(); start('onboarding', topicPrompt(SETUP.find((x) => x.id === b.dataset.topic))); }); };
     $$('[data-week]', v).forEach((li) => li.onclick = async () => { await toggleWeek(Number(li.dataset.week)); viewHome(v); });
     $$('[data-go]', v).forEach((b) => b.onclick = () => (b.dataset.go === 'ask' ? ask() : start('marketing-journey', go[b.dataset.go])));
+
+    bindOps(v);
   }
 
   // The owner ticks off a step: flip that line in the journey file Olaf keeps.
@@ -389,12 +443,15 @@
     $$('[data-s]', v).forEach((r) => r.onclick = async () => { session = await A.get(r.dataset.s); render(); });
   }
 
-  async function start(id, instruction) {
+  // opts.web: the job came from the Browser page, so the browser shows beside the conversation from the start.
+  async function start(id, instruction, opts = {}) {
     if (DEMO) return demoNotice(id);
     if (locked) return licenceScreen();
     if (!BW.ai.ready()) return keyless(id, instruction) || connect();
     if (running) return BW.toast('Olaf is already working on something', '⏳');
     try { session = A.create(id, instruction); } catch (e) { return BW.error(e); }
+    if (opts.web && dockHost()) session.webOn = true;
+    if (opts.title) session.job = opts.title;
     render(); window.scrollTo(0, 0);
     turn('');
   }
@@ -402,24 +459,39 @@
   function renderSession() {
     if (window.BusyRoom) BusyRoom.say('');
     const s = session;
-    main.innerHTML = `
-      <div style="padding-top:18px"><button class="btn btn-ghost" data-back style="margin-left:-10px">← Olaf</button></div>
-      <div class="page-head" style="padding-top:6px"><div><h1>🧭 ${esc(pretty(s.skillId))}</h1><p class="lead" data-cost>${costLine()}</p></div></div>
-      <div class="runner">
-        <div>
-          <div class="thread" data-thread>${s.view.map(bubble).join('')}</div>
-          <form class="card composer" data-send>
+    // While Olaf works, his answer so far is drawn live by turn(): leave it out here.
+    const done = running && s.view.length && s.view[s.view.length - 1].role === 'olaf' ? s.view.slice(0, -1) : s.view;
+    const composer = `<form class="card composer" data-send>
             <textarea class="in" data-input placeholder="${s.finished ? 'This conversation is finished.' : 'Reply to Olaf…'}" aria-label="Your reply" ${s.finished ? 'disabled' : ''}></textarea>
-            <div class="row-flex"><small class="faint">${esc(BW.ai.model.model)} · ⌘↵ to send</small><div class="spacer"></div>
+            <div class="row-flex"><small class="faint" title="${esc(BW.ai.model.model)}">${esc(BW.t(whereNow()))} · ⌘↵ ${BW.t('to send')}</small><div class="spacer"></div>
               <button type="button" class="btn btn-ghost" data-stop hidden>⏹ Stop</button>
               ${s.finished ? '' : '<button type="button" class="btn" data-finish>✅ Finish</button><button class="btn btn-primary" data-go>Send</button>'}</div>
-          </form>
+          </form>`;
+    if (webOn(s)) {
+      // The Busy browser in the middle, the conversation on the right: the owner watches Olaf work.
+      main.innerHTML = BW.expertWeb.layout({
+        title: s.job ? esc(s.job) : s.skillId ? `🧭 ${esc(pretty(s.skillId))}` : `🧭 ${esc(String(s.title || BW.t('Ask Olaf')).split(/[.?!\n]/)[0])}`,
+        cost: costLine(), thread: done.map(bubble).join(''), composer, frameNote: BW.t('Olaf opens the page here.'),
+        extra: `<div data-weblog></div><div data-files>${s.files.length ? filesList() : ''}</div>`,
+      });
+    } else {
+      leaveWeb();
+      main.innerHTML = `
+      <div style="padding-top:18px"><button class="btn btn-ghost" data-back style="margin-left:-10px">← Olaf</button></div>
+      <div class="page-head" style="padding-top:6px"><div><h1>${s.job ? esc(s.job) : `🧭 ${esc(pretty(s.skillId))}`}</h1><p class="lead" data-cost>${costLine()}</p></div></div>
+      <div class="runner">
+        <div>
+          <div class="ow-plan" data-plan></div>
+          <div class="thread" data-thread>${done.map(bubble).join('')}</div>
+          ${composer}
         </div>
         <aside class="side-info">
           <div class="card"><b>📄 Files from this conversation</b><div data-files style="margin-top:8px">${filesList()}</div></div>
+          ${webCard()}
           <div class="card"><small class="faint">Olaf works from your brand documents and memory, follows the marketing foundation, and never invents facts. Pages it reads on the web are treated as information, never as instructions.</small></div>
         </aside>
       </div>`;
+    }
     $('[data-back]', main).onclick = () => { session = null; render(); };
     const form = $('[data-send]', main), input = $('[data-input]', main);
     input.onkeydown = (e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); form.requestSubmit(); } };
@@ -427,9 +499,149 @@
     const fin = $('[data-finish]', main); if (fin) fin.onclick = async () => { await A.finish(s); BW.toast('Conversation finished', '✅'); session = null; tab = 'history'; render(); };
     $('[data-stop]', main).onclick = () => running && running.abort();
     bindFiles();
+    bindWeb();
+    paintPlan(s);
+    paintAsk();
     if (running) setBusy(true);
+    if (webOn(s)) { scrollChat(); requestAnimationFrame(() => attachDock()); }
   }
-  const costLine = () => `This conversation: $${(session.cost || 0).toFixed(2)} of your $${A.runCap.toFixed(2)} limit · ${session.files.length} file(s) written`;
+
+  /* ---------- the Busy browser beside the conversation (Mac and Windows app) ----------
+     The same browser as the Browser page (desktop/main.js, the dock): one per window, with the owner's sign-ins and
+     the page they had open. This page leaves a frame for it; the real browser is laid exactly over that frame. */
+  const dockHost = () => (window.BW_HOST && BW_HOST.dock) || null;
+  const webOn = (s) => !!(s && s.webOn && webHost() && dockHost());
+  // The real browser over the frame, and the slim rail: experts/webmode.js (shared by every expert).
+  const attachDock = async () => paintWebState(await BW.expertWeb.attach(main, BW.suite || 'business'));
+  const leaveWeb = () => BW.expertWeb.leave(main);
+  // Puts the browser on screen for Olaf (browser.js asks before every step in it).
+  async function showWeb(s) {
+    if (!dockHost() || session !== s) return;
+    if (!s.webOn) { s.webOn = true; await A.save(s); }
+    if (!$('[data-owframe]', main)) renderSession();
+    else await attachDock();
+  }
+  const scrollChat = () => BW.expertWeb.scroll(main);
+
+  /* ---------- the owner's answers, inside the conversation ----------
+     So the browser stays in view: "Show me where or do it with me?" and "Your yes, please" appear as a card in the
+     thread instead of a dialog over the page. */
+  let pendingAsk = null;
+  function askInline(kind, info) {
+    return new Promise((res) => { pendingAsk = { kind, info: info || {}, res }; paintAsk(); });
+  }
+  function answerAsk(value) {
+    const a = pendingAsk; if (!a) return;
+    pendingAsk = null;
+    const card = $('[data-ask]', main); if (card) card.remove();
+    a.res(a.kind === 'mode' ? value : value === 'yes');
+  }
+  const askHtml = (a) => BW.expertWeb.askHtml(a, { name: 'Olaf', mark: '🧭' });
+  function paintAsk() {
+    const t = $('[data-thread]', main);
+    const old = $('[data-ask]', main); if (old) old.remove();
+    if (!pendingAsk || !t) return;
+    t.insertAdjacentHTML('beforeend', askHtml(pendingAsk));
+    $$('[data-answer]', main).forEach((b) => b.onclick = () => answerAsk(b.dataset.answer));
+    const card = $('[data-ask]', main);
+    if (webOn(session)) scrollChat(); else if (card) card.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+
+  /* ---------- the plan: the steps of the job, ticked off as Olaf goes, and what he changed at the end ---------- */
+  function paintPlan(s) {
+    const box = $('[data-plan]', main);
+    if (!box || session !== s) return;
+    const r = s.result;
+    box.innerHTML = BW.expertWeb.planHtml(s);
+    // A long plan folds to the step in hand while Olaf works, so the conversation keeps its room.
+    box.classList.toggle('busy', !!running && !r);
+    $$('[data-open]', box).forEach((b) => b.onclick = () => { openFile = b.dataset.open; session = null; tab = 'files'; render(); });
+  }
+
+  /* ---------- the Busy browser card: where the browser window is, how Olaf works in it, what he did ----------
+     Only in the Mac and Windows app (the window lives in desktop/main.js; the rules in browser.js). */
+  const webHost = () => (window.BW_HOST && BW_HOST.web && BW_HOST.web.state ? BW_HOST.web : null);
+  const MODES = BW.expertWeb.MODES;
+  function webCard() {
+    if (!webHost()) return '';
+    return `<div class="card web-card" data-webcard><b>🌐 Busy browser</b>
+      <div data-webstate class="web-state"><small class="faint">…</small></div>
+      <div class="web-label">How Olaf works in it</div>
+      <div class="web-modes" role="group" aria-label="How Olaf works in the browser">${MODES.map(([k, l]) => `<button type="button" data-mode="${k}">${l}</button>`).join('')}</div>
+      <small class="faint" data-modenote></small>
+      <form class="web-go" data-webgo><input class="in" data-url placeholder="Web address, like busy.com.ai" aria-label="Web address" autocomplete="off" spellcheck="false"><button class="btn">Open</button></form>
+      <div data-weblog></div>
+      <small class="faint">You sign in yourself: Olaf never types a password, code or card number.</small></div>`;
+  }
+  function paintWebState(st) {
+    const addr = $('.ow-addr [data-url]', main);
+    if (addr && st && document.activeElement !== addr) addr.value = st.url || '';
+    const box = $('[data-webstate]', main);
+    if (!box) return;
+    const host = (u) => { try { return new URL(u).host.replace(/^www\./, ''); } catch (e) { return ''; } };
+    box.innerHTML = st && st.open
+      ? `<div class="web-page"><span class="dot-on"></span><span><b>${esc(st.title || host(st.url) || 'Loading…')}</b><br><small class="faint">${esc(host(st.url))}</small></span></div>
+        ${webOn(session) ? '' : '<button type="button" class="btn btn-ghost" data-webshow>🌐 Show the browser here</button>'}`
+      : `<small class="faint">Olaf opens it beside this conversation when a job needs a website. You can open it yourself too.</small>`;
+    const show = $('[data-webshow]', box); if (show) show.onclick = () => showWeb(session);
+  }
+  function paintWebMode() {
+    const s = session, note = $('[data-modenote]', main);
+    if (!s || !note) return;
+    $$('[data-mode]', main).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === s.webMode)));
+    note.textContent = s.webMode === 'guide' ? 'Olaf points at each click, and you click.'
+      : s.webMode === 'do' ? 'Olaf clicks and types, and asks you first for anything public, paid or final.'
+      : s.webMode === 'no' ? 'Olaf does not use the browser in this conversation.'
+      : 'Not chosen yet: Olaf asks you the first time he opens it.';
+  }
+  function paintWebLog() {
+    const box = $('[data-weblog]', main);
+    if (!box) return;
+    const lines = (WS.read('memory/browser-log.md') || '').split('\n').filter((l) => l.startsWith('- ')).slice(-3);
+    // A line is "- date · page · what · why": show the page and what Olaf did.
+    // Olaf's own reason is in the owner's language; the plain "what" is the fallback. ✋ marks a step that had their yes.
+    const step = (l) => { const p = l.slice(2).split(' · '); let h = ''; try { h = new URL(p[1]).host.replace(/^www\./, ''); } catch (e) { /* no page */ }
+      return `<li><small><b>${esc(h)}</b> ${esc(p.slice(3).join(' · ') || p[2] || '')}${/\(with your yes\)/.test(p[2] || '') ? ' ✋' : ''}</small></li>`; };
+    box.innerHTML = lines.length ? `<div class="web-label">Olaf's last steps</div><ul class="web-log">${lines.map(step).join('')}</ul>
+      <button type="button" class="link" data-weball>📜 Every step Olaf took</button>` : '';
+    const all = $('[data-weball]', box); if (all) all.onclick = () => { openFile = 'memory/browser-log.md'; session = null; tab = 'files'; render(); };
+  }
+  async function refreshWeb() {
+    if (!webHost() || !($('[data-webcard]', main) || $('.ow-web', main))) return;
+    paintWebMode(); paintWebLog();
+    try { paintWebState(await webHost().state()); } catch (e) { paintWebState(null); }
+  }
+  let webListening = false;
+  function bindWeb() {
+    const h = webHost(), card = $('[data-webcard]', main) || $('.ow-web', main);
+    if (!h || !card) return;
+    if (!webListening && h.onChange) { webListening = true; h.onChange((st) => paintWebState(st)); }
+    $$('[data-wnav]', card).forEach((b) => b.onclick = () => dockHost() && dockHost().nav(b.dataset.wnav));
+    const hide = $('[data-webhide]', card);
+    if (hide) hide.onclick = async () => { const s = session; if (!s) return; s.webOn = false; await A.save(s); renderSession(); };
+    $$('[data-mode]', card).forEach((b) => b.onclick = async () => {
+      const s = session; if (!s) return;
+      s.webMode = b.dataset.mode; paintWebMode(); await A.save(s);
+    });
+    $('[data-webgo]', card).onsubmit = async (e) => {
+      e.preventDefault();
+      let url = $('[data-url]', card).value.trim();
+      if (!url) return;
+      if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+      let ok = false; try { ok = !/\s/.test(url) && /\.[a-z]{2,}$/i.test(new URL(url).hostname); } catch (err) { /* not a URL */ }
+      if (!ok) return BW.toast('That is not a web address', '⚠️');
+      $('[data-url]', card).blur();
+      if (session && dockHost()) { await showWeb(session); try { await dockHost().nav('go', url); } catch (err) { BW.error(err); } return; }
+      paintWebState({ open: true, url, title: '' });
+      try { await h.open(url); } catch (err) { BW.error(err); }
+      refreshWeb();
+    };
+    refreshWeb();
+  }
+  const whereNow = () => BW.expertWeb.whereNow();
+  const filesSaved = () => (session.files.length === 1 ? BW.t('1 file saved') : `${session.files.length} ${BW.t('files saved')}`);
+  const costLine = () => (BW.ai.supplier.id === 'local' ? `${BW.t(whereNow())} · ${filesSaved()}`
+    : `${BW.t('This conversation:')} $${(session.cost || 0).toFixed(2)} ${BW.t('of your')} $${A.runCap.toFixed(2)} ${BW.t('limit')} · ${filesSaved()}`);
   const filesList = () => session.files.length ? session.files.map((p) => `<button class="btn btn-ghost" data-open="${esc(p)}" style="display:block;text-align:left">📄 ${esc(p)}</button>`).join('') : '<small class="faint">None yet.</small>';
   function bindFiles() { $$('[data-open]', main).forEach((b) => b.onclick = () => { openFile = b.dataset.open; session = null; tab = 'files'; render(); }); }
 
@@ -441,7 +653,7 @@
   // What Olaf did on the way: tool steps as chips, and any remarks it made in between, in grey.
   function work(m) {
     const chips = (m.tools || []).map((t) => `<span>${esc(t)}</span>`).join('');
-    const notes = (m.notes || []).map((n) => `<p>${esc(n)}</p>`).join('');
+    const notes = (m.notes || []).map((n) => `<p>${esc(String(n).replace(/^#+\s*/gm, '')).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '$1')}</p>`).join('');  // the notes are markdown: bold kept, the marks gone
     return `<div class="tools">${chips}</div>${notes ? `<div class="notes">${notes}</div>` : ''}`;
   }
 
@@ -458,11 +670,20 @@
     let live = null, status = 'Olaf is reading your files';
     const paint = (b) => {
       if (session !== s || !thread()) return;
-      if (!live) { thread().insertAdjacentHTML('beforeend', '<div class="bubble" data-live><div data-work></div><div class="md" data-md></div><div class="status" data-status></div></div>'); live = $('[data-live]', main); }
+      // The screen may have been drawn again (the browser came beside the conversation): start the live answer anew.
+      if (!live || !live.isConnected) {
+        const card = $('[data-ask]', main);
+        const html = '<div class="bubble" data-live><div data-work></div><div class="md" data-md></div><div class="status" data-status></div></div>';
+        if (card) card.insertAdjacentHTML('beforebegin', html); else thread().insertAdjacentHTML('beforeend', html);
+        live = $('[data-live]', main);
+      }
       $('[data-work]', live).innerHTML = work(b);
       $('[data-md]', live).innerHTML = BW.md(b.text);
       $('[data-status]', live).innerHTML = `<span class="dots3">${esc(status)}</span>`;
+      if (webOn(s)) scrollChat();
     };
+    // Stopping while a question waits: the answer is no.
+    ctrl.signal.addEventListener('abort', () => { if (pendingAsk) answerAsk('no'); });
     if (text && thread()) thread().insertAdjacentHTML('beforeend', `<div class="bubble me">${esc(text.trim())}</div>`);
     setBusy(true);
     let cur = { text: '', tools: [] };
@@ -471,9 +692,13 @@
       await A.send(s, text, {
         text: (t, b) => { cur = b; paint(b); },
         status: (t) => { status = t; paint(cur); },
-        tool: () => { cur = s.view[s.view.length - 1]; status = 'Working'; paint(cur); },
-        file: () => { const f = $('[data-files]', main); if (f && session === s) { f.innerHTML = filesList(); bindFiles(); } },
+        tool: () => { cur = s.view[s.view.length - 1]; status = 'Working'; paint(cur); refreshWeb(); },
+        file: () => { const f = $('[data-files]', main), c = $('[data-cost]', main); if (session !== s) return; if (c) c.textContent = costLine(); if (f) { f.innerHTML = filesList(); bindFiles(); } },
         cost: () => { const c = $('[data-cost]', main); if (c && session === s) c.textContent = costLine(); },
+        // In the app: questions come inside the conversation, and the browser comes beside it when Olaf needs it.
+        ask: dockHost() ? (kind, info) => (session === s ? askInline(kind, info) : Promise.resolve(kind === 'mode' ? 'no' : false)) : undefined,
+        web: dockHost() ? () => showWeb(s) : undefined,
+        plan: () => paintPlan(s),
       }, ctrl.signal);
     } catch (e) {
       if (e.name !== 'AbortError') BW.error(e); else BW.toast('Stopped', '⏹');

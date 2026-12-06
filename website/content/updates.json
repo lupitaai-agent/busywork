@@ -2,6 +2,22 @@
  "about": "What changed in Busy, newest first. build.py makes the What's new page (updates.html) and the RSS feed (feed.xml) from it. Add each release here when it goes out, with the day it goes out as its date. An item is a sentence, or [a name, a sentence] for one new thing.",
  "updates": [
   {
+   "version": "3.0",
+   "id": "v3.0",
+   "date": "2026-12-07",
+   "title": "Busy 3.0: your websites, right here in Busy",
+   "items": [
+    ["The Busy browser", "Free in every app: Business, Growth, Home, Rentals and Kitchen. It opens in the middle of the app, with up to 10 pinned sites prepared for that app. Your sign-ins stay apart from everything else, and downloads land in your Busy folder."],
+    ["Groundwork", "Free in every app: tested set-up recipes, shown as a checklist with the steps beside the browser. Follow the steps and tick them off."],
+    ["Your expert in the browser", "Olaf, Ivy, Juno, Wren and Sal follow the same recipes in the same browser, and tick the same checklist. Each shows a plan first and waits for your yes before anything is saved, sent, published or paid. You sign in yourself, and every step goes into a log in your folder."],
+    ["Two ways to work", "Do it with me: the expert clicks and types. Show me where: the expert points, and you click."],
+    ["Where the AI runs", "On your own computer (32 GB of memory or more), via your Ollama account, or via your Claude account."],
+    "The free apps stay free, with no AI and no account. Busy sends nothing about you anywhere. The browser goes only where you send it.",
+    "Prices stay the same, and everyone who bought gets 3.0 free.",
+    "On Windows, Busy is still a beta: tell us how it goes."
+   ]
+  },
+  {
    "version": "Games",
    "id": "street-final",
    "date": "2026-12-01",

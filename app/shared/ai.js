@@ -1,7 +1,9 @@
-/* The Studio's line to Claude, using the owner's own API key straight from the browser.
+/* The Studio's line to the AI. Claude (Anthropic), with the owner's own API key, is the default; Ollama runs
+   a model on this computer (free, no key) and speaks the same Messages format at its own address. Aethir's Mesh
+   is built in too but not offered for now (its service did not answer in December 2026).
    Raw HTTP on purpose: the tools run from a downloaded folder with no build step or libraries,
    so the official SDK can't be bundled. The request shape follows the Messages API reference.
-   The key lives in this browser only (never in the shared business folder) and is sent only to Anthropic. */
+   Each key lives in this browser or app only (never in the shared business folder) and is sent only to its own supplier. */
 (function () {
   'use strict';
   const BW = window.BW;
@@ -12,11 +14,37 @@
 
   // Prices per million tokens (Anthropic API list prices). Haiku's cache-read price is an estimate.
   const MODELS = [
-    { id: 'claude-opus-5-5', name: 'Best quality', model: 'Claude Opus 5.5', input: 4, output: 20, cacheRead: 0.2, web: 'web_search_20260209', fetch: 'web_fetch_20260209', fallbacks: true },
-    { id: 'claude-sonnet-5-5', name: 'Balanced', model: 'Claude Sonnet 5.5', input: 2, output: 10, cacheRead: 0.2, web: 'web_search_20260209', fetch: 'web_fetch_20260209', fallbacks: true },
-    { id: 'claude-haiku-5-5', name: 'Fast and cheap', model: 'Claude Haiku 5.5', input: 0.1, output: 0.5, cacheRead: 0.01, web: 'web_search_20250305', fetch: null, fallbacks: false },
+    { supplier: 'anthropic', id: 'claude-opus-5-5', name: 'Best quality', model: 'Claude Opus 5.5', input: 4, output: 20, cacheRead: 0.2, web: 'web_search_20260209', fetch: 'web_fetch_20260209', fallbacks: true },
+    { supplier: 'anthropic', id: 'claude-sonnet-5-5', name: 'Balanced', model: 'Claude Sonnet 5.5', input: 2, output: 10, cacheRead: 0.2, web: 'web_search_20260209', fetch: 'web_fetch_20260209', fallbacks: true },
+    { supplier: 'anthropic', id: 'claude-haiku-5-5', name: 'Fast and cheap', model: 'Claude Haiku 5.5', input: 0.1, output: 0.5, cacheRead: 0.01, web: 'web_search_20250305', fetch: null, fallbacks: false },
+    // Aethir Mesh (prices from mesh.aethir.com/models, 4 December 2026). No web search of their own: the app's
+    // browser does the reading. tools/vision are what the test bench found (busywork-olaf/tools/testbench.js);
+    // null means not tested yet. maxOut is the longest answer asked for.
+    { supplier: 'aethir', id: 'deepseek-v4-pro', name: 'Best quality', model: 'DeepSeek V4 Pro', input: 0.98, output: 1.96, cacheRead: 0.98, web: null, fetch: null, fallbacks: false, tools: null, vision: true, maxOut: 32000 },
+    { supplier: 'aethir', id: 'kimi-k2.6', name: 'Balanced', model: 'Kimi K2.6', input: 0.72, output: 3, cacheRead: 0.72, web: null, fetch: null, fallbacks: false, tools: null, vision: true, maxOut: 32000 },
+    { supplier: 'aethir', id: 'glm-5.1', name: 'Steady', model: 'GLM 5.1', input: 0.58, output: 2.31, cacheRead: 0.58, web: null, fetch: null, fallbacks: false, tools: null, vision: true, maxOut: 16000 },
+    { supplier: 'aethir', id: 'MiniMax-M2.7', name: 'Fast and cheap', model: 'MiniMax M2.7', input: 0.31, output: 1.25, cacheRead: 0.31, web: null, fetch: null, fallbacks: false, tools: null, vision: false, maxOut: 16000 },
+    // On this computer, through Ollama: free, and nothing leaves the computer. Passed all five test-bench tests on
+    // 5 December 2026 (M4 Pro, 48 GB). size: the download in GB; memory: what the computer needs, in GB.
+    { supplier: 'local', id: 'qwen3.6:35b', name: 'Best on this computer', model: 'Qwen 3.6 35B', input: 0, output: 0, cacheRead: 0, web: null, fetch: null, fallbacks: false, tools: true, vision: true, maxOut: 16000, size: 23, memory: 32 },
+    // The same eight checks, all passed three times out of three (5 December 2026), on a computer with 16 GB or more.
+    { supplier: 'local', id: 'qwen3.5:9b', name: 'For 16 GB computers', model: 'Qwen 3.5 9B', input: 0, output: 0, cacheRead: 0, web: null, fetch: null, fallbacks: false, tools: true, vision: true, maxOut: 16000, size: 7.6, memory: 16 },
+    // On the person's own Ollama account: the model runs on Ollama's servers, reached through the Ollama app (signed in).
+    // cloud: no download and no memory needed. Not yet run through the test bench (it needs an account).
+    { supplier: 'local', id: 'kimi-k3:cloud', name: 'Biggest, on your Ollama account', model: 'Kimi K3', input: 0, output: 0, cacheRead: 0, web: null, fetch: null, fallbacks: false, tools: true, vision: true, maxOut: 16000, cloud: true },
+    { supplier: 'local', id: 'glm-5.4:cloud', name: 'Steady, on your Ollama account', model: 'GLM 5.4', input: 0, output: 0, cacheRead: 0, web: null, fetch: null, fallbacks: false, tools: true, vision: false, maxOut: 16000, cloud: true },
   ];
 
+  // Who answers. A model says which supplier it belongs to; each supplier has its own key.
+  const SUPPLIERS = {
+    anthropic: { id: 'anthropic', name: 'Claude', maker: 'Anthropic', keyName: 'bw.claudeKey', looks: /^sk-ant-/, hint: 'sk-ant-…', console: 'https://console.anthropic.com', usage: 'console.anthropic.com → Usage' },
+    aethir: { id: 'aethir', hidden: true, name: 'Aethir', maker: 'Aethir Mesh', keyName: 'bw.key.aethir', looks: /^\S{16,}$/, hint: 'your Mesh API key', console: 'https://mesh.aethir.com/api-keys', usage: 'mesh.aethir.com → Billing', url: 'https://mesh-api.aethir.com/v1/messages' },
+    // Ollama on this computer speaks the same Messages format, needs no key and costs nothing. hidden: a supplier not offered.
+    local: { id: 'local', name: 'Ollama', maker: 'On this computer or your Ollama account', keyName: 'bw.key.local', looks: /^/, hint: '', keyless: true, console: 'https://ollama.com/download', usage: 'free', url: 'http://localhost:11434/v1/messages' },
+  };
+
+  // Which model fits this computer: the biggest one its memory runs well. null: too little memory (use an account).
+  const fitsHere = (gb) => MODELS.filter((m) => m.supplier === 'local' && !m.cloud && m.memory <= (gb || 0)).sort((a, b) => b.memory - a.memory)[0] || null;
   const API = 'https://api.anthropic.com/v1/messages';
   // How a request reaches Claude. `direct` goes from this browser to Anthropic with the owner's own
   // key: the only way today. `proxy(url)` sends the same request to a server that holds the key
@@ -37,6 +65,27 @@
         return fetch(API, { method: 'POST', headers, body: JSON.stringify(body), signal });
       },
     },
+    // Aethir's Mesh: its own address, the key as a bearer token. Its server does not answer a browser page
+    // (no CORS), and its docs ask that keys stay out of web pages, so in the Mac and Windows app the request
+    // goes through the app itself (window.BW_HOST.aiRelay); in a plain browser it is tried directly.
+    aethir: {
+      name: 'aethir', needsKey: true,
+      send(body, { key, signal }) {
+        const host = window.BW_HOST;
+        if (host && host.aiRelay) return host.aiRelay('aethir', body, key, signal);
+        return fetch(SUPPLIERS.aethir.url, { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + key }, body: JSON.stringify(body), signal });
+      },
+    },
+    // Ollama on this computer: no key. Its server refuses pages opened from a file, so in the Mac and Windows app
+    // the request goes through the app (window.BW_HOST.aiRelay); a page from a web address may call it directly.
+    local: {
+      name: 'local', needsKey: false,
+      send(body, { signal }) {
+        const host = window.BW_HOST;
+        if (host && host.aiRelay) return host.aiRelay('local', body, '', signal);
+        return fetch(SUPPLIERS.local.url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal });
+      },
+    },
     proxy: (url) => ({
       name: 'proxy', needsKey: false,
       send(body, { beta, signal }) {
@@ -50,17 +99,31 @@
   const month = () => new Date().toISOString().slice(0, 7);
   const spend = () => { try { return JSON.parse(ls.get('bw.aiSpend') || '{}'); } catch (e) { return {}; } };
 
+  const supplierOf = (m) => SUPPLIERS[(m && m.supplier) || 'anthropic'] || SUPPLIERS.anthropic;
   const ai = {
     MODELS,
+    SUPPLIERS,
     transports,
     transport: (window.BW_HOST && window.BW_HOST.aiTransport) || transports.direct,
-    get key() { return ls.get('bw.claudeKey') || ''; },
-    set key(v) { ls.set('bw.claudeKey', (v || '').trim()); },
+    // The supplier of the chosen model, and its key. keyFor/setKey reach any supplier's key.
+    get supplier() { return supplierOf(this.model); },
+    keyFor(id) { const s = SUPPLIERS[id]; return (s && ls.get(s.keyName)) || ''; },
+    setKey(id, v) { const s = SUPPLIERS[id]; if (s) ls.set(s.keyName, (v || '').trim()); },
+    get key() { return this.keyFor(this.supplier.id); },
+    set key(v) { this.setKey(this.supplier.id, v); },
     get model() { return MODELS.find((m) => m.id === ls.get('bw.claudeModel')) || MODELS[0]; },
     set model(id) { ls.set('bw.claudeModel', id); },
+    modelsOf(id) { return MODELS.filter((m) => supplierOf(m).id === id); },
     get cap() { return Number(ls.get('bw.aiCap')) || 0; },
     set cap(v) { ls.set('bw.aiCap', v ? String(v) : ''); },
-    ready() { return !this.transport.needsKey || /^sk-ant-/.test(this.key); },
+    // A model's way in: Claude through the transport the host chose (direct or a proxy), Aethir through its own.
+    transportFor(m) { const id = supplierOf(m).id; return id === 'aethir' ? transports.aethir : id === 'local' ? transports.local : this.transport; },
+    // Ready: a key that looks right, or for Ollama (no key) a model that answered once in the setup guide.
+    // Every Ollama model that answered is kept (comma-separated), so switching back to one needs no new setup.
+    ready(m) { m = m || this.model; if (supplierOf(m).keyless) return this.tested().includes(m.id); const t = this.transportFor(m); return !t.needsKey || supplierOf(m).looks.test(this.keyFor(supplierOf(m).id)); },
+    tested() { return String(ls.get('bw.localReady') || '').split(',').filter(Boolean); },
+    // id: this model answered. '': the current model did not answer, so it comes off the list.
+    setLocalReady(id) { const all = this.tested().filter((x) => x !== (id || this.model.id)); ls.set('bw.localReady', (id ? all.concat(id) : all).join(',')); },
     spentThisMonth() { return spend()[month()] || 0; },
     spendLog() { return spend(); },
 
@@ -77,6 +140,7 @@
     // Anthropic's own web tools for this model: they run on Anthropic's side, so nothing local is reached.
     webTools(m, { fetch = true, maxUses = 5 } = {}) {
       m = m || this.model;
+      if (!m.web) return []; // a supplier without web search: the app's own browser reads the web instead
       const list = [{ type: m.web, name: 'web_search', max_uses: maxUses }];
       if (fetch && m.fetch) list.push({ type: m.fetch, name: 'web_fetch', max_uses: maxUses });
       return list;
@@ -114,8 +178,8 @@
       return { text, content, usage: usageTotal, cost, stopReason: last.stopReason, model: m.id };
     },
 
-    checkReady() {
-      if (!this.ready()) throw new Error('Add your Claude API key first (⚙️ AI settings).');
+    checkReady(m) {
+      if (!this.ready(m)) throw new Error(supplierOf(m || this.model).keyless ? 'Set up Ollama first: ⚙️ AI settings → Ollama → Set up or check Ollama.' : `Add your ${supplierOf(m || this.model).name} API key first (⚙️ AI settings).`);
       if (this.cap && this.spentThisMonth() >= this.cap) throw new Error(`You reached your monthly AI limit of $${this.cap}. Raise it in ⚙️ AI settings.`);
     },
 
@@ -124,6 +188,8 @@
        content exactly as sent, so it can go back into the conversation unchanged. */
     async once({ m, system, messages, web, tools, onText, onStatus, signal, maxTokens, effort = 'medium' }) {
       m = m || this.model;
+      const sup = supplierOf(m);
+      if (sup.id !== 'anthropic') return this.onceOther({ m, sup, system, messages, tools, onText, onStatus, signal, maxTokens });
       const body = {
         model: m.id,
         max_tokens: maxTokens,
@@ -141,14 +207,50 @@
 
       let res;
       for (let attempt = 0; attempt < 3; attempt++) {
-        res = await this.transport.send(body, { key: this.key, beta, signal });
+        res = await this.transport.send(body, { key: this.keyFor('anthropic'), beta, signal });
         if (res.status !== 429 && res.status !== 529 && res.status < 500) break;
         const wait = Number(res.headers.get('retry-after')) * 1000 || 2000 * (attempt + 1);
         if (onStatus) onStatus('Claude is busy, trying again in a moment…');
         await new Promise((r) => setTimeout(r, Math.min(wait, 15000)));
       }
       if (!res.ok) throw new Error(await explain(res));
+      return readStream(res, { onText, onStatus });
+    },
 
+    /* The same turn on another supplier that speaks the Messages format (Aethir). Only what such a server
+       is sure to understand goes out: the model, the text of the system prompt, the conversation, the caller's
+       own tools. Anthropic's extras (effort, caching, fallbacks, its server-side web tools) stay home. */
+    async onceOther({ m, sup, system, messages, tools, onText, onStatus, signal, maxTokens }) {
+      const body = {
+        model: m.id,
+        max_tokens: Math.min(maxTokens || 16000, m.maxOut || 16000),
+        stream: true,
+        system: (Array.isArray(system) ? system.map((b) => b.text || '').join('\n\n') : String(system || '')),
+        messages: m.thinkingBack === false ? withoutThinking(messages) : messages,
+      };
+      const own = (tools || []).filter((t) => !t.type || t.type === 'custom').map((t) => ({ name: t.name, description: t.description, input_schema: t.input_schema }));
+      if (own.length) body.tools = own;
+      const t = this.transportFor(m);
+      let res;
+      for (let attempt = 0; attempt < 3; attempt++) {
+        try { res = await t.send(body, { key: this.keyFor(sup.id), signal }); }
+        catch (e) { if (sup.id === 'local' && !(signal && signal.aborted)) throw new Error(NOT_RUNNING); throw e; }
+        if (res.status !== 429 && res.status < 500) break;
+        if (onStatus) onStatus(`${sup.name} is busy, trying again in a moment…`);
+        await new Promise((r) => setTimeout(r, 2000 * (attempt + 1)));
+      }
+      if (!res.ok) throw new Error(await explain(res, sup));
+      return readStream(res, { onText, onStatus, who: sup.name });
+    },
+  };
+
+  // Thinking blocks without Anthropic's signature mean nothing to another server: some want them back, some refuse them.
+  function withoutThinking(messages) {
+    return messages.map((x) => (x.role === 'assistant' && Array.isArray(x.content) ? Object.assign({}, x, { content: x.content.filter((b) => b.type !== 'thinking' && b.type !== 'redacted_thinking') }) : x));
+  }
+
+  /* Reads a streamed Messages answer (server-sent events) into the assistant's content blocks. */
+  async function readStream(res, { onText, onStatus, who = 'Claude' } = {}) {
       const blocks = [], partial = {};
       let usage = {}, stopReason = null;
       const reader = res.body.getReader(), dec = new TextDecoder();
@@ -191,20 +293,27 @@
               if (ev.delta && ev.delta.stop_reason) stopReason = ev.delta.stop_reason;
               if (ev.usage) Object.assign(usage, ev.usage);
               break;
-            case 'error': throw new Error((ev.error && ev.error.message) || 'Claude stopped with an error.');
+            case 'error': throw new Error((ev.error && ev.error.message) || `${who} stopped with an error.`);
             default: break;
           }
         }
       }
-      return { content: blocks.filter(Boolean), usage, stopReason };
-    },
+      // The line dropped in the middle of a tool call (its input never finished): nothing half-read is carried out.
+      if (Object.keys(partial).length) throw new Error(`The connection to ${who} dropped before the answer was complete. Try again.`);
+      // Some servers leave a tool call's input empty when there was nothing to stream.
+      for (const b of blocks) if (b && b.type === 'tool_use' && (b.input == null || typeof b.input !== 'object')) b.input = {};
+      return { content: blocks.filter(Boolean), usage: usage || {}, stopReason };
+  }
+
+  Object.assign(ai, {
 
     // Checks the key with the smallest possible request.
     async test() {
-      const r = await this.run({ system: [{ type: 'text', text: 'Reply with the single word: ready' }], messages: [{ role: 'user', content: 'ping' }], maxTokens: 64 });
+      // A model on this computer may think before it answers: give it room (it costs nothing).
+      const r = await this.run({ system: [{ type: 'text', text: 'Reply with the single word: ready' }], messages: [{ role: 'user', content: 'ping' }], maxTokens: this.supplier.keyless ? 2000 : 64 });
       return r.text.trim();
     },
-  };
+  });
 
   function addUsage(a, b) {
     if (!a) return Object.assign({}, b);
@@ -215,9 +324,24 @@
     return out;
   }
 
-  async function explain(res) {
+  const NOT_RUNNING = 'Ollama is not running on this computer. Open the Ollama app, wait a few seconds, then try again. Not installed yet? Set it up in ⚙️ AI settings.';
+  async function explain(res, sup) {
     let msg = '';
-    try { const j = await res.json(); msg = (j.error && j.error.message) || ''; } catch (e) { /* not JSON */ }
+    try { const j = await res.json(); msg = (j.error && j.error.message) || j.msg || ''; } catch (e) { /* not JSON */ }
+    if (sup && sup.id === 'local') {
+      if (res.status === 404 || /not found/i.test(msg)) return 'This model is not on this computer yet. Download it in ⚙️ AI settings → Ollama → Set up Ollama.';
+      if (/memory|resources/i.test(msg)) return 'This computer does not have enough free memory for this model. Close other apps and try again.';
+      return `Ollama returned an error (${res.status}). ${msg}`.trim();
+    }
+    if (sup && sup.id !== 'anthropic') {
+      if (res.status === 401 || /TOKEN_INVALID/i.test(msg)) return `${sup.name} did not accept this API key. Check it in ⚙️ AI settings.`;
+      if (res.status === 402 || /balance|credit|insufficient/i.test(msg)) return `Your ${sup.maker} account has no credit left. Add credit at ${sup.usage.split(' ')[0]}.`;
+      if (res.status === 429) return `Too many requests right now at ${sup.name}. Try again in a minute.`;
+      // Aethir answers 503 "Downstream error" when its service cannot reach the model, and 502 "no routers" for a model it does not serve.
+      if (res.status === 503 || /downstream/i.test(msg)) return `${sup.name} could not reach the model just now. Try again in a few minutes. If it keeps happening, check your balance at ${sup.usage.split(' ')[0]}.`;
+      if (/no routers/i.test(msg)) return `${sup.name} does not serve this model right now. Choose another model in ⚙️ AI settings.`;
+      return `${sup.name} returned an error (${res.status}). ${msg}`.trim();
+    }
     if (res.status === 401) return 'Claude did not accept this API key. Check it in ⚙️ AI settings.';
     if (res.status === 403) return 'This API key is not allowed to do that. ' + msg;
     if (res.status === 429) return 'Too many requests right now, or your Claude account hit a limit. Try again in a minute.';
@@ -228,30 +352,67 @@
   ai.addUsage = addUsage;
   BW.ai = ai;
 
-  // The shared AI settings window (key, model, monthly limit), used by the Studio, Olaf and Ivy.
+  /* One click between the ways an expert can think: on this computer, the Ollama account, Claude. The one chosen
+     stays the default until it is changed. A way not set up yet opens its setup. onChange runs after a switch;
+     more (optional) opens the full AI settings. */
+  ai.switcher = function ({ who = 'your AI expert', onChange, more } = {}) {
+    const { esc } = BW;
+    const firstOf = (pick) => MODELS.find((x) => pick(x) && BW.ai.ready(x)) || null;
+    const ways = [
+      { id: 'here', e: '🖥️', t: 'On this computer', sub: 'Free and private', m: firstOf((x) => x.supplier === 'local' && !x.cloud), set: () => ai.setupLocal({ who, onDone: onChange }) },
+      { id: 'cloud', e: '🦙', t: 'Your Ollama account', sub: 'Bigger models, any computer', m: firstOf((x) => !!x.cloud), set: () => ai.setupLocal({ who, onDone: onChange, cloud: true }) },
+      { id: 'claude', e: '✳️', t: 'Your Claude account', sub: 'The best quality', m: firstOf((x) => supplierOf(x).id === 'anthropic'), set: () => ai.setup({ who, onDone: onChange, at: 'paste' }) }];
+    const now = BW.ai.model;
+    const box = document.createElement('div');
+    box.innerHTML = `<p class="faint" style="margin-bottom:12px">${esc(BW.t('The way you choose stays the default for {0}, until you change it.').replace('{0}', who))}</p>
+      <div class="model-cards">${ways.map((w) => `<button type="button" data-way="${w.id}" aria-pressed="${!!(w.m && w.m.id === now.id)}"><b>${w.e} ${esc(BW.t(w.t))}</b><small>${w.m ? esc(w.m.model) : esc(BW.t('Not set up yet'))}</small><small>${esc(BW.t(w.m ? w.sub : 'Set it up →'))}</small></button>`).join('')}</div>
+      ${more ? `<p style="margin-top:14px"><button type="button" class="link" data-more>⚙️ ${esc(BW.t('All AI settings'))}</button></p>` : ''}`;
+    const win = BW.modal({ title: `🔌 ${BW.t('Where {0} thinks').replace('{0}', who)}`, body: box });
+    box.querySelectorAll('[data-way]').forEach((b) => { b.onclick = () => {
+      const w = ways.find((x) => x.id === b.dataset.way);
+      win.close();
+      if (!w.m) return w.set();
+      BW.ai.model = w.m.id;
+      BW.toast(`${BW.t(w.t)}: ${w.m.model}`, w.e);
+      if (onChange) onChange();
+    }; });
+    const mo = box.querySelector('[data-more]');
+    if (mo) mo.onclick = () => { win.close(); more(); };
+  };
+
+  // The shared AI settings window (supplier, key, model, monthly limit), used by the Studio and every expert.
+  // Each supplier keeps its own key; choosing a supplier picks its first model.
   ai.settings = function ({ onSave } = {}) {
     const { $, $$, esc } = BW;
     const box = document.createElement('div');
+    let who = BW.ai.supplier.id;
+    const keep = () => { const k = $('[data-key]', box); if (k) BW.ai.setKey(who, k.value); };
     const draw = () => {
-      const log = Object.entries(BW.ai.spendLog()).sort().reverse().slice(0, 6);
+      const sup = SUPPLIERS[who], log = Object.entries(BW.ai.spendLog()).sort().reverse().slice(0, 6);
+      const models = BW.ai.modelsOf(who), local = who === 'local';
       box.innerHTML = `
-        <div class="idea"><span class="e">🔒</span><div>Your key is stored <b>only in this browser on this computer</b>, never in your folder, and is sent only to Anthropic. You pay Anthropic directly for what you use. New to this? <button type="button" class="link" data-guide>Follow the step-by-step guide</button>.</div></div>
-        <label class="field" style="margin-bottom:14px"><span>Claude API key</span><input class="in" type="password" data-key value="${esc(BW.ai.key)}" placeholder="sk-ant-…" autocomplete="off"></label>
-        <div class="field"><span>Model</span></div>
-        <div class="model-cards">${BW.ai.MODELS.map((m) => `<button type="button" data-model="${m.id}" aria-pressed="${BW.ai.model.id === m.id}"><b>${m.name}</b><small>${m.model}</small><small>$${m.input} in · $${m.output} out per million tokens</small></button>`).join('')}</div>
-        <p class="faint" style="font-size:.85rem;margin:8px 0 14px">Best quality is the default. A typical skill answer costs a few cents; Fast and cheap costs a fraction of that.</p>
-        <label class="field"><span>Monthly limit in US dollars (optional)</span><input class="in" inputmode="decimal" data-cap value="${BW.ai.cap || ''}" placeholder="e.g. 20"><em>Busy stops sending AI requests when you reach it.</em></label>
+        <div class="field"><span>Who answers</span></div>
+        <div class="model-cards" style="margin-bottom:14px">${Object.values(SUPPLIERS).filter((x) => !x.hidden).map((x) => `<button type="button" data-who="${x.id}" aria-pressed="${x.id === who}"><b>${esc(x.name)}</b><small>${esc(x.maker)}</small><small>${x.keyless ? 'Free, no key' : BW.ai.keyFor(x.id) ? '🔑 key saved' : 'no key yet'}</small></button>`).join('')}</div>
+        ${local ? `<div class="idea"><span class="e">🖥️</span><div><b>Runs on this computer, free.</b> Nothing you type leaves this computer, and there is no key and no bill. It needs the free Ollama app and a computer with 16 GB of memory or more; with your Ollama account, any computer will do. <button type="button" class="link" data-local>Set up or check Ollama</button></div></div>` : `<div class="idea"><span class="e">🔒</span><div>Your ${esc(sup.name)} key is stored <b>only on this computer</b>, never in your folder, and is sent only to ${esc(sup.maker)}. You pay ${esc(sup.maker)} directly for what you use. ${who === 'anthropic' ? 'New to this? <button type="button" class="link" data-guide>Follow the step-by-step guide</button>.' : `Make a key at <button type="button" class="link" data-console>${esc(sup.console.replace('https://', ''))}</button>.`}</div></div>
+        <label class="field" style="margin:14px 0"><span>${esc(sup.name)} API key</span><input class="in" type="password" data-key value="${esc(BW.ai.keyFor(who))}" placeholder="${esc(sup.hint)}" autocomplete="off"></label>`}
+        <div class="field"${local ? ' style="margin-top:14px"' : ''}><span>Model</span></div>
+        <div class="model-cards">${models.map((m) => `<button type="button" data-model="${m.id}" aria-pressed="${BW.ai.model.id === m.id}"><b>${m.name}</b><small>${m.model}</small><small>${local ? (m.cloud ? 'On your Ollama account · no download' : `Free · ${m.size} GB download · needs ${m.memory} GB of memory`) : `$${m.input} in · $${m.output} out per million tokens`}</small>${m.tools === null ? '<small class="faint">Being tested with the experts</small>' : m.tools === false ? '<small class="faint">Guides you; does not work tools</small>' : ''}</button>`).join('')}</div>
+        <p class="faint" style="font-size:.85rem;margin:8px 0 14px">${local ? 'Keep the Ollama app open while you work. Your expert reads the web in the browser window beside it.' : who === 'anthropic' ? 'Best quality is the default. A typical skill answer costs a few cents; Fast and cheap costs a fraction of that.' : 'These models have no web search of their own: in the Busy app, your expert reads the web in the browser window beside it.'}</p>
+        ${local ? '' : `<label class="field"><span>Monthly limit in US dollars (optional)</span><input class="in" inputmode="decimal" data-cap value="${BW.ai.cap || ''}" placeholder="e.g. 20"><em>Busy stops sending AI requests when you reach it.</em></label>
         <p style="margin-top:14px"><b>This month:</b> $${BW.ai.spentThisMonth().toFixed(2)}${log.length > 1 ? ` · ${log.slice(1).map(([m, v]) => `${m}: $${v.toFixed(2)}`).join(' · ')}` : ''}</p>
-        <p class="faint" style="font-size:.82rem;margin-top:6px">Costs are estimates from the token counts Claude reports. Check console.anthropic.com for exact billing.</p>`;
-      $$('[data-model]', box).forEach((b) => b.onclick = () => { BW.ai.model = b.dataset.model; draw(); });
-      $('[data-guide]', box).onclick = () => { dlg.close(); BW.ai.setup({ onDone: onSave }); };
+        <p class="faint" style="font-size:.82rem;margin-top:6px">Costs are estimates from the token counts the AI reports. Check ${esc(sup.usage)} for exact billing.</p>`}`;
+      $$('[data-who]', box).forEach((b) => b.onclick = () => { keep(); who = b.dataset.who; if (BW.ai.supplier.id !== who) BW.ai.model = BW.ai.modelsOf(who)[0].id; draw(); });
+      $$('[data-model]', box).forEach((b) => b.onclick = () => { keep(); BW.ai.model = b.dataset.model; draw(); });
+      const g = $('[data-guide]', box); if (g) g.onclick = () => { dlg.close(); BW.ai.setup({ onDone: onSave }); };
+      const c = $('[data-console]', box); if (c) c.onclick = () => BW.openUrl(SUPPLIERS[who].console);
+      const o = $('[data-local]', box); if (o) o.onclick = () => { dlg.close(); BW.ai.setupLocal({ onDone: onSave }); };
     };
     let dlg;
     draw();
     dlg = BW.modal({ title: '🤖 AI settings', body: box, wide: true, actions: [
-      { label: 'Remove key', kind: 'ghost', onClick: async () => { if (!(await BW.confirm('Remove your Claude key from this browser? To switch it off completely, also delete it at console.anthropic.com → Settings → API keys.', { ok: 'Remove it', danger: true }))) return false; BW.ai.key = ''; BW.toast('Key removed from this browser', '🔌'); if (onSave) onSave(); } },
-      { label: 'Test the key', onClick: async () => { BW.ai.key = $('[data-key]', box).value; try { const r = await BW.ai.test(); BW.toast(`Connected! Claude says: ${esc(r)}`, '✅'); } catch (e) { BW.error(e); } return false; } },
-      { label: 'Save', kind: 'primary', onClick: () => { BW.ai.key = $('[data-key]', box).value; BW.ai.cap = BW.num($('[data-cap]', box).value); BW.toast('AI settings saved', '🤖'); if (onSave) onSave(); } },
+      { label: 'Remove key', kind: 'ghost', onClick: async () => { const sup = SUPPLIERS[who]; if (sup.keyless) { BW.toast('Ollama needs no key: there is nothing to remove.', '🖥️'); return false; } if (!(await BW.confirm(`Remove your ${esc(sup.name)} key from this computer? To switch it off completely, also delete it at ${esc(sup.console.replace('https://', ''))}.`, { ok: 'Remove it', danger: true }))) return false; BW.ai.setKey(who, ''); BW.toast('Key removed from this computer', '🔌'); if (onSave) onSave(); } },
+      { label: 'Test the connection', onClick: async () => { keep(); try { const r = await BW.ai.test(); BW.toast(`Connected. ${esc(SUPPLIERS[who].name)} says: ${esc(r)}`, '✅'); } catch (e) { BW.error(e); } return false; } },
+      { label: 'Save', kind: 'primary', onClick: () => { keep(); const cap = $('[data-cap]', box); if (cap) BW.ai.cap = BW.num(cap.value); BW.toast('AI settings saved', '🤖'); if (onSave) onSave(); } },
     ] });
   };
 
@@ -265,24 +426,36 @@
   // Olaf and Ivy the first time, and from AI settings. The same steps are on the website
   // (busy.com.ai/help/claude-key.html) for people who want to read them first.
   //   who: the expert's name; onDone(): called once the key works.
-  ai.setup = function ({ who = 'Your AI expert', onDone } = {}) {
+  // In the Mac and Windows app with an expert, the Claude Console opens in the Busy browser, with the steps beside it.
+  const inBusy = () => !!(window.BW_HOST && window.BW_HOST.dock && window.BW_HOST.web && BW.BROWSER && BW.BROWSER[BW.suite]);
+  ai.setup = function ({ who = 'Your AI expert', onDone, at } = {}) {
     const { $, esc } = BW;
     const open = (url) => BW.openUrl(url);
     const box = document.createElement('div');
     const best = MODELS[0], mid = MODELS[1];
-    const steps = [
+    // First: how the expert thinks. Three ways, in plain words; Busy looks at this computer and recommends one.
+    const pick = { t: `How should ${esc(who)} think?`, choose: true, b: `
+        <p>${esc(who)} thinks with an AI. Choose where it runs: you can switch any time in ⚙️ AI settings.</p>
+        <div class="model-cards ways" style="margin-top:14px">
+          <button type="button" data-pick="local"><b>🖥️ On this computer</b><small>Free and private: nothing leaves this computer.</small><small data-fit>Looking at this computer…</small></button>
+          <button type="button" data-pick="cloud"><b>🦙 Your Ollama account</b><small>Bigger models on Ollama's servers, through the free Ollama app.</small><small>No big download · about 10 minutes</small></button>
+          <button type="button" data-pick="anthropic"><b>✳️ Your Claude account</b><small>The best results. You pay Anthropic per use, often a few cents a job.</small><small>Step by step, about five minutes</small></button>
+        </div>
+        <p class="faint" data-fitnote style="margin-top:10px"></p>
+        ${BW.connectExpert ? `<p class="faint" style="margin-top:6px">Already use the Claude app? <button type="button" class="link" data-viaapp>${esc(who)} can work there too</button>, without a key. The work is then prepared in your Busy folder, not done in the Busy browser.</p>` : ''}` };
+    const steps = [pick,
       { t: `Connect ${esc(who)} to Claude`, b: `
         <p>${esc(who)} thinks with <b>Claude</b>, the AI made by Anthropic. You connect it with your own <b>API key</b>: a long password that lets this browser talk to Claude for you. It takes about five minutes, once.</p>
         <div class="idea" style="margin-top:14px"><span class="e">💡</span><div><b>Good to know</b><br>
           • A Claude chat subscription (Pro or Max) does <b>not</b> include API use. The API is a separate, pay-as-you-go account.<br>
           • You pay Anthropic directly, only for what you use. A typical conversation costs about <b>${usd(ai.perChat(mid))}</b> on Balanced or <b>${usd(ai.perChat(best))}</b> on Best quality (an estimate).<br>
-          • Your key stays <b>in this browser on this computer</b> and is only ever sent to Anthropic. Busy never sees it.</div></div>
+          • Your key stays <b>only on this computer</b> and is only ever sent to Anthropic. Busy never sees it.</div></div>
         <p style="margin-top:14px">You need: an email address and a payment card. Prefer to read it all first? <button type="button" class="link" data-web>The same guide on busy.com.ai</button>.</p>` },
       { t: '1 · Make a Claude Console account', b: `
-        <ol class="steps-list"><li>Open <b>console.anthropic.com</b> (the button below opens it in a new tab).</li>
+        <ol class="steps-list"><li>Open <b>console.anthropic.com</b>${inBusy() ? ' (the button below opens it in the Busy browser, with these steps beside it).' : ' (the button below opens it in a new tab).'}</li>
           <li>Sign up with your email or Google account, and confirm your email.</li>
           <li>If it asks what you’ll build, anything is fine: “personal use” is a good answer.</li></ol>
-        <p style="margin-top:14px"><button type="button" class="btn" data-console>↗ Open console.anthropic.com</button></p>
+        <p style="margin-top:14px"><button type="button" class="btn${inBusy() ? ' btn-primary' : ''}" data-console>${inBusy() ? '🌐 Open it in the Busy browser' : '↗ Open console.anthropic.com'}</button></p>
         <p class="faint" style="margin-top:10px">Already have an account? Sign in and go to the next step.</p>` },
       { t: '2 · Add a little credit', b: `
         <ol class="steps-list"><li>In the console, open <b>Settings → Billing</b> (it may be called <b>Plans &amp; Billing</b>).</li>
@@ -293,25 +466,58 @@
         <ol class="steps-list"><li>Open <b>Settings → API keys</b> and click <b>Create key</b>.</li>
           <li>Name it something you’ll recognise, like <b>Busy ${esc(who)}</b>.</li>
           <li><b>Copy the key now.</b> It starts with <code>sk-ant-</code> and is shown only once. Lost it? No problem: delete it and create a new one.</li></ol>
-        <div class="idea" style="margin-top:14px"><span class="e">🔒</span><div>Treat it like a password: don’t email it or put it in a shared document. Busy keeps it in this browser only, not in your folder.</div></div>` },
+        <div class="idea" style="margin-top:14px"><span class="e">🔒</span><div>Treat it like a password: don’t email it or put it in a shared document. Busy keeps it on this computer only, not in your folder.</div></div>` },
       { t: '4 · Paste it here', b: `
         <label class="field"><span>Your Claude API key</span><input class="in" type="password" data-key value="${esc(ai.key)}" placeholder="sk-ant-…" autocomplete="off"></label>
         <label class="field" style="margin-top:12px"><span>Monthly limit in Busy, in US dollars</span><input class="in" inputmode="decimal" data-cap value="${ai.cap || 10}"><em>Busy stops sending requests when you reach it. You can change it any time in AI settings.</em></label>
         <div data-result style="margin-top:14px"></div>`, test: true },
       { t: 'You’re connected 🎉', b: `
-        <p>Claude answered, so ${esc(who)} is ready. Your key is saved in this browser on this computer.</p>
+        <p>Claude answered, so ${esc(who)} is ready. Your key is saved only on this computer.</p>
         <ul class="steps-list" style="margin-top:12px"><li>On another computer, paste the same key again (or make a second key).</li>
           <li>Change the model or your monthly limit any time in <b>⚙️ AI settings</b>.</li>
           <li>See exactly what you spent at console.anthropic.com → Usage.</li></ul>` },
     ];
     const PASTE = steps.findIndex((s) => s.test), DONE = steps.length - 1;
-    let i = ai.ready() ? PASTE : 0, m; // a key already there: straight to testing it
+    // A Claude key already there, or back from the Busy browser with a key: straight to pasting and testing it.
+    let i = at === 'paste' || (ai.supplier.id === 'anthropic' && ai.ready()) ? PASTE : 0, m;
     const draw = () => {
       const s = steps[i];
       box.innerHTML = `<div class="setup-dots" aria-hidden="true">${steps.map((_, n) => `<i class="${n <= i ? 'on' : ''}"></i>`).join('')}</div><h3 style="margin:10px 0 12px">${s.t}</h3>${s.b}`;
-      const c = $('[data-console]', box); if (c) c.onclick = () => open('https://console.anthropic.com');
+      const c = $('[data-console]', box); if (c) c.onclick = () => {
+        if (!inBusy()) return open('https://console.anthropic.com');
+        try { sessionStorage.setItem('bw.connectGuide', JSON.stringify({ who, back: location.pathname.split('/').slice(-3).join('/') })); } catch (e) { /* no storage */ }
+        location.href = `${BW.root}${BW.BROWSER[BW.suite]}#go/${encodeURIComponent('https://console.anthropic.com')}`;
+      };
+      const fit = $('[data-fit]', box);
+      if (fit) {
+        const sys = window.BW_HOST && window.BW_HOST.system;
+        (sys ? sys().catch(() => ({})) : Promise.resolve({})).then((info) => {
+          const gb = info.memoryGB, mod = fitsHere(gb), note = $('[data-fitnote]', box), card = $('[data-pick="local"]', box);
+          if (!fit.isConnected) return;
+          if (!gb) { fit.textContent = 'Needs 16 GB of memory or more'; return; }
+          if (mod) { fit.textContent = `Recommended: this computer has ${gb} GB · ${mod.model}, a ${mod.size} GB download`; card.classList.add('best'); }
+          else { fit.textContent = `This computer has ${gb} GB of memory: too little`; card.disabled = true; if (note) note.textContent = 'On this computer needs 16 GB of memory or more. Your Ollama account or your Claude account work on any computer.'; }
+          // Too little room on the disk only matters while the model still has to be downloaded.
+          // A model Ollama already has needs no download, and no room on the disk.
+          const ol = window.BW_HOST && window.BW_HOST.ollama;
+          if (mod && ol && ol.status) {
+            ol.status().catch(() => ({})).then((st) => {
+              if (!fit.isConnected) return;
+              if ((st.models || []).some((n) => n === mod.id || n === mod.id + ':latest')) fit.textContent = `Recommended: this computer has ${gb} GB · ${mod.model}, already on this computer`;
+              else if (info.freeGB && info.freeGB < mod.size + 5) fit.textContent = `${gb} GB of memory, but only ${info.freeGB} GB free on the disk: ${mod.model} needs ${mod.size} GB`;
+            });
+          }
+        });
+      }
       const w = $('[data-web]', box); if (w) w.onclick = () => open(BW.siteUrl + '/claude-key.html');
       const k = $('[data-key]', box); if (k) setTimeout(() => k.focus(), 30);
+      const via = $('[data-viaapp]', box); if (via) via.onclick = () => { m.close(); setTimeout(() => BW.connectExpert(), 50); };
+      box.querySelectorAll('[data-pick]').forEach((b) => b.onclick = () => {
+        const who2 = b.dataset.pick;
+        if (who2 === 'anthropic') { if (BW.ai.supplier.id !== 'anthropic') BW.ai.model = ai.modelsOf('anthropic')[0].id; i++; draw(); return; }
+        m.close();
+        ai.setupLocal({ who, onDone, cloud: who2 === 'cloud' });
+      });
       foot();
     };
     const test = async () => {
@@ -331,11 +537,145 @@
       const f = $('.modal-foot', m.el); f.innerHTML = '';
       const btn = (label, kind, fn) => { const b = document.createElement('button'); b.className = 'btn' + (kind ? ' btn-' + kind : ''); b.textContent = label; b.onclick = fn; f.append(b); };
       if (i > 0 && i < DONE) btn('Back', 'ghost', () => { i--; draw(); });
-      if (i < PASTE) btn(i === 0 ? 'Let’s start' : 'Done, next', 'primary', () => { i++; draw(); });
+      if (i < PASTE && !steps[i].choose) btn(i === 1 ? 'Let’s start' : 'Done, next', 'primary', () => { i++; draw(); });
       if (i === PASTE) btn('Test and save', 'primary', test);
       if (i === DONE) btn('Done', 'primary', () => m.close());
     };
-    m = BW.modal({ title: '🔌 Connect to Claude', body: box, wide: true });
+    m = BW.modal({ title: '🔌 Connect AI', body: box, wide: true });
+    draw();
+  };
+
+  // Connecting Claude in the Busy browser: the console is open there, and these steps sit beside it (the Browser page,
+  // shared/busy-browser.js, shows this card and binds it). Only in an edition with an expert: this file is not in a free app.
+  const guide = () => { try { return JSON.parse(sessionStorage.getItem('bw.connectGuide') || 'null'); } catch (e) { return null; } };
+  const endGuide = () => { try { sessionStorage.setItem('bw.connectGuide', ''); } catch (e) { /* no storage */ } };
+  ai.connectCard = {
+    html(url) {
+      const { esc } = BW, g = guide();
+      let host = ''; try { host = new URL(url).host; } catch (e) { /* no page */ }
+      if (!g || !/(^|\.)(anthropic|claude)\.com$/.test(host)) return '';
+      return `<div class="card bconnect"><h3>🔌 ${esc(BW.t('Connect'))} ${esc(g.who || '')} ${esc(BW.t('to Claude'))}</h3>
+      <ol class="steps-list"><li>${esc(BW.t('Sign up or sign in. You type your password yourself: Busy never sees it.'))}</li>
+        <li>${esc(BW.t('Settings, then Billing: add a card and a little credit, about $5. You type the card number yourself.'))}</li>
+        <li>${esc(BW.t('Settings, then API keys: Create key, name it'))} <b>Busy ${esc(g.who || '')}</b>, ${esc(BW.t('and copy it.'))}</li></ol>
+      <div class="jobs"><button type="button" class="btn btn-primary" data-connback>🔑 ${esc(BW.t('I have my key: paste it'))}</button><button type="button" class="btn btn-ghost" data-connstop>${esc(BW.t('Not now'))}</button></div></div>`;
+    },
+    bind(side) {
+      const kb = BW.$('[data-connback]', side), ks = BW.$('[data-connstop]', side), g = guide();
+      if (kb && g) kb.onclick = () => { endGuide(); location.href = `${BW.root}${g.back || ''}#connect`; };
+      if (ks) ks.onclick = () => { endGuide(); const c = BW.$('.bconnect', side); if (c) c.hidden = true; };
+    },
+  };
+
+  // The Ollama guide: what it is, install it, download the model, test it. In the Mac and Windows app, Busy checks
+  // Ollama and downloads the model itself (window.BW_HOST.ollama); elsewhere the person types one command.
+  ai.setupLocal = async function ({ who = 'your AI expert', onDone, cloud = false } = {}) {
+    const { $, esc } = BW;
+    const host = window.BW_HOST && window.BW_HOST.ollama;
+    const info = window.BW_HOST && window.BW_HOST.system ? await window.BW_HOST.system().catch(() => ({})) : {};
+    const mod = cloud ? MODELS.find((x) => x.cloud) : fitsHere(info.memoryGB) || MODELS.find((x) => x.supplier === 'local' && !x.cloud && x.memory === 16);
+    const gb = (n) => (n / 1e9).toFixed(1);
+    const box = document.createElement('div');
+    const steps = [
+      cloud ? { t: 'Use your Ollama account', b: `
+        <p>With <b>Ollama</b>, a free app, ${esc(who)} can use big AI models that run on Ollama's servers, signed in with your own Ollama account.</p>
+        <div class="idea" style="margin-top:14px"><span class="e">💡</span><div><b>Good to know</b><br>
+          • No big download, and any computer will do.<br>
+          • What ${esc(who)} reads and writes goes to Ollama's servers to be answered, like with Claude.<br>
+          • Ollama decides what an account includes: see ollama.com for its plans and limits.<br>
+          • The model is <b>${esc(mod.model)}</b>.</div></div>` } : { t: 'Run the AI on this computer', b: `
+        <p>With <b>Ollama</b>, a free app, the AI runs on your own computer instead of at an AI company.</p>
+        <div class="idea" style="margin-top:14px"><span class="e">💡</span><div><b>Good to know</b><br>
+          • <b>Free</b>: no account, no API key, no bill.<br>
+          • <b>Private</b>: nothing you type or show ${esc(who)} leaves this computer.<br>
+          • ${info.memoryGB ? `This computer has <b>${info.memoryGB} GB of memory</b>, so Busy picked <b>${esc(mod.model)}</b>.` : `It needs a recent computer with <b>at least ${mod.memory} GB of memory</b>: a Mac with an Apple chip, or a Windows PC with a strong graphics card. To check on a Mac: Apple menu → About This Mac.`}<br>
+          • The AI model is a <b>${mod.size} GB download</b>, once. Answers can be slower than with Claude, and for the hardest jobs Claude is still the best.</div></div>` },
+      { t: '1 · Install Ollama', b: `
+        <ol class="steps-list"><li>Open <b>ollama.com/download</b> (the button below opens it).</li>
+          <li>Download Ollama for your computer and install it like any other app.</li>
+          <li>Open Ollama once. On a Mac a small llama appears in the menu bar at the top of the screen; on Windows, next to the clock.</li></ol>
+        <p style="margin-top:14px"><button type="button" class="btn" data-dl>↗ Open ollama.com/download</button></p>
+        <p class="faint" style="margin-top:10px">Already have Ollama? Make sure it is open, then go to the next step.</p>` },
+      cloud ? { t: '2 · Sign in to Ollama', check: true, b: `
+        <ol class="steps-list"><li>Click the llama in the menu bar (Mac) or next to the clock (Windows) and open <b>Settings</b>.</li>
+          <li>Choose <b>Sign in</b> and sign in with your Ollama account, or make one. You type your password yourself, on ollama.com.</li>
+          <li>Come back here: Busy checks it and says hello to ${esc(mod.model)}.</li></ol>
+        <div data-state style="margin-top:14px"></div>` } : { t: '2 · Download the AI model', check: true, b: `
+        <p>The model is <b>${esc(mod.model)}</b>: free, and it passed all our tests. It works the tools, reads pictures and works in the Busy browser. ${host ? 'Busy downloads it into Ollama for you.' : ''}</p>
+        <div data-state style="margin-top:14px"></div>` },
+      { t: 'You’re set up 🎉', b: `
+        <p>${esc(mod.model)} answered${cloud ? ' on your Ollama account' : ' on this computer'}, so ${esc(who)} is ready${cloud ? '' : ': free and private'}.</p>
+        <ul class="steps-list" style="margin-top:12px"><li>Keep the <b>Ollama app open</b> while you work. It starts with your computer, unless you turned that off.</li>
+          <li>The first answer after a break takes a little longer, while the model loads.</li>
+          <li>To switch between this computer, Ollama and Claude, click the line under your expert’s name in the menu.</li></ul>` },
+    ];
+    const CHECK = 2, DONE = steps.length - 1;
+    let i = 0, m, pulling = false;
+    const say = (html) => { const el = $('[data-state]', box); if (el) el.innerHTML = html; };
+    const tip = (title, more, button) => say(`<div class="idea"><span class="e">🤔</span><div><b>${title}</b>${more ? '<br>' + more : ''}${button ? `<p style="margin-top:10px"><button type="button" class="btn" data-again>${button}</button></p>` : ''}</div></div>`);
+    const wire = () => { const a = $('[data-again]', box); if (a) a.onclick = check; const d = $('[data-pull]', box); if (d) d.onclick = pull; const t = $('[data-try]', box); if (t) t.onclick = test; };
+    const test = async () => {
+      say(`<p class="faint">⏳ Saying hello to ${esc(mod.model)}… The first time can take up to a minute while it loads.</p>`);
+      BW.ai.model = mod.id; ai.setLocalReady(mod.id);
+      try { await ai.test(); i = DONE; draw(); if (onDone) onDone(); }
+      catch (e) {
+        ai.setLocalReady('');
+        const msg = String((e && e.message) || e);
+        if (cloud && /401|unauthori|sign ?in|forbidden/i.test(msg)) tip('Ollama says you are not signed in yet.', 'Sign in in the Ollama app (step 2), then check again.', 'Check again');
+        else tip(esc(msg), '', 'Check again');
+        wire();
+      }
+    };
+    const pull = async () => {
+      if (pulling) return; pulling = true;
+      say(`<p>⬇️ <b>Downloading ${esc(mod.model)}</b>. This can take 10 to 60 minutes, depending on your internet. You can keep working; leave this window open.</p><progress data-bar max="100" value="0" style="width:100%;margin-top:10px"></progress><p class="faint" data-gb style="margin-top:6px"></p>`);
+      try {
+        await host.pull(mod.id, (p) => {
+          const bar = $('[data-bar]', box), txt = $('[data-gb]', box);
+          if (!bar || !p.total || p.total < 1e8) return; // the big part is the model itself; small parts flash by
+          bar.value = Math.floor(100 * p.completed / p.total);
+          if (txt) txt.textContent = `${gb(p.completed)} of ${gb(p.total)} GB`;
+        });
+        pulling = false; test();
+      } catch (e) {
+        pulling = false;
+        const msg = String((e && e.message) || e);
+        if (/OLLAMA_NOT_RUNNING/.test(msg)) tip('Ollama stopped running.', 'Open the Ollama app again, then continue: the download picks up where it stopped.', 'Check again');
+        else if (/newer version/i.test(msg)) tip('Your Ollama is too old for this model.', 'Update Ollama (in its menu, or download it again from ollama.com), then continue.', 'Check again');
+        else if (/space|disk/i.test(msg)) tip(`Not enough free space on this computer.`, `The model needs about ${mod.size} GB. Free up some space, then continue.`, 'Check again');
+        else tip(esc(msg), 'Check your internet connection, then continue: the download picks up where it stopped.', 'Check again');
+        wire();
+      }
+    };
+    async function check() {
+      if (!host) { // a plain browser: no way to look at Ollama from here, so one command does the download
+        say(`<ol class="steps-list"><li>Open <b>Terminal</b> (Mac) or <b>PowerShell</b> (Windows).</li><li>Type <code>ollama pull ${esc(mod.id)}</code> and press Enter. Wait until it says <b>success</b>.</li></ol><p style="margin-top:12px"><button type="button" class="btn btn-primary" data-try>Test it</button></p>`);
+        return wire();
+      }
+      say('<p class="faint">⏳ Looking for Ollama on this computer…</p>');
+      const st = await host.status().catch(() => ({ running: false, models: [] }));
+      if (!st.running) { tip('Ollama is not running on this computer.', 'Install it in the previous step, or open the Ollama app if it is already installed. Wait a few seconds, then check again.', 'Check again'); return wire(); }
+      if (st.models.includes(mod.id)) return test();
+      // An account model is only a name to add (a few kilobytes), then a hello.
+      if (cloud) { say(`<p class="faint">⏳ Adding ${esc(mod.model)} to Ollama…</p>`); try { await host.pull(mod.id, () => {}); } catch (e) { /* the hello says what is wrong */ } return test(); }
+      say(`<p>✅ Ollama is running. The model is not on this computer yet.</p><p style="margin-top:12px"><button type="button" class="btn btn-primary" data-pull>⬇️ Download ${esc(mod.model)} (${mod.size} GB)</button></p>`);
+      wire();
+    }
+    const draw = () => {
+      const s = steps[i];
+      box.innerHTML = `<div class="setup-dots" aria-hidden="true">${steps.map((_, n) => `<i class="${n <= i ? 'on' : ''}"></i>`).join('')}</div><h3 style="margin:10px 0 12px">${s.t}</h3>${s.b}`;
+      const d = $('[data-dl]', box); if (d) d.onclick = () => BW.openUrl('https://ollama.com/download');
+      foot();
+      if (s.check) check();
+    };
+    const foot = () => {
+      const f = $('.modal-foot', m.el); f.innerHTML = '';
+      const btn = (label, kind, fn) => { const b = document.createElement('button'); b.className = 'btn' + (kind ? ' btn-' + kind : ''); b.textContent = label; b.onclick = fn; f.append(b); };
+      if (i > 0 && i < DONE) btn('Back', 'ghost', () => { if (!pulling) { i--; draw(); } });
+      if (i < CHECK) btn(i === 0 ? 'Let’s start' : 'Done, next', 'primary', () => { i++; draw(); });
+      if (i === DONE) btn('Done', 'primary', () => m.close());
+    };
+    m = BW.modal({ title: cloud ? '🦙 Your Ollama account' : '🖥️ Ollama on this computer', body: box, wide: true });
     draw();
   };
 })();

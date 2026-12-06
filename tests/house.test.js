@@ -263,3 +263,30 @@ test('"Drop here" is made once in folder mode, on whichever Home page opens firs
   await other.house.ensureDrop();
   assert.deepEqual(seen, [], 'not in try-out or browser mode');
 });
+
+/* The Home pages are drawn and clicked in a real browser, so a helper that was renamed or never written shows only when
+   its button is pressed ("Done" on the energy card called one). This reads each page script and checks that every plain
+   call, name(...), is to something the script declares or the browser has. */
+test('the Home pages and tools call no function that does not exist', () => {
+  const fs = require('node:fs'), path = require('node:path');
+  const APP = path.join(__dirname, '..', 'app');
+  const KNOWN = new Set(('if for while switch catch return typeof function await async new delete void in of do else try throw case super '
+    + 'String Number Boolean Array Object Promise Math JSON Date RegExp Set Map Error Blob File FileReader URL Intl Symbol parseInt parseFloat isFinite isNaN '
+    + 'setTimeout clearTimeout setInterval clearInterval requestAnimationFrame matchMedia addEventListener removeEventListener encodeURIComponent decodeURIComponent '
+    + 'structuredClone DOMException AbortController MutationObserver URLSearchParams getComputedStyle scrollTo scrollBy '
+    + 'var repeat minmax').split(' ')); // the last three are CSS, inside style="..."
+  const names = (text) => [...text.matchAll(/[A-Za-z_$][\w$]*/g)].map((m) => m[0]);
+  const files = ['home-suite.js', 'part-house.js', 'part-household.js', 'part-tax.js'].concat(['papers', 'contracts', 'upkeep', 'inventory', 'letters', 'moving', 'binder', 'costs'].map((a) => `apps/${a}/app.js`));
+  for (const f of files) {
+    const src = fs.readFileSync(path.join(APP, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/(^|[^:\\])\/\/.*$/gm, '$1');
+    const declared = new Set();
+    for (const m of src.matchAll(/\b(?:const|let|var|function|class)\s+([A-Za-z_$][\w$]*)/g)) declared.add(m[1]);
+    for (const m of src.matchAll(/\b(?:const|let|var)\s+(\{[^=]*?\}|\[[^=]*?\])\s*=/g)) names(m[1]).forEach((n) => declared.add(n));
+    for (const m of src.matchAll(/(?:const|let|var)\s+[^;]*?;/g)) for (const n of m[0].matchAll(/,\s*([A-Za-z_$][\w$]*)\s*=/g)) declared.add(n[1]);
+    for (const m of src.matchAll(/\(([^()]*)\)\s*=>/g)) names(m[1]).forEach((n) => declared.add(n));
+    for (const m of src.matchAll(/\b([A-Za-z_$][\w$]*)\s*=>/g)) declared.add(m[1]);
+    for (const m of src.matchAll(/function\s*[\w$]*\s*\(([^)]*)\)/g)) names(m[1]).forEach((n) => declared.add(n));
+    const unknown = [...new Set([...src.matchAll(/(^|[^.\w$'"`’])([A-Za-z_$][\w$]*)\(/g)].map((m) => m[2]).filter((n) => !declared.has(n) && !KNOWN.has(n)))];
+    assert.deepEqual(unknown, [], `${f} calls ${unknown.join(', ')}`);
+  }
+});

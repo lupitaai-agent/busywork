@@ -30,6 +30,7 @@
     { id: 'stock', name: 'Stock Keeper', emoji: '📦', color: 'sun', ready: true, tagline: 'Know what is on the shelf before it runs out.' },
     { id: 'marketing', name: 'Marketing Studio', emoji: '📣', color: 'pink', ready: true, tagline: 'Do your own marketing, the way brands really grow.' },
     { id: 'olaf', name: 'Olaf', emoji: '🧭', color: 'grape', ready: true, tagline: 'Your AI expert for marketing and projects: a plan, a weekly check-in, and the work done with you.', addon: true },
+    { id: 'setup', name: 'Set-up Guides', emoji: '🔧', color: 'teal', ready: true, tagline: 'Analytics, Search Console and more, step by step, with a check after each step.' },
     { id: 'projects', name: 'Project Planner', emoji: '🗓️', color: 'sky', ready: true, tagline: 'Milestones, a timeline and who does what, for every project.' },
     { id: 'team', name: 'Team Mode', emoji: '👥', color: 'mint', ready: false, tagline: 'Share one business folder with your team and see who did what.' },
   ].map((a) => Object.assign({ suite: 'business' }, a)).concat([
@@ -100,7 +101,7 @@
     business: [
       { id: 'today', emoji: '☀️', name: 'Today', href: 'index.html' },
       { id: 'brand', emoji: '🧭', name: 'Brand Strategy', href: 'brand.html', tools: ['brand'] },
-      { id: 'marketing', emoji: '📣', name: 'Marketing', href: 'apps/marketing/index.html', tools: ['marketing'] },
+      { id: 'marketing', emoji: '📣', name: 'Marketing', href: 'apps/marketing/index.html', tools: ['marketing', 'setup'] },
       { id: 'operations', emoji: '🧰', name: 'Operations', href: 'operations.html', tools: ['invoices', 'clients', 'time', 'expenses', 'money', 'projects', 'board', 'docs', 'subscriptions', 'trips', 'stock'] },
     ],
     growth: [
@@ -132,6 +133,10 @@
       { id: 'week', emoji: '🛒', name: 'Week & pantry', href: 'apps/plan/index.html', tools: ['plan', 'pantry'] },
     ],
   };
+  // The Busy browser (shared/busy-browser.js): its page in each suite that has one, shown in the rail under the parts.
+  BW.BROWSER = { business: 'browser.html', growth: 'growth-browser.html', house: 'home-browser.html', rentals: 'rentals-browser.html', kitchen: 'kitchen-browser.html' };
+  // The brain games, inside the desktop apps (assemble.py puts them in and sets this); not on the web, where the site has them.
+  BW.GAMES = '';
   BW.parts = () => BW.PARTS[BW.suite] || [];
   BW.partOf = (appId) => BW.parts().find((p) => (p.tools || []).includes(appId)) || null;
   // Each suite's expert (the paid version), for the card at the foot of the rail.
@@ -139,9 +144,9 @@
     business: { id: 'olaf', name: 'Olaf', emoji: '🧭', role: 'Your brand consultant', free: 'He can do these for you.', page: '/business/olaf.html' },
     growth: { id: 'ivy', name: 'Ivy', emoji: '🌿', role: 'Your career coach', free: 'She finds the words for you.', page: '/growth/#ivy' },
     house: { id: 'juno', name: 'Juno', emoji: '🏡', role: 'Your household assistant', free: 'She reads the post for you.', page: '/home/#juno' },
-    rentals: { id: 'wren', name: 'Wren', emoji: '🔑', role: 'Your property manager', free: 'Wren reads the tenancy and keeps the year.', page: '/rentals/#wren', pic: false },
+    rentals: { id: 'wren', name: 'Wren', emoji: '🔑', role: 'Your property manager', free: 'Wren reads the tenancy and keeps the year.', page: '/rentals/#wren' },
     // Sal, a man, in sun yellow (owner, 18 November 2026: kitchen/DECISIONS-2026-11-18.md).
-    kitchen: { id: 'sal', name: 'Sal', emoji: '🧂', role: 'Your chef', free: 'He cooks with what you have.', page: '/kitchen/index.html#chef', pic: false },
+    kitchen: { id: 'sal', name: 'Sal', emoji: '🧂', role: 'Your chef', free: 'He cooks with what you have.', page: '/kitchen/index.html#chef' },
   };
   const tod = () => { const h = new Date().getHours(); return h >= 5 && h < 11 ? '-morning' : h >= 11 && h < 17 ? '' : '-evening'; };
   // The season as on the website's places (shared/scene.js, the same rule): '' in summer, else '-spring', '-autumn' or
@@ -796,9 +801,10 @@
   }
 
   // actions: [{ label, kind: 'primary'|'ghost'|..., onClick(close) }]; returning false keeps it open.
+  let modalN = 0;
   BW.modal = ({ title, body, actions = [], wide, onClose }) => {
-    const wrap = BW.html(`<div class="modal-wrap"><div class="modal card ${wide ? 'wide' : ''}" role="dialog" aria-modal="true">
-      <div class="modal-head"><h2>${title}</h2><button class="icon-btn" data-close aria-label="Close">✕</button></div>
+    const wrap = BW.html(`<div class="modal-wrap"><div class="modal card ${wide ? 'wide' : ''}" role="dialog" aria-modal="true" aria-labelledby="modal-title-${++modalN}">
+      <div class="modal-head"><h2 id="modal-title-${modalN}">${title}</h2><button class="icon-btn" data-close aria-label="Close">✕</button></div>
       <div class="modal-body"></div><div class="modal-foot"></div></div></div>`);
     const bodyEl = BW.$('.modal-body', wrap);
     if (typeof body === 'string') bodyEl.innerHTML = body; else if (body) bodyEl.append(body);
@@ -807,13 +813,23 @@
     untrap = trapClose(wrap, close);
     BW.$('[data-close]', wrap).onclick = close;
     const foot = BW.$('.modal-foot', wrap);
+    // One answer at a time: a second click while the first is still saving (a double click on Save, a slow drive)
+    // does nothing, so a payment or a record is never made twice.
+    let busy = false;
     for (const a of actions) {
       const b = BW.html(`<button class="btn ${a.kind ? 'btn-' + a.kind : ''}">${a.label}</button>`);
-      b.onclick = async () => { const keep = a.onClick ? await a.onClick(close) : undefined; if (keep !== false) close(); };
+      b.onclick = async () => {
+        if (busy) return;
+        busy = true;
+        let keep;
+        try { keep = a.onClick ? await a.onClick(close) : undefined; } finally { busy = false; }
+        if (keep !== false) close();
+      };
       foot.append(b);
     }
     document.body.append(wrap);
-    const f = BW.$('input, textarea, select', bodyEl) || BW.$('.btn-primary', foot);
+    // Focus moves into the dialog: its first field, its main button, else its first button (never the page behind it).
+    const f = BW.$('input, textarea, select', bodyEl) || BW.$('.btn-primary', foot) || BW.$('.modal-body button, .modal-foot button', wrap) || BW.$('[data-close]', wrap);
     if (f) setTimeout(() => f.focus(), 50);
     return { el: wrap, body: bodyEl, close };
   };
@@ -979,7 +995,7 @@
   ];
   // Busy Growth asks about the person, not a business.
   const GROWTH_STEPS = [
-    { emoji: '👋', title: 'Hi! What should we call you?', sub: 'Busy Growth is your own place to learn, keep track of what you can do, and land what’s next.', fields: [
+    { emoji: '👋', title: 'Hi. What should we call you?', sub: 'Busy Growth is your own place to learn, keep track of what you can do, and land what’s next.', fields: [
       { k: 'ownerName', label: 'Your name', ph: 'e.g. Sam Jansen', required: true },
       { k: 'headline', label: 'What you do now', ph: 'e.g. Marketing coordinator at a bakery chain', hint: 'Or “Student”, “Between jobs”, anything that fits.' },
     ] },
@@ -997,7 +1013,7 @@
   ]);
   // Busy Home asks about the household: who lives there and the address letters go out from.
   const HOUSE_STEPS = [
-    { emoji: '🏡', title: 'Hi! Whose home is this?', sub: 'Busy Home keeps your household paperwork in one place: documents, contracts, upkeep and letters.', fields: [
+    { emoji: '🏡', title: 'Hi. Whose home is this?', sub: 'Busy Home keeps your household paperwork in one place: documents, contracts, upkeep and letters.', fields: [
       { k: 'ownerName', label: 'Your name', ph: 'e.g. Sam Jansen', required: true, hint: 'Letters are signed with it.' },
       { k: 'household', label: 'Who else lives there?', ph: 'e.g. Noor, Mila (8), Biscuit the dog', hint: 'Optional. Handy for sorting documents by person.' },
     ] },
@@ -1012,7 +1028,7 @@
   const HOUSE_DETAILS = HOUSE_STEPS[0].fields.concat(HOUSE_STEPS[1].fields, [{ k: 'phone', label: 'Phone', ph: '+31 6 1234 5678' }, CURRENCY_FIELD]);
   // Busy Rentals asks who the landlord is, the country whose rules apply, and where letters go out from.
   const RENTALS_STEPS = [
-    { emoji: '🔑', title: 'Hi! Who lets the home?', sub: 'Busy Rentals keeps every date, certificate, deposit and payment of the homes you let, with your country’s landlord year built in.', fields: [
+    { emoji: '🔑', title: 'Hi. Who lets the home?', sub: 'Busy Rentals keeps every date, certificate, deposit and payment of the homes you let, with your country’s landlord year built in.', fields: [
       { k: 'ownerName', label: 'Your name', ph: 'e.g. Sam Jansen', required: true, hint: 'Letters to tenants are signed with it.' },
       { k: 'country', label: 'Which country’s rules?', type: 'chips', options: [['england', 'England'], ['nl', 'Nederland'], ['de', 'Deutschland'], ['other', 'Another country']], hint: 'Busy knows the landlord’s year in these three. Elsewhere it keeps your homes, rent, deposits, costs and letters, without country dates.' },
     ] },
@@ -1033,7 +1049,7 @@
       { k: 'kitchenName', label: 'Your household’s name', ph: 'e.g. The Jansens', hint: 'Leave it empty and it is “Our kitchen”.' },
       { k: 'kitchenPeople', label: 'How many usually eat?', type: 'chips', options: [[1, '1'], [2, '2'], [3, '3'], [4, '4'], [5, '5'], [6, '6 or more']] },
     ] },
-    { emoji: '🥗', title: 'Anything to keep in mind?', sub: 'Skip what does not apply. You can change it any time with the ⚙️ button at the top.', fields: [
+    { emoji: '🥗', title: 'Anything to keep in mind?', sub: 'Skip what does not apply. You can change it any time with the ⚙️ button in the menu.', fields: [
       { k: 'kitchenAllergies', label: 'Allergies and diets', ph: 'e.g. no nuts, one vegetarian', span: 2, hint: 'Always check the labels of what you buy.' },
       { k: 'kitchenGear', label: 'What is in your kitchen', type: 'toggles', options: [['oven', 'An oven', '🔥'], ['airfryer', 'An air fryer', '🌀'], ['onepot', 'One pot only', '🍲']], hint: 'Without an oven, dishes that are baked or roasted step aside. Busy guesses this from each dish’s kind.' },
     ] },
@@ -1169,7 +1185,9 @@
     return ob;
   }
 
-  function runWizard(steps = BW.suite === 'growth' ? GROWTH_STEPS : BW.suite === 'house' ? HOUSE_STEPS : BW.suite === 'rentals' ? RENTALS_STEPS : BW.suite === 'kitchen' ? KITCHEN_STEPS : STEPS) {
+  // Business asks two things at the start (name, look); the contact, official and payment details are asked where
+  // they are first needed (the invoice shows "＋ Add your address" and "＋ Add your bank details"; Today reminds).
+  function runWizard(steps = BW.suite === 'growth' ? GROWTH_STEPS : BW.suite === 'house' ? HOUSE_STEPS : BW.suite === 'rentals' ? RENTALS_STEPS : BW.suite === 'kitchen' ? KITCHEN_STEPS : STEPS.slice(0, 2)) {
     return new Promise((resolve) => {
       const data = Object.assign({}, BW.settings, BW.suite === 'business' ? {} : { suite: BW.suite });
       if (BW.suite === 'kitchen') kitchenUnpack(data);
@@ -1181,11 +1199,11 @@
         const st = steps[i] || {};
         card.innerHTML = done && BW.suite === 'kitchen'
           ? `<div style="text-align:center"><div class="ob-emoji">🎉</div><h1>Your kitchen is ready.</h1>
-             <p class="sub">Change any of this with the ⚙️ button at the top.</p>
+             <p class="sub">Change any of this with the ⚙️ button in the menu.</p>
              <button class="btn btn-primary btn-big" data-go>Let's go →</button></div>`
           : done
-          ? `<div style="text-align:center"><div class="ob-emoji">🎉</div><h1>You're all set, ${BW.esc((data.ownerName || '').split(' ')[0] || data.businessName)}!</h1>
-             <p class="sub">Your ${BW.suite === 'business' ? 'business details are' : 'details are'} saved. Change them any time with the ⚙️ button at the top.</p>
+          ? `<div style="text-align:center"><div class="ob-emoji">🎉</div><h1>You're all set, ${BW.esc((data.ownerName || '').split(' ')[0] || data.businessName)}.</h1>
+             <p class="sub">Your ${BW.suite === 'business' ? 'business details are' : 'details are'} saved. Change them any time with the ⚙️ button in the menu.</p>
              <button class="btn btn-primary btn-big" data-go>Let's go →</button></div>`
           : `<div class="dots">${steps.map((_, n) => `<i class="${n === i ? 'on' : n < i ? 'done' : ''}"></i>`).join('')}</div>
              <div class="ob-emoji">${st.emoji}</div><h1>${st.title}</h1><p class="sub">${st.sub}</p>
@@ -1297,22 +1315,74 @@
   }
 
   // ---------- connecting storage ----------
+  // How to keep the folder on a shared or cloud drive: the same files on every computer and for the whole team,
+  // while each person runs Busy on their own device. One window for every app; opened from the welcome card and
+  // from the folder menu. Each service has its own steps; they only need doing once per computer.
+  const DRIVES = [
+    { id: 'google', name: 'Google Drive', steps: [
+      'Download and install <b>Google Drive for desktop</b> from google.com/drive/download and sign in with the Google account that has the shared folder.',
+      'Make the folder available on this computer: in Drive for desktop’s settings choose <b>Mirror files</b>, or right-click the folder and choose <b>Offline access → Available offline</b>. Busy then always has the latest files, also without internet.',
+      'Shared drives of your organisation appear by themselves under <b>Shared drives</b>. A folder someone <b>shared with you</b> does not: in Google Drive on the web, right-click it and choose <b>Organise → Add shortcut</b> to put it in My Drive.',
+      'In Busy, choose that folder. On a Mac it is under <b>Google Drive</b> in the Finder sidebar; on Windows, look for <b>Google Drive (G:)</b>.'] },
+    { id: 'onedrive', name: 'OneDrive or SharePoint', steps: [
+      'OneDrive is built into Windows; on a Mac, install it from the App Store. Sign in with your work or personal Microsoft account.',
+      '<b>SharePoint or Teams</b>: open the folder in your browser and click <b>Add shortcut to My files</b>. It then appears in OneDrive on every computer.',
+      'Right-click the folder and choose <b>Always keep on this device</b>, so Busy never waits for a file to download.',
+      'In Busy, choose that folder inside OneDrive.'] },
+    { id: 'dropbox', name: 'Dropbox', steps: [
+      'Install the Dropbox app and sign in. A folder shared with you: accept the invitation so it appears in your Dropbox.',
+      'Right-click the folder and choose <b>Make available offline</b>.',
+      'In Busy, choose that folder inside Dropbox.'] },
+    { id: 'icloud', name: 'iCloud Drive', steps: [
+      'On a Mac, iCloud Drive is built in (System Settings → your name → iCloud). On Windows, install iCloud for Windows.',
+      'To share with someone: right-click the folder in iCloud Drive and choose <b>Share → Collaborate</b>.',
+      'Right-click the folder and choose <b>Keep Downloaded</b>.',
+      'In Busy, choose that folder inside iCloud Drive.'] },
+    { id: 'server', name: 'An office server or network drive', steps: [
+      'Mac: in the Finder choose <b>Go → Connect to Server</b> and enter the address your IT person gave you. Windows: in File Explorer choose <b>This PC → Map network drive</b>.',
+      'Tick <b>Reconnect at sign-in</b> (Windows) or add it to your login items (Mac), so it is there every morning.',
+      'In Busy, choose the folder on that drive. Busy only works while the computer can reach the server.'] },
+  ];
+  BW.sharedFolderHelp = function () {
+    const box = BW.html(`<div>
+      <p>Keep your Busy folder on a shared drive and everyone uses the same files: on your laptop, at the office, and for your team. Each person installs Busy on their own computer and chooses the same folder.</p>
+      <div class="model-cards" style="margin:14px 0">${DRIVES.map((d) => `<button type="button" data-drive="${d.id}" aria-pressed="${d.id === 'google'}"><b>${d.name}</b></button>`).join('')}</div>
+      <div data-steps></div>
+      <div class="idea" style="margin-top:14px"><span class="e">💡</span><div><b>Good to know</b><br>
+        • Busy saves normal files, so the drive syncs them like any other file. Busy reads them again each time you come back to it.<br>
+        • Work on one computer at a time where you can. When two people change the same list at the same moment, the last save wins.<br>
+        • Give the drive a moment to sync before you switch computers, for example after a lot of changes.<br>
+        • Everyone with access to the folder sees everything in it. Share it only with people who should.<br>
+        • Busy keeps a copy in <b>backups/</b> every day, in the same folder.</div></div>
+    </div>`);
+    const show = (id) => {
+      const d = DRIVES.find((x) => x.id === id);
+      BW.$$('[data-drive]', box).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.drive === id)));
+      BW.$('[data-steps]', box).innerHTML = `<h3 style="margin:4px 0 10px">${d.name}</h3><ol class="steps-list">${d.steps.map((x) => `<li>${x}</li>`).join('')}</ol>`;
+    };
+    BW.$$('[data-drive]', box).forEach((b) => { b.onclick = () => show(b.dataset.drive); });
+    show('google');
+    BW.modal({ title: '👥 Use a shared folder', body: box, wide: true, actions: [{ label: 'Close', kind: 'primary' }] });
+  };
+
   async function welcome() {
     // The paid edition says where the expert's requests go; the free download has no AI to mention.
     const expertHere = BW.ivyLibrary || BW.junoLibrary || BW.wrenLibrary || BW.salLibrary || await BW.olafInstalled();
     return new Promise((resolve) => {
       const ob = overlay(`<div class="ob-card card wide">
         <div class="ob-emoji">👋</div>
-        <h1>Hi! Where should your ${suite().noun} live?</h1>
-        <p class="sub">Busy saves everything as normal files in a folder you choose, so it’s yours: easy to back up, never lost when a browser is cleared.</p>
+        <h1>Welcome to Busy. Where shall we keep your ${suite().noun}?</h1>
+        <p class="sub">Busy keeps everything as ordinary files in a folder you choose. It stays yours: easy to back up, and safe when a browser is cleared.</p>
         ${BW.canUseFolders ? `<div class="options" style="grid-template-columns:1fr">
           <button class="option" data-folder>
             <span class="emo">📁</span><b>Choose a folder for my ${suite().noun}</b>
             <p>Make a new folder like <b>“${suite().folder}”</b>. <br>Tip: put it inside Google Drive, Dropbox, OneDrive or iCloud Drive and it backs up and syncs by itself.</p>
           </button>
-        </div>` : `<div class="idea"><span class="e">🧭</span><div><b>Open Busy in Chrome or Edge.</b> This browser can't save to a folder on your computer, and Busy keeps your business in files, not inside a browser where clearing your history would delete it. Chrome and Edge are free for Mac and Windows: open the same <b>index.html</b> in one of them.</div></div>`}
-        <div class="privacy-note"><span>🔒</span><span><b>Private by design.</b> There's no account and no server, and nothing you type is sent to us.${expertHere ? ' Your AI expert sends only what you ask it to Anthropic, the maker of Claude, with your own key.' : ''}</span></div>
+        </div>
+        <p style="margin-top:12px"><button type="button" class="link" data-shared>👥 Working with a team, or on more than one computer? How to use a shared drive</button></p>` : `<div class="idea"><span class="e">🧭</span><div><b>Open Busy in Chrome or Edge.</b> This browser can't save to a folder on your computer, and Busy keeps your business in files, not inside a browser where clearing your history would delete it. Chrome and Edge are free for Mac and Windows: open the same <b>index.html</b> in one of them.</div></div>`}
+        <div class="privacy-note"><span>🔒</span><span><b>Private by design.</b> There's no account and no server: what you keep in Busy stays in your folder.${expertHere ? ' Your expert works with the AI you choose, on this computer or through your own Ollama or Claude account, and sends only what a job needs.' : ''}</span></div>
       </div>`);
+      const shared = BW.$('[data-shared]', ob); if (shared) shared.onclick = () => BW.sharedFolderHelp();
       const folder = BW.$('[data-folder]', ob);
       if (folder) folder.onclick = async () => {
         const ok = await pickFolder();
@@ -1454,6 +1524,7 @@
       <div class="here">${drv.kind === 'folder' ? '📁 ' + BW.esc(drv.label) : '🧪 This browser'}</div>
       ${host.chooseFolder ? `<button class="menu-item" data-a="native">📁 Switch to another folder</button>${host.revealFolder ? '<button class="menu-item" data-a="reveal">🔎 Show the folder</button>' : ''}`
         : BW.canUseFolders ? `<button class="menu-item" data-a="folder">📁 ${drv.kind === 'folder' ? 'Switch to another folder' : 'Move everything to a folder'}</button>` : ''}
+      ${host.chooseFolder || BW.canUseFolders ? '<button class="menu-item" data-a="shared">👥 Use a shared folder</button>' : ''}
       <button class="menu-item" data-a="backup">💾 Download a backup</button>
       <button class="menu-item" data-a="restore">♻️ Restore a backup</button>
       ${drv.kind === 'folder' ? '<div class="lbl" style="padding-top:4px">A copy is saved in backups/ every day</div>' : ''}
@@ -1474,6 +1545,7 @@
       const a = e.target.closest('[data-a]'); if (!a) return;
       pop.remove();
       if (a.dataset.a === 'backup') backup();
+      if (a.dataset.a === 'shared') BW.sharedFolderHelp();
       if (a.dataset.a === 'restore') restore();
       if (a.dataset.a === 'report') {
         BW.download(new Blob([JSON.stringify(await BW.diagnostics(), null, 2)], { type: 'application/json' }), `busy-problem-report-${BW.today()}.json`);
@@ -1514,6 +1586,17 @@
     if (e.key === '?') { e.preventDefault(); showKeys(); return; }
     const k = keys.find((x) => x.key === e.key.toLowerCase());
     if (k) { e.preventDefault(); k.run(); }
+  });
+  // Enter in a one-line field that is not in a form (the welcome, the connect screen, a card): press the main button beside it.
+  document.addEventListener('keydown', (e) => {
+    const el = e.target;
+    if (e.key !== 'Enter' || e.shiftKey || e.isComposing || e.defaultPrevented || !el || el.tagName !== 'INPUT' || el.form) return;
+    if (!/^(text|email|url|search|tel|number|password|)$/.test(el.type || '')) return;
+    for (let box = el.parentElement; box && box !== document.body; box = box.parentElement) {
+      const main = [...box.querySelectorAll('button.btn-primary, button[data-next], button[data-go]')].filter((b) => !b.disabled && b.offsetParent);
+      if (main.length === 1) { e.preventDefault(); main[0].click(); return; }
+      if (main.length > 1) return; // more than one main button: Enter does not guess
+    }
   });
   function showKeys() {
     const rows = [['⌘K / Ctrl K', 'Search everything and jump anywhere'], ['?', 'This list']].concat(keys.map((k) => [k.key === '/' ? '/' : k.key.toUpperCase(), k.label]));
@@ -1811,12 +1894,14 @@
   // the folder, the look and the details. On a narrow screen it is a slim bar on top with the parts as tabs below.
   function topbar(app, part) {
     const theme = THEMES.find((t) => t[0] === (ls.get('bw.theme') || '')) || THEMES[0];
-    const now = part || (app ? BW.partOf(app.id) : null) || BW.parts()[0];
+    const onBrowser = document.body.dataset.part === 'browser';
+    const now = part || (app ? BW.partOf(app.id) : null) || (onBrowser ? null : BW.parts()[0]);
     BW.part = now ? now.id : '';
     const bar = BW.html(`<header class="topbar rail" data-suite="${BW.suite}"><div class="wrap">
       <a class="brandmark" href="${BW.root}${suite().home}" title="${suite().name}"><span class="blob">✦</span><span class="word">${suite().name}</span></a>
       <nav class="parts" aria-label="${suite().name}">${BW.parts().map((p) => `<a class="part" href="${BW.root}${p.href}" data-part="${p.id}"${now && p.id === now.id ? ' aria-current="page"' : ''}><span class="pe" aria-hidden="true">${p.emoji}</span><span class="pn">${p.name}</span><small class="pc" data-count="${p.id}" hidden></small></a>`).join('')}</nav>
       <div class="rail-tools">
+        ${BW.BROWSER[BW.suite] ? `<a class="part part-browser" href="${BW.root}${BW.BROWSER[BW.suite]}" data-part="browser"${onBrowser ? ' aria-current="page"' : ''} title="Your websites, right here in Busy"><span class="pe" aria-hidden="true">🌐</span><span class="pn lbl">Browser</span></a>` : ''}
         <button class="part part-find search-btn" data-palette hidden title="Search everything (⌘K)"><span class="pe" aria-hidden="true">🔎</span><span class="pn lbl">Find anything</span><kbd class="lbl">⌘K</kbd></button>
         <button class="btn btn-primary new-btn" data-new hidden title="Make something new"><span>＋</span><span class="lbl">New</span></button>
       </div>
@@ -1824,6 +1909,7 @@
       <div class="rail-helper" data-helper hidden></div>
       <div class="rail-foot">
         <button class="btn btn-ghost store-chip" data-store hidden><span>📁</span><span class="lbl"></span></button>
+        ${BW.GAMES ? `<a class="icon-btn games-btn" href="${BW.root}${BW.GAMES}" title="Brain games" aria-label="Brain games">🧩</a>` : ''}
         <button class="icon-btn" data-theme-btn title="Light, dark or automatic">${theme[1]}</button>
         <button class="icon-btn settings-btn" data-settings hidden title="${suite().details}" aria-label="${suite().details}"><span class="emo">⚙️</span></button>
       </div>
@@ -1967,6 +2053,7 @@
     const [icon, label] = drv.kind === 'folder' ? ['📁', drv.label] : drv.kind === 'browser' ? ['🧪', 'This browser'] : ['🎭', BW.t(drv.label).replace(/^./, (c) => c.toUpperCase())];
     BW.$('span', chip).textContent = icon;
     BW.$('.lbl', chip).textContent = label;
+    chip.setAttribute('aria-label', label); chip.title = label; // the narrow window shows only the icon
     chip.onclick = () => (drv.kind === 'folder' || drv.kind === 'browser' ? storeMenu(chip) : BW.toast(`Saving to ${BW.esc(drv.label)}. Download Busy to keep your ${suite().noun} in your own folder.`, icon));
     const sb = BW.$('[data-settings]', bar); sb.hidden = false; sb.onclick = BW.openSettings;
     const pb = BW.$('[data-palette]', bar); pb.hidden = false; pb.onclick = () => BW.openPalette();

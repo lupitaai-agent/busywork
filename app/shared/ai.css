@@ -35,7 +35,7 @@
 .md a { color: inherit; font-weight: 700; }
 .model-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 @media (max-width: 640px) { .model-cards { grid-template-columns: 1fr; } }
-.model-cards button { font: inherit; text-align: left; color: inherit; padding: 12px; border-radius: var(--r-sm); border: 2px solid var(--hair); background: var(--surface); cursor: pointer; }
+.model-cards button { display: flex; flex-direction: column; justify-content: flex-start; gap: 2px; font: inherit; text-align: left; color: inherit; padding: 12px; border-radius: var(--r-sm); border: 2px solid var(--hair); background: var(--surface); cursor: pointer; }
 .model-cards button[aria-pressed="true"] { border-color: var(--border); background: var(--app-soft); box-shadow: var(--shadow-sm); }
 .model-cards small { display: block; color: var(--ink-2); }
 .idea { display: flex; gap: 12px; padding: 12px 14px; border-radius: var(--r-sm); background: var(--app-soft); border: 2px solid var(--border); margin: 14px 0; font-size: .92rem; }

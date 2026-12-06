@@ -1,0 +1,71 @@
+/* The Busy browser page (shared/busy-browser.js), the same in every suite. */
+/* The Browser page fills the space next to the rail: a bar, the pinned sites, the frame the real browser is laid
+   over (desktop app), a notes panel on the right, and a line at the foot for downloads and messages. */
+body.browser-page { overflow: hidden; }
+body.browser-page .toasts { bottom: 10px; }
+#main.browser-main { max-width: none; width: auto; margin: 0; padding: 12px 16px 0; height: 100vh; display: flex; flex-direction: column; gap: 8px; box-sizing: border-box; }
+.bbar { display: flex; align-items: center; gap: 6px; }
+.bbar .icon-btn { width: 36px; height: 36px; flex: none; }
+.bbar .icon-btn[disabled] { opacity: .35; cursor: default; }
+.baddr { flex: 1; display: flex; align-items: center; gap: 8px; background: var(--surface); border: 2px solid var(--border); border-radius: 12px; padding: 0 10px; min-width: 0; }
+.baddr:focus-within { border-color: var(--app); }
+.baddr .lock { font-size: .9rem; opacity: .8; }
+.baddr input { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--ink); font: inherit; font-size: .95rem; padding: 8px 0; outline: none; }
+.bpins { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: thin; }
+.bpins .pin { flex: none; display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: .88rem; font-weight: 600; padding: 6px 12px; border-radius: 999px; border: 2px solid var(--border); background: var(--surface); color: var(--ink); cursor: pointer; white-space: nowrap; }
+.bpins .pin[aria-current="true"] { border-color: var(--app); background: var(--app-soft); }
+.bpins .pin.add { border-style: dashed; color: var(--ink-2); }
+.bstage { flex: 1; display: flex; gap: 12px; min-height: 0; }
+.bframe { flex: 1; min-width: 0; border-radius: 14px; border: 2px solid var(--border); background: var(--surface); overflow: auto; position: relative; }
+.bframe.live { background: #fff; overflow: hidden; }
+.bside { width: 300px; flex: none; overflow: auto; display: flex; flex-direction: column; gap: 10px; padding-bottom: 12px; }
+.bside .card { padding: 14px 16px; font-size: .92rem; }
+.bside h3 { margin: 0 0 6px; font-size: 1.02rem; }
+.bside .jobs { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.bside .jobs .btn { justify-content: flex-start; text-align: left; height: auto; padding: 8px 12px; white-space: normal; }
+.bside .bask { display: flex; gap: 6px; margin-top: 10px; }
+.bside .bask .in { flex: 1; min-width: 0; font-size: .88rem; padding: 7px 10px; }
+.bside .bexpert { border-color: var(--app); }
+.bside .bexpert.quiet { border-color: var(--hair); }
+.bside .bconnect { border-color: var(--app); background: var(--app-soft); }
+.bside .bconnect .steps-list { margin: 8px 0 0; font-size: .88rem; }
+.bside .bsetup ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+.bside .bsetup li { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: .88rem; }
+.bside .bsetup li small { display: block; color: var(--ink-3); font-size: .78rem; }
+.bside .bsetup li .btn { padding: 4px 10px; font-size: .78rem; flex: none; }
+.bside .bsetup li.done { color: var(--ink-3); }
+.bside .bgauge { height: 6px; border-radius: 99px; background: var(--hair); margin-top: 6px; overflow: hidden; }
+.bside .bgauge i { display: block; height: 100%; background: var(--mint); border-radius: 99px; }
+.bfoot { height: 40px; flex: none; display: flex; align-items: center; gap: 10px; font-size: .88rem; color: var(--ink-2); overflow: hidden; white-space: nowrap; }
+.bfoot .link { font-size: .88rem; }
+.bhome { padding: 22px 24px 28px; }
+.bhome h1 { margin: 0 0 4px; font-size: 1.5rem; }
+.bhome .lead { margin: 0 0 18px; color: var(--ink-2); }
+.bgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+.bgrid .site { position: relative; display: flex; flex-direction: column; gap: 6px; text-align: left; padding: 16px; border-radius: 14px; border: 2px solid var(--border); background: var(--bg); color: var(--ink); font: inherit; cursor: pointer; min-height: 132px; }
+.bgrid .site:hover { border-color: var(--app); }
+.bgrid .site .e { font-size: 1.6rem; line-height: 1; }
+.bgrid .site b { font-size: 1rem; }
+.bgrid .site small { color: var(--ink-2); font-size: .84rem; line-height: 1.35; }
+.bgrid .site .host { color: var(--ink-3); font-size: .78rem; }
+.bgrid .site.add { align-items: center; justify-content: center; border-style: dashed; color: var(--ink-2); }
+.bgrid .edit { position: absolute; top: 8px; right: 8px; display: flex; gap: 4px; }
+.bgrid .edit button { width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--ink); cursor: pointer; font-size: .85rem; }
+.bhome .tools { display: flex; gap: 8px; align-items: center; margin: 18px 0 0; flex-wrap: wrap; }
+@media (max-width: 1100px) { .bside { display: none; } }
+@media (max-width: 760px) { #main.browser-main { height: auto; padding-bottom: 90px; } body.browser-page { overflow: auto; } .bframe { min-height: 60vh; } }
+
+/* A set-up recipe beside the browser (the free guide in Growth, Home, Rentals and Kitchen) */
+.bside .bguide-top { margin-bottom: 6px; font-size: .82rem; }
+.bside .bguide h3 { margin-top: 2px; }
+.bside .bsteps { margin: 10px 0 0; padding: 0; list-style: none; display: grid; gap: 10px; counter-reset: st; }
+.bside .bsteps > li { border: 1.5px solid var(--hair); border-radius: 12px; padding: 10px 12px; }
+.bside .bsteps > li.now { border-color: var(--mint); }
+.bside .bsteps > li.done { color: var(--ink-3); }
+.bside .bsteps ul { margin: 6px 0 0 18px; padding: 0; font-size: .86rem; }
+.bside .bsteps .yes { margin-top: 6px; font-size: .84rem; }
+.bside .bsteps .check { margin-top: 6px; font-size: .84rem; }
+.bside .bsteps .steprow { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.bside .bsteps .steprow .btn { padding: 5px 10px; font-size: .8rem; height: auto; }
+.bside .bsteps .steprow .undo-step { all: unset; cursor: pointer; font-size: .8rem; color: var(--ink-3); text-decoration: underline; }
+.bside .bsteps .steprow .undo-step:focus-visible { outline: 2px solid var(--mint); outline-offset: 2px; }

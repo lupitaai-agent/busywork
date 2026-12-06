@@ -205,7 +205,9 @@ test('interview stories: which questions they answer, and a win becomes a story 
 test('contacts: when to catch up, logging a chat, and message starters', async () => {
   const BW = await growth();
   const G = BW.growth;
-  assert.equal(G.nextContact({ lastContact: '2026-01-31', every: '1' }), '2026-03-03', 'a month after the last chat');
+  assert.equal(G.nextContact({ lastContact: '2026-01-31', every: '1' }), '2026-02-28', 'a month after the last chat: the 31st lands on February\'s last day');
+  assert.equal(G.nextContact({ lastContact: '2026-11-30', every: '3' }), '2027-02-28');
+  assert.equal(G.nextContact({ lastContact: '2026-03-15', every: '12' }), '2027-03-15');
   assert.equal(G.nextContact({ lastContact: '2026-01-10', every: '3', nextDate: '2026-02-01' }), '2026-02-01', 'a set date wins');
   assert.equal(G.nextContact({ every: '3' }), '', 'no chat yet, no reminder');
   assert.equal(G.nextContact({ lastContact: '2026-01-10' }), '', 'no "keep in touch", no reminder');
@@ -333,4 +335,49 @@ test('missing words: plurals and verb forms count as used; company, place and fi
   const m = plain(BW.growth.missingKeywords(ad, cv, 12, ['Acme', 'Amsterdam, hybrid']));
   assert.ok(m.includes('power bi') && m.some((k) => k.includes('modelling')), m.join(', '));
   for (const gone of ['acme', 'amsterdam', 'dashboards', 'stakeholders', 'write', 'build', 'hybrid', 'sql']) assert.ok(!m.some((k) => k.split(' ').includes(gone)), `${gone} in ${m.join(', ')}`);
+});
+
+test('weeks and catch-ups are counted in the calendar\'s own days, also far east of Greenwich', async () => {
+  const tz = process.env.TZ;
+  process.env.TZ = 'Pacific/Auckland'; // 13 hours ahead in December: noon there is still the day before in London
+  try {
+    const BW = await growth(), G = BW.growth;
+    assert.equal(G.weekStart('2026-12-07'), '2026-12-07', 'a Monday is its own week\'s start');
+    assert.equal(G.weekStart('2026-12-13'), '2026-12-07', 'Sunday belongs to the week that began on Monday');
+    assert.equal(G.nextContact({ lastContact: '2026-12-07', every: '3' }), '2027-03-07');
+    assert.equal(G.reviewDue([{ week: '2026-12-07' }], '2026-12-11'), false, 'a review saved for this week is found again');
+    assert.equal(G.weekMinutes([{ sessions: [{ date: '2026-12-07', minutes: 30 }, { date: '2026-12-06', minutes: 60 }] }], '2026-12-09'), 30);
+  } finally { if (tz === undefined) delete process.env.TZ; else process.env.TZ = tz; }
+});
+
+test('a career entry shows its period from a month, a year or a full date, and never "Invalid Date"', async () => {
+  const BW = await growth(), G = BW.growth;
+  assert.match(G.period({ start: '2020-01', end: '2022-06' }), /2020.*2022/);
+  assert.equal(G.period({ start: '2019', end: '2021' }), '2019 – 2021');
+  assert.match(G.period({ start: '2020-01-15', current: true }), /^\S+ 2020 – /);
+  assert.doesNotMatch(G.period({ start: '2020-01-15', end: 'spring 2021' }), /Invalid/);
+  assert.equal(G.period({ start: '2020-13' }), '2020');
+});
+
+// The same reading as for Busy Home (tests/house.test.js): a helper that is called and does not exist stops a page.
+test('the Growth pages and tools call no function that does not exist', () => {
+  const KNOWN = new Set(('if for while switch catch return typeof function await async new delete void in of do else try throw case super '
+    + 'String Number Boolean Array Object Promise Math JSON Date RegExp Set Map Error Blob File FileReader URL Intl Symbol parseInt parseFloat isFinite isNaN '
+    + 'setTimeout clearTimeout setInterval clearInterval requestAnimationFrame matchMedia addEventListener removeEventListener encodeURIComponent decodeURIComponent '
+    + 'structuredClone DOMException AbortController MutationObserver URLSearchParams getComputedStyle scrollTo scrollBy '
+    + 'Uint8Array var repeat minmax mix').split(' ')); // the last three are CSS, inside style="..."
+  const names = (text) => [...text.matchAll(/[A-Za-z_$][\w$]*/g)].map((m) => m[0]);
+  const files = ['growth-home.js', 'part-growth.js', 'shared/linkedin.js'].concat(['library', 'learning', 'skills', 'wins', 'jobs', 'cv', 'stories', 'contacts', 'review'].map((a) => `apps/${a}/app.js`));
+  for (const f of files) {
+    const src = fs.readFileSync(path.join(APP, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/(^|[^:\\])\/\/.*$/gm, '$1');
+    const declared = new Set();
+    for (const m of src.matchAll(/\b(?:const|let|var|function|class)\s+([A-Za-z_$][\w$]*)/g)) declared.add(m[1]);
+    for (const m of src.matchAll(/\b(?:const|let|var)\s+(\{[^=]*?\}|\[[^=]*?\])\s*=/g)) names(m[1]).forEach((n) => declared.add(n));
+    for (const m of src.matchAll(/(?:const|let|var)\s+[^;]*?;/g)) for (const n of m[0].matchAll(/,\s*([A-Za-z_$][\w$]*)\s*=/g)) declared.add(n[1]);
+    for (const m of src.matchAll(/\(([^()]*)\)\s*=>/g)) names(m[1]).forEach((n) => declared.add(n));
+    for (const m of src.matchAll(/\b([A-Za-z_$][\w$]*)\s*=>/g)) declared.add(m[1]);
+    for (const m of src.matchAll(/function\s*[\w$]*\s*\(([^)]*)\)/g)) names(m[1]).forEach((n) => declared.add(n));
+    const unknown = [...new Set([...src.matchAll(/(^|[^.\w$'"`’])([A-Za-z_$][\w$]*)\(/g)].map((m) => m[2]).filter((n) => !declared.has(n) && !KNOWN.has(n)))];
+    assert.deepEqual(unknown, [], `${f} calls ${unknown.join(', ')}`);
+  }
 });

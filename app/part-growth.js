@@ -3,12 +3,16 @@
    the place you need them (a review, a raise, half a minute, a CV, a profile). The page says which (data-part). */
 (function () {
   'use strict';
-  const { $, $$, esc, ui } = BW;
+  const { $, esc, ui } = BW;
   const G = BW.growth;
   const main = $('#main'), part = document.body.dataset.part;
 
   BW.boot({ part, onReady: render, onChange: render });
   if (part === 'sayit') addEventListener('hashchange', render);
+
+  // Say it: what the person wrote, by document. The page draws again whenever the window comes back or another tab
+  // saves (core.js), and a fresh layout of the facts must never take the place of their own words.
+  const drafts = {};
 
   const also = (ids) => `<p class="also">${BW.t('Also here:')} ${ids.map((id) => BW.apps.find((a) => a.id === id)).filter(Boolean).map((a) => `<a href="apps/${a.id}/index.html">${a.emoji} ${esc(BW.t(a.name))}</a>`).join(' · ')}</p>`;
 
@@ -85,12 +89,14 @@
     const open = location.hash.slice(1);
     if (LINKS.some((l) => l[0] === open && open !== 'stories' && open !== 'jobs')) { location.replace(LINKS.find((l) => l[0] === open)[3]); return; }
     const cur = DOCS[open] ? open : 'review';
+    const was = $('[data-doc]', main);
+    if (was && was.dataset.doc === cur && drafts[cur] != null) return; // their words are on screen: nothing draws over them
     const active = apps.filter((a) => !G.CLOSED.some((c) => c[0] === a.status));
     main.innerHTML = `<div class="part-page">
       <div class="part-head"><div><p class="hello">${BW.t('Say it')}</p><h1 class="big">${BW.t('Say it well.')}</h1></div></div>
       <div class="tray-two">
         <section class="card sayit"><div class="chips">${Object.entries(DOCS).map(([id, [e, l]]) => `<a class="chip${id === cur ? ' star' : ''}" href="#${id}">${e} ${BW.t(l)}</a>`).join('')}</div>
-          <textarea class="in" data-doc rows="18" spellcheck="true">${esc(DOCS[cur][2]())}</textarea>
+          <textarea class="in" data-doc="${cur}" rows="18" spellcheck="true">${esc(drafts[cur] != null ? drafts[cur] : DOCS[cur][2]())}</textarea>
           <div class="row-flex"><button type="button" class="btn btn-primary" data-copy>📋 ${BW.t('Copy')}</button><button type="button" class="btn" data-save>⬇️ ${BW.t('Save as a file')}</button><div class="spacer"></div><small class="faint">${BW.t('Busy lays out your facts; the words are yours. With Ivy, she writes it for you.')}</small></div></section>
         <div class="side-col">
           ${LINKS.map(([, e, l, href]) => `<a class="card link-card" href="${href}"><b>${e} ${BW.t(l)}</b><span>→</span></a>`).join('')}
@@ -98,8 +104,8 @@
         </div></div>
       ${also(['cv', 'stories', 'jobs', 'contacts'])}</div>`;
     const doc = $('[data-doc]', main);
+    doc.oninput = () => { drafts[cur] = doc.value; };
     $('[data-copy]', main).onclick = async () => { await BW.copy(doc.value); BW.toast('Copied.', '📋'); };
     $('[data-save]', main).onclick = () => BW.download(new Blob([doc.value], { type: 'text/plain' }), `${BW.fileSafe(BW.t(DOCS[cur][1]))}.txt`);
-    void $$;
   }
 })();

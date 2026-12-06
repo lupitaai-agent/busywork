@@ -176,7 +176,10 @@
         ${p.connections.length ? opt('connections', false, `🤝 ${n(plan.connections.length, 'connection', 'connections')} into Contacts, without reminders`, plan.connections.length) : ''}
         </div><p class="faint" style="margin-top:8px">Importing twice adds nothing twice. You can change or delete anything afterwards.</p>
         <p style="margin-top:12px"><button type="button" class="btn btn-primary btn-big" data-li-go>Import</button></p>`;
-      $('[data-li-go]', out).onclick = async () => {
+      const go = $('[data-li-go]', out);
+      go.onclick = async () => {
+        if (go.disabled) return;
+        go.disabled = true; // a second click would bring everything in twice
         const take = (k) => { const c = $(`[data-take="${k}"]`, out); return c && c.checked && !c.disabled; };
         const done = [];
         try {
@@ -193,7 +196,7 @@
           ns.linkedinImportedAt = BW.today();
           await BW.store.saveSettings(ns); BW.settings = await BW.store.settings();
           if (take('headline') || take('about')) done.push('your profile');
-        } catch (err) { return BW.error(err); }
+        } catch (err) { go.disabled = false; return BW.error(err); }
         m.close();
         BW.confetti();
         BW.toast(done.length ? `Imported ${done.join(', ')}.` : 'Nothing new to import.', '💼');
