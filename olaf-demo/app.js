@@ -11,6 +11,9 @@
   const STAGES = ['Know how you grow', 'Be easy to find and buy', 'Own your moments and assets', 'Plan always-on reach', 'Show up every month', 'Measure and learn'];
 
   let tab = 'home', session = null, running = null, query = '', openFile = null;
+  // The conversation answering right now, kept across leaving and coming back (experts/home.js).
+  const CH = BW.expertUI.chats('Olaf');
+  CH.guard(() => !!running);
   let locked = false;
   let focusProject = null; // a project opened from the Project Planner // licences are on and none is valid: only the unlock screen may show
 
@@ -29,7 +32,7 @@
       if (DEMO) await demoData();
       await WS.ensureSeeded();
       render();
-      BW.route({ tab: (t) => { tab = t === 'coach' ? 'home' : t; session = null; render(); }, skill: (id) => start(id, ''), connect: () => { if (BW.ai.supplier.id !== 'anthropic') BW.ai.model = BW.ai.modelsOf('anthropic')[0].id; BW.ai.setup({ who: 'Olaf', onDone: render, at: 'paste' }); }, ask: (q) => { let title = ''; try { title = sessionStorage.getItem('bw.olaf.askTitle') || ''; sessionStorage.removeItem('bw.olaf.askTitle'); } catch (e) { /* no storage */ } start('', q, { web: true, title }); }, projects: (id) => { tab = 'projects'; focusProject = id || null; session = null; render(); }, file: (f) => { openFile = decodeURIComponent(f); tab = 'files'; session = null; render(); } });
+      BW.route({ choose: () => connect(), tab: (t) => { tab = t === 'coach' ? 'home' : t; session = null; render(); }, skill: (id) => start(id, ''), connect: () => { if (BW.ai.supplier.id !== 'anthropic') BW.ai.model = BW.ai.modelsOf('anthropic')[0].id; BW.ai.setup({ who: 'Olaf', onDone: render, at: 'paste' }); }, ask: (q) => { if (!q) { tab = 'home'; session = CH.live || null; render(); if (session) return; const t = $('[data-chat-text]', main); if (t) { t.scrollIntoView({ block: 'center' }); t.focus(); } return; } let title = ''; try { title = sessionStorage.getItem('bw.olaf.askTitle') || ''; sessionStorage.removeItem('bw.olaf.askTitle'); } catch (e) { /* no storage */ } start('', q, { web: true, title }); }, projects: (id) => { tab = 'projects'; focusProject = id || null; session = null; render(); }, file: (f) => { openFile = decodeURIComponent(f); tab = 'files'; session = null; render(); } });
     },
     onChange: async (name) => { if (['olaf-files', 'mktplan', 'mktnumbers', 'mktcontent', 'mktsettings', 'invoices', 'clients', '*'].includes(name)) { await WS.load(); if (!session) render(); } },
   });
@@ -53,12 +56,22 @@
         ${BW.ai.ready() || DEMO ? `<button class="btn" data-ai title="⚙️ AI settings">${BW.ai.ready() ? `${BW.ai.supplier.id === 'local' ? '🖥️' : '✳️'} ${esc(BW.t(whereNow()))}` : '🔌 Connect AI'}</button>` : ''}
       </div>
       ${DEMO ? '' : firstSteps()}
+      ${DEMO ? '' : `<div class="card xp-hero rise" data-chatcard>
+        <h2>${(BW.settings.ownerName || '').trim() ? `${esc(BW.t('Hi {0}, what shall we work on?').replace('{0}', (BW.settings.ownerName || '').trim().split(' ')[0]))}` : esc(BW.t('Hi, what shall we work on?'))}</h2>
+        <p>${esc(BW.t('Ask anything about your brand, your marketing, your website or your numbers. Olaf works from your own tools and files, and asks you first before anything goes public.'))}</p>
+        <form class="ask" data-chat><textarea class="in" data-chat-text placeholder="${esc(BW.t('e.g. Check my Google Analytics · Write this week’s LinkedIn post · What should I do first this month?'))}" aria-label="${esc(BW.t('Ask Olaf'))}"></textarea>
+          <div class="row-flex"><small class="faint">${BW.ai.ready() ? `${esc(BW.t(whereNow()))} · ↵ ${BW.t('to send')}` : esc(BW.t('Choose how Olaf thinks first: on this computer, your Ollama account or your Claude account.'))}</small><div class="spacer"></div><button class="btn btn-primary">${esc(BW.t('Ask Olaf'))}</button></div></form><div data-recent></div>
+      </div>`}
       ${DEMO ? `<div class="demo-bar"><span><b>This is the Olaf demo</b>, with an example business. You can look around everything; Olaf's work and the AI only run in the full version.</span><a class="btn btn-primary" href="${OLAF_PAGE}">Get Olaf →</a></div>` : ''}
-      <div class="studio-tabs" role="tablist">${TABS.map(([k, l]) => `<button role="tab" data-tab="${k}" aria-selected="${tab === k}">${l}</button>`).join('')}</div>
+      ${!DEMO && !firstDone() ? '' : `<div class="studio-tabs" role="tablist">${TABS.map(([k, l]) => `<button role="tab" data-tab="${k}" aria-selected="${tab === k}">${l}</button>`).join('')}</div>`}
       <div data-view></div>`;
     $$('[data-tab]', main).forEach((b) => b.onclick = () => { tab = b.dataset.tab; render(); });
     { const ai = $('[data-ai]', main); if (ai) ai.onclick = connect; }
     bindFirstSteps();
+    { const f = $('[data-chat]', main), t = f && $('[data-chat-text]', f);
+      if (f) { t.onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); f.requestSubmit(); } }; // Enter sends, Shift+Enter is a new line
+        f.onsubmit = (e) => { e.preventDefault(); const q = t.value.trim(); if (q) start('', q); }; } }
+    paintRecent();
     const views = { home: viewHome, insights: viewInsights, content: viewContent, projects: viewProjects, skills: viewSkills, files: viewFiles, history: viewHistory };
     (views[tab] || viewHome)($('[data-view]', main));
   }
@@ -66,6 +79,9 @@
   /* ---------- the first ten minutes: how Olaf thinks, the business on one page, then Olaf at work on the owner's own
      website (no sign-in needed), so the first thing he does shows what he is for. Gone once all three are done. ---------- */
   const FIRST_LOOK = 'bw.olaf.firstLook';
+  // Until these are done Olaf's page stays short: the chat and the three steps, without the tabs and the six setup topics
+  // (step 2 is that conversation). Everything else is one finished step away.
+  const firstDone = () => BW.ai.ready() && WS.isFilled('brand-documents/brand-growth-profile.md') && !!localStorage.getItem(FIRST_LOOK);
   function firstSteps() {
     const steps = [
       [BW.ai.ready(), '🔌', 'Choose how Olaf thinks', 'On this computer, your Ollama account or your Claude account.', 'connect', 'Choose'],
@@ -85,7 +101,7 @@
       if (go === 'onboard') return start('onboarding', '');
       localStorage.setItem(FIRST_LOOK, BW.today());
       const site = String((BW.settings && BW.settings.website) || '').trim();
-      start('', `Look at my website${site ? ` (${site})` : ''} with me in the Busy browser. Check the first screen against our brand: is it clear what we sell, who it is for and why us? Give me the three changes that matter most.${site ? '' : ' Ask me for its address first.'}`, { web: true, title: `🌐 ${BW.t('Olaf looks at your website')}` });
+      start('', `Look at my website${site ? ` (${site})` : ''} with me in the Busy browser. Look at the first screen with a picture (browser_look with picture), so you judge what people see, then check it against our brand: is it clear what we sell, who it is for and why us? Give me the three changes that matter most.${site ? '' : ' Ask me for its address first.'}`, { web: true, title: `🌐 ${BW.t('Olaf looks at your website')}` });
     });
   }
 
@@ -140,7 +156,8 @@
     if (!BW.ai.ready() && BW.connectExpert && viaClaude()) return BW.connectExpert();
     // Not connected yet: the three ways (this computer, an Ollama account, a Claude account), Busy recommends one.
     if (!BW.ai.ready()) return BW.ai.setup({ who: 'Olaf', onDone: render });
-    return settings();
+    // Set up: one click between this computer, the Ollama account and Claude; the full settings one more click away.
+    return BW.ai.switcher ? BW.ai.switcher({ who: 'Olaf', onChange: render, more: settings }) : settings();
   }
   function settings() {
     if (DEMO) return demoNotice('marketing-journey');
@@ -318,8 +335,7 @@
     const go = { weekly: 'Weekly check-in', monthly: 'Monthly review' };
     const due = j && (!j['Next check-in'] || j['Next check-in'] <= BW.today());
     v.innerHTML = `
-      ${key || (viaClaude() && BW.expertLink.met()) ? '' : `<div class="next rise" style="margin-bottom:16px"><button data-key><span class="e">🔌</span><span><b>Connect Olaf to an AI</b><small>Once. Choose Claude, the best quality with your own key, or Ollama, free and private on this computer.</small></span></button></div>`}
-      ${st.complete ? doneHtml(st) : setupHtml(st)}
+      ${st.complete ? doneHtml(st) : DEMO || firstDone() ? setupHtml(st) : ''}
       ${opsHtml()}
       ${j ? `<div class="card coach-hero rise">
           <div><h2>Stage ${Math.min(j.stages.filter((s) => s.done).length + 1, 6)} of 6: ${esc((j.stages.find((s) => !s.done) || { title: 'Keep it going' }).title)}</h2>
@@ -436,11 +452,21 @@
   }
 
   // ---------- conversations ----------
+  // Under the question box (where Chat with lands): the conversations to pick up, the one answering first.
+  async function paintRecent() {
+    const list = await A.list().catch(() => []);
+    const el = $('[data-recent]', main);
+    if (!el || session) return;
+    el.innerHTML = BW.expertUI.recent({ sessions: list, title: pretty, who: 'Olaf', chats: CH });
+    const openOne = async (id) => { session = await CH.open(A, id); render(); window.scrollTo(0, 0); };
+    $$('[data-s]', el).forEach((b) => b.onclick = () => openOne(b.dataset.s));
+    const all = $('[data-allchats]', el); if (all) all.onclick = () => BW.expertUI.allChats({ sessions: list, title: pretty, chats: CH, onSession: openOne });
+  }
   async function viewHistory(v) {
     const list = await A.list();
-    v.innerHTML = list.length ? `<div class="list">${list.map((s) => `<div class="row" data-s="${s.id}" tabindex="0"><span style="font-size:1.3rem">${s.finished ? '✅' : '💬'}</span><span class="main"><b>${esc(s.title)}</b><small>${esc(pretty(s.skillId))} · ${BW.fmtDate((s.updatedAt || '').slice(0, 10))} · $${(s.cost || 0).toFixed(2)}${s.finished ? '' : ' · open'}</small></span></div>`).join('')}</div>`
+    v.innerHTML = list.length || CH.live ? BW.expertUI.cards({ sessions: list, title: pretty, chats: CH })
       : '<div class="empty card pcard"><p>No conversations yet. Start one from the Coach or a skill.</p></div>';
-    $$('[data-s]', v).forEach((r) => r.onclick = async () => { session = await A.get(r.dataset.s); render(); });
+    $$('[data-s]', v).forEach((r) => r.onclick = async () => { session = await CH.open(A, r.dataset.s); render(); window.scrollTo(0, 0); });
   }
 
   // opts.web: the job came from the Browser page, so the browser shows beside the conversation from the start.
@@ -448,10 +474,11 @@
     if (DEMO) return demoNotice(id);
     if (locked) return licenceScreen();
     if (!BW.ai.ready()) return keyless(id, instruction) || connect();
-    if (running) return BW.toast('Olaf is already working on something', '⏳');
+    if (running) { if (CH.live && session !== CH.live) { session = CH.live; render(); } return BW.toast('Olaf is already working on something', '⏳'); }
     try { session = A.create(id, instruction); } catch (e) { return BW.error(e); }
     if (opts.web && dockHost()) session.webOn = true;
-    if (opts.title) session.job = opts.title;
+    if (opts.title) session.job = session.title = opts.title;
+    await A.save(session).catch(BW.error); // saved from the first word, so it can always be found again
     render(); window.scrollTo(0, 0);
     turn('');
   }
@@ -461,9 +488,9 @@
     const s = session;
     // While Olaf works, his answer so far is drawn live by turn(): leave it out here.
     const done = running && s.view.length && s.view[s.view.length - 1].role === 'olaf' ? s.view.slice(0, -1) : s.view;
-    const composer = `<form class="card composer" data-send>
+    const composer = `${BW.expertUI.interrupted(s, CH, 'Olaf')}<form class="card composer" data-send>
             <textarea class="in" data-input placeholder="${s.finished ? 'This conversation is finished.' : 'Reply to Olaf…'}" aria-label="Your reply" ${s.finished ? 'disabled' : ''}></textarea>
-            <div class="row-flex"><small class="faint" title="${esc(BW.ai.model.model)}">${esc(BW.t(whereNow()))} · ⌘↵ ${BW.t('to send')}</small><div class="spacer"></div>
+            <div class="row-flex"><small class="faint" title="${esc(BW.ai.model.model)}">${esc(BW.t(whereNow()))} · ↵ ${BW.t('to send')}</small><div class="spacer"></div>
               <button type="button" class="btn btn-ghost" data-stop hidden>⏹ Stop</button>
               ${s.finished ? '' : '<button type="button" class="btn" data-finish>✅ Finish</button><button class="btn btn-primary" data-go>Send</button>'}</div>
           </form>`;
@@ -493,8 +520,10 @@
       </div>`;
     }
     $('[data-back]', main).onclick = () => { session = null; render(); };
+    const cont = $('[data-continue]', main);
+    if (cont) cont.onclick = async () => { if (running) return BW.toast('Olaf is already working on something', '⏳'); const owed = CH.owed(s); s.working = false; await A.save(s); if (owed) turn(''); else renderSession(); };
     const form = $('[data-send]', main), input = $('[data-input]', main);
-    input.onkeydown = (e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); form.requestSubmit(); } };
+    input.onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit(); } }; // Enter sends, Shift+Enter is a new line
     form.onsubmit = (e) => { e.preventDefault(); if (!s.finished && input.value.trim()) turn(input.value); };
     const fin = $('[data-finish]', main); if (fin) fin.onclick = async () => { await A.finish(s); BW.toast('Conversation finished', '✅'); session = null; tab = 'history'; render(); };
     $('[data-stop]', main).onclick = () => running && running.abort();
@@ -665,6 +694,7 @@
   async function turn(text) {
     const s = session, ctrl = new AbortController();
     running = ctrl;
+    CH.begin(s); A.save(s).catch(() => {});
     if (text) { const i = $('[data-input]', main); if (i) i.value = ''; }
     const thread = () => $('[data-thread]', main);
     let live = null, status = 'Olaf is reading your files';
@@ -704,8 +734,10 @@
       if (e.name !== 'AbortError') BW.error(e); else BW.toast('Stopped', '⏹');
     } finally {
       running = null;
+      CH.end(s); await A.save(s).catch(() => {});
       await WS.load();
       if (session === s) renderSession();
+      else { BW.toast(esc(BW.t('{0} answered: {1}').replace('{0}', 'Olaf').replace('{1}', s.job || s.title || '')), '💬'); if (!session) render(); }
     }
   }
 })();

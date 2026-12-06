@@ -45,6 +45,14 @@
     .xp-card b { display: block; } .xp-card small { color: var(--ink-3); }
     .xp-card .st { display: inline-block; margin-bottom: 6px; padding: 1px 9px; border-radius: 99px; font-size: .75rem; font-weight: 800; background: var(--app-soft); }
     .xp-foot { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+    .xp-card .st.live { background: var(--app); color: #fff; } .xp-card .st.cut { background: #FDE3D9; color: #8A2E12; }
+    .xp-recent { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+    .xp-recent .lbl { font-size: .85rem; color: var(--ink-3); margin-right: 2px; }
+    .xp-chip { font: inherit; font-size: .88rem; cursor: pointer; color: inherit; max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 5px 12px; border: 2px solid var(--border); border-radius: 99px; background: var(--surface); }
+    .xp-chip.live { border-color: var(--app); font-weight: 700; }
+    .xp-chip.cut { border-color: #E8A68C; }
+    .xp-cut { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 14px 0; padding: 12px 16px; border-radius: var(--r-sm, 16px); background: #FDF1EA; border: 2px solid #F3C9B5; }
+    .xp-chatlist { display: grid; gap: 8px; max-height: 60vh; overflow: auto; }
     .xp-path { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; margin: 6px 0 4px; }
     .xp-step { position: relative; padding: 10px 10px 12px; border: 2px solid var(--border); border-radius: 16px; background: var(--surface); text-align: center; font-size: .82rem; }
     .xp-step i { display: block; height: 54px; margin: -10px -10px 8px; border-radius: 14px 14px 0 0; background: center / cover no-repeat; filter: saturate(.25) brightness(.7); }
@@ -71,16 +79,83 @@
   ui.stats = (list) => `<div class="xp-stats rise">${list.map(([k, v, s]) => `<div class="card xp-stat"><div class="k">${esc(k)}</div><div class="v">${esc(String(v))}</div><div class="s">${esc(s || '')}</div></div>`).join('')}</div>`;
   // Three picture tiles: [{ title, sub, place, room, ids }]. A suite without a place yet (Rentals) gets plain tiles.
   ui.tiles = (tiles) => `<div class="section-h"><h2>What we can do</h2></div><div class="xp-tiles rise">${tiles.map((t, i) => `<button class="xp-tile${t.place ? '' : ' plain'}" data-tile="${i}"${t.place ? ` style="background-image:url('${pic(t.place, t.room)}')"` : ''}><span><b>${esc(t.title)}</b><small>${esc(t.sub)}</small></span></button>`).join('')}</div>`;
+  /* Conversations that outlive the screen they started on (6 December 2026). A conversation is saved the moment it
+     starts and marked `working` while the expert answers. The page keeps the one that is answering (chats.live), so
+     leaving it (the ← button, a card, Chat with) and coming back finds the same conversation, still answering.
+     A page that was left mid-answer (another tool, a reload) leaves `working` set on the saved copy: that
+     conversation shows as interrupted, with Continue. Each app: chats.begin(s) / chats.end(s) around a turn,
+     chats.open(A, id) to open one, chats.guard(() => running) once. */
+  ui.chats = (who) => {
+    let live = null;
+    const chats = {
+      get live() { return live; },
+      begin(s) { live = s; s.working = true; },
+      end(s) { if (live === s) live = null; s.working = false; },
+      // The live one when it is the conversation asked for (it is still being written), else the saved copy.
+      async open(A, id) { return live && live.id === id ? live : A.get(id); },
+      interrupted: (s) => !!(s && s.working && s !== live),
+      // An interrupted turn can go on when the last word was the person's or a tool's: the expert still owes an answer.
+      owed: (s) => { const m = s.messages || []; return !!m.length && m[m.length - 1].role === 'user'; },
+      state(s) { return s === live || (live && s.id === live.id) ? 'live' : s.working ? 'cut' : s.finished ? 'done' : 'open'; },
+      // Leaving the page for another tool while the expert answers stops the answer: ask first.
+      guard(isRunning) {
+        document.addEventListener('click', (e) => {
+          const a = e.target.closest && e.target.closest('a[href]');
+          if (!a || !isRunning() || a.target === '_blank' || e.metaKey || e.ctrlKey || e.shiftKey) return;
+          let to; try { to = new URL(a.href, location.href); } catch (err) { return; }
+          if (to.origin !== location.origin || to.pathname === location.pathname) return; // the same page: nothing stops
+          e.preventDefault();
+          BW.modal({ title: '⏳ ' + esc(BW.t('{0} is still answering').replace('{0}', who)),
+            body: BW.html(`<p>${esc(BW.t('If you leave this page now, the answer stops. The conversation is saved: continue it later from Chat with {0}.').replace('{0}', who))}</p>`),
+            actions: [{ label: BW.t('Leave anyway'), kind: 'ghost', onClick: () => { location.href = to.href; } }, { label: BW.t('Stay'), kind: 'primary' }] });
+        }, true);
+      },
+    };
+    return chats;
+  };
+  const stateLabel = { live: 'Answering…', cut: 'Interrupted', done: 'Done', open: 'Open' };
+  const chatName = (s, title) => (s.job || (s.title === s.skillId ? title(s.skillId) : s.title) || title(s.skillId));
+  // The order the person needs them in: the one answering, then the interrupted and open ones, then the rest by date.
+  const ordered = (sessions, chats) => {
+    const rank = { live: 0, cut: 1, open: 2, done: 3 };
+    const list = sessions.slice();
+    if (chats && chats.live && !list.some((s) => s.id === chats.live.id)) list.unshift(chats.live);
+    return list.map((s) => (chats && chats.live && s.id === chats.live.id ? chats.live : s))
+      .sort((a, b) => (chats ? rank[chats.state(a)] - rank[chats.state(b)] : 0) || (b.updatedAt || '').localeCompare(a.updatedAt || ''));
+  };
+  const card = (s, title, chats) => { const st = chats ? chats.state(s) : s.finished ? 'done' : 'open';
+    return `<button class="xp-card" data-s="${s.id}"><span class="st ${st}">${BW.t(stateLabel[st])}</span><b>${esc(chatName(s, title))}</b><small>${esc(title(s.skillId))} · ${BW.fmtDate((s.updatedAt || '').slice(0, 10))}</small></button>`; };
+  // Under the question box (where Chat with lands): the conversations to pick up, the one answering first.
+  ui.recent = ({ sessions, title, who, chats }) => {
+    const list = ordered(sessions, chats);
+    if (!list.length) return '';
+    const top = list.filter((s) => !s.finished).slice(0, 3);
+    const chips = (top.length ? top : list.slice(0, 2)).map((s) => { const st = chats ? chats.state(s) : 'open';
+      return `<button type="button" class="xp-chip ${st}" data-s="${s.id}" title="${esc(chatName(s, title))}">${st === 'live' ? '⏳ ' : st === 'cut' ? '⚠️ ' : '↩ '}${esc(chatName(s, title))}</button>`; }).join('');
+    return `<div class="xp-recent"><span class="lbl">${esc(BW.t('Your conversations with {0}:').replace('{0}', who))}</span>${chips}<button type="button" class="link" data-allchats>${esc(BW.t('All conversations ({0})').replace('{0}', list.length))}</button></div>`;
+  };
+  // All conversations as cards (Olaf's Conversations tab).
+  ui.cards = ({ sessions, title, chats }) => `<div class="xp-cards">${ordered(sessions, chats).map((x) => card(x, title, chats)).join('')}</div>`;
+  // A conversation left mid-answer: say so, and offer to go on.
+  ui.interrupted = (s, chats, who) => chats && chats.interrupted(s) ? `<div class="xp-cut"><span>⚠️ ${esc(BW.t(chats.owed(s) ? 'This answer stopped when the page was left. {0} can pick it up where it stopped.' : 'This conversation was left while {0} was answering.').replace('{0}', who))}</span><div class="spacer"></div><button type="button" class="btn btn-primary" data-continue>${esc(BW.t(chats.owed(s) ? 'Continue' : 'OK'))}</button></div>` : '';
+  // Every conversation in one list (a window), for when there are more than the cards show.
+  ui.allChats = ({ sessions, title, chats, onSession }) => {
+    const box = BW.html(`<div class="xp-chatlist">${ordered(sessions, chats).map((s) => card(s, title, chats)).join('')}</div>`);
+    const m = BW.modal({ title: '💬 ' + esc(BW.t('All conversations')), body: box, wide: true, actions: [{ label: 'Close', kind: 'ghost' }] });
+    box.querySelectorAll('[data-s]').forEach((b) => (b.onclick = () => { m.close(); setTimeout(() => onSession(b.dataset.s), 0); }));
+  };
+
   // Conversations as cards, the notes behind one button.
-  ui.history = ({ sessions, files, title, who, folder }) => `
+  ui.history = ({ sessions, files, title, who, folder, chats }) => `
     <div class="section-h"><h2>Conversations</h2></div>
-    ${sessions.length ? `<div class="xp-cards">${sessions.slice(0, 6).map((s) => `<button class="xp-card" data-s="${s.id}"><span class="st">${s.finished ? 'Done' : 'Open'}</span><b>${esc(s.title === s.skillId ? title(s.skillId) : s.title)}</b><small>${esc(title(s.skillId))} · ${BW.fmtDate((s.updatedAt || '').slice(0, 10))}</small></button>`).join('')}</div>`
+    ${sessions.length || (chats && chats.live) ? `<div class="xp-cards">${ordered(sessions, chats).slice(0, 6).map((s) => card(s, title, chats)).join('')}</div>`
       : `<p class="faint">Your conversations with ${who} show here, so you can pick one up again.</p>`}
-    <div class="xp-foot">${files.length ? `<button class="btn" data-notes>🗂️ ${who}’s notes (${files.length})</button>` : ''}<button class="btn btn-ghost" data-ai-foot>⚙️ AI settings</button></div>
+    <div class="xp-foot">${sessions.length > 6 ? `<button class="btn" data-allchats>💬 ${esc(BW.t('All conversations ({0})').replace('{0}', sessions.length))}</button>` : ''}${files.length ? `<button class="btn" data-notes>🗂️ ${who}’s notes (${files.length})</button>` : ''}<button class="btn btn-ghost" data-ai-foot>⚙️ AI settings</button></div>
     <p class="faint" style="margin-top:8px">${files.length ? `Also in the ${who} folder inside your ${folder}.` : `${who} keeps notes in your ${folder} after your first conversation.`}</p>`;
 
   // The buttons. skills: { id: [emoji, title, sub] }; onSkill(id), onNow(i), onSession(id), onFile(path), onAi().
-  ui.bind = (main, { tiles, skills, files, onSkill, onNow, onSession, onFile, onAi }) => {
+  ui.bind = (main, { tiles, skills, files, onSkill, onNow, onSession, onFile, onAi, sessions, title, chats }) => {
+    main.querySelectorAll('[data-allchats]').forEach((b) => (b.onclick = () => ui.allChats({ sessions: sessions || [], title, chats, onSession })));
     main.querySelectorAll('[data-now]').forEach((b) => (b.onclick = () => onNow(Number(b.dataset.now))));
     main.querySelectorAll('[data-tile]').forEach((b) => (b.onclick = () => {
       const t = tiles[Number(b.dataset.tile)];

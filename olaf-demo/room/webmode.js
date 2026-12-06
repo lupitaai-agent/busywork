@@ -241,7 +241,12 @@
       <span class="pn">${done ? '✓' : i + 1}</span><span><b>${e} ${esc(BW.t(t))}</b><small>${esc(BW.t(why))}</small></span>
       ${!done && i === now ? `<button class="btn btn-primary" data-first="${go}">${esc(BW.t(label))} →</button>` : ''}</li>`).join('')}</ol></div>`;
   };
-  W.bindFirstSteps = (root, go) => $$('[data-first]', root).forEach((b) => { b.onclick = () => go(b.dataset.first); });
+  // While the card is there, the room points to its next step too, not to something further down the list.
+  W.bindFirstSteps = (root, go) => {
+    $$('[data-first]', root).forEach((b) => { b.onclick = () => go(b.dataset.first); });
+    const li = root.querySelector('[data-firststeps] li.now'), btn = li && li.querySelector('[data-first]');
+    if (btn && window.BusyRoom) BusyRoom.say(`${li.querySelector('b').textContent.replace(/^\S+\s/, '')}. ${li.querySelector('small').textContent}`, btn.textContent.replace(/\s*→$/, ''), () => btn.click());
+  };
   // The button at the top of an expert's home: where the expert thinks, or the way to choose.
   W.aiButton = (who) => (BW.ai.ready() ? `<button class="btn" data-ai title="⚙️ AI settings">${BW.ai.supplier.id === 'local' ? '🖥️' : '✳️'} ${esc(BW.t(W.whereNow()))}</button>`
     : `<button class="btn btn-primary" data-ai>🔌 ${esc(BW.t('Choose how {0} thinks').replace('{0}', who.name))}</button>`);

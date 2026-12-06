@@ -118,7 +118,7 @@
       const tools = WS.TOOLS.concat(BW.olafOps ? BW.olafOps.TOOLS : [], BW.olafWeb ? BW.olafWeb.tools() : [], BW.ai.webTools(m, { maxUses: 8 }));
       const bubble = { role: 'olaf', text: '' };
       s.view.push(bubble);
-      let pauses = 0, fresh = true;
+      let pauses = 0, fresh = true, checkedFiles = false, nudged = false;
       try {
         for (let round = 0; round < MAX_ROUNDS; round++) {
           if (signal && signal.aborted) throw new DOMException('Stopped', 'AbortError');
@@ -148,6 +148,20 @@
             if (ui.text) ui.text('', bubble);
           }
           if (!calls.length) {
+            /* A file the reply calls saved must be in the workspace. Some models say "I've saved it to output/…" without
+               writing it: once per turn, Olaf is sent back to save it (or to say it is not saved) before the owner reads on. */
+            const said = bubble.text.slice(startLen);
+            const missing = r.stopReason !== 'max_tokens' && !checkedFiles ? [...new Set((said.match(/\b(?:output|memory|brand-documents)\/[\w.\/-]+\.(?:md|txt|csv|html|json)\b/g) || []))].filter((p) => !String(WS.read(p) || '').trim()) : [];
+            if (missing.length) {
+              checkedFiles = true;
+              bubble.text = bubble.text.slice(0, startLen).trimEnd();
+              if (ui.text) ui.text('', bubble);
+              s.messages.push({ role: 'user', content: `(Busy) Your reply names ${missing.join(' and ')} as saved, but ${missing.length === 1 ? 'that file is' : 'those files are'} not in the workspace. Save ${missing.length === 1 ? 'it' : 'them'} now with write_file, then give your reply again. If you meant not to save ${missing.length === 1 ? 'it' : 'them'}, give your reply again without saying ${missing.length === 1 ? 'it is' : 'they are'} saved.` });
+              continue;
+            }
+            // Said it opens a page but did not: once per turn, back to do it (experts/webtools.js).
+            const nudge = !nudged && r.stopReason !== 'max_tokens' && BW.expertActNudge ? BW.expertActNudge(bubble.text.slice(startLen), s) : '';
+            if (nudge) { nudged = true; bubble.text = bubble.text.slice(0, startLen).trimEnd(); if (ui.text) ui.text('', bubble); s.messages.push({ role: 'user', content: nudge }); continue; }
             if (r.stopReason === 'max_tokens') bubble.text += '\n\n*(Olaf hit the length limit here. Reply "carry on" to continue.)*';
             break;
           }
@@ -173,6 +187,9 @@
           if (round === MAX_ROUNDS - 1) bubble.text += '\n\n*This turn hit the safety limit of steps. Reply with a narrower instruction to carry on.*';
         }
       } finally {
+        // The browser's item numbers are for the model only: the owner cannot see them ("Click Sign in (item 3)").
+        bubble.text = BW.expertPlainItems ? BW.expertPlainItems(bubble.text) : bubble.text;
+        if (BW.expertDropEchoes) BW.expertDropEchoes(bubble);
         if (!bubble.text.trim()) bubble.text = s.files.length ? 'Done. See the files below.' : '…';
         await save(s);
       }

@@ -2062,6 +2062,8 @@
     try { await BW.runRecurring(); } catch (e) { console.warn('Recurring invoices skipped', e); }
     // The expert's link normally arrives at once; a slow disk never keeps the page waiting for it.
     await Promise.race([expertLink(), new Promise((ok) => setTimeout(ok, 1500))]);
+    // A local model Ollama already has counts as set up before the page asks (ai.js checkLocal); never waits long.
+    if (BW.ai && BW.ai.checkLocal) await Promise.race([BW.ai.checkLocal().catch(() => false), new Promise((ok) => setTimeout(ok, 1500))]);
     if (onReady) { try { await onReady(); } catch (e) { BW.error(e); } }
     // The sponsor slot sits under a tool, never on Today or a part's own screen.
     const ad = app ? BW.adSlot(appId) : null;

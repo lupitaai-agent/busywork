@@ -350,7 +350,8 @@ The skill "${x.id}" of the ${CFG.plugin} plugin explains the rest.
   };
 
   // Busy's own skill buttons, without a key: the same skill, asked in the person's Claude.
-  const viaClaude = () => !DEMO && mode() !== 'key';
+  // The Claude app way only once the person chose it (in the connect window); otherwise the three ways in ai.js come first.
+  const viaClaude = () => !DEMO && mode() === 'claude';
   /* `id` is the skill's id: the name it has in the plugin. files: documents the person attached. Claude can open the
      ones that are saved in the Busy folder, so the request names them; one that is not saved there cannot be passed
      on, and the person is told so. */
@@ -422,13 +423,13 @@ The skill "${x.id}" of the ${CFG.plugin} plugin explains the rest.
     const model = String((BW.ai && BW.ai.model && BW.ai.model.id) || ls.get('bw.claudeModel') || '');
     const onComputer = BW.ai && BW.ai.supplier ? BW.ai.supplier.id === 'local' : /:/.test(model);
     const runs = onComputer ? (/(^|[-:])cloud$/.test(model) ? 'On your Ollama account.' : 'Free, on this computer.') : 'On your Claude account.';
-    box.innerHTML = m === 'key' ? `${pic}<b>${esc(x.name)} <small class="on">●</small></b><span>${role}. ${BW.t(runs)}</span><a class="go" href="${BW.root}apps/${x.id}/index.html">${esc(BW.t(`Open ${x.name}`))} →</a>`
+    box.innerHTML = m === 'key' ? `${pic}<b>${esc(x.name)} <small class="on">●</small></b><span>${role}. <a class="runs" href="${BW.root}apps/${x.id}/index.html#choose" title="${esc(BW.t('Change where {0} thinks').replace('{0}', x.name))}">${BW.t(runs)} ⇄</a></span><span class="go-row"><a class="go" href="${BW.root}apps/${x.id}/index.html#ask">💬 ${esc(BW.t(`Chat with ${x.name}`))} →</a></span>`
       : on ? `${pic}<b>${esc(x.name)} <small class="on" title="${esc(BW.t('Connected to your Claude'))}">●</small></b><span>${role}. ${BW.t('On your own Claude.')}</span><span class="go-row"><button type="button" class="go" data-ask>${esc(BW.t(`Ask ${x.name}`))} →</button>${room}</span>`
-        : `${pic}<b>${esc(x.name)}</b><span>${role}. ${BW.t(m === 'claude' ? 'Waiting for the first hello from Claude.' : 'On this computer, your Ollama account or your Claude account.')}</span><span class="go-row"><button type="button" class="go" data-connect>${m === 'claude' ? BW.t('Open the steps') : esc(BW.t(`Connect ${x.name}`))} →</button>${room}</span>`;
+        : `${pic}<b>${esc(x.name)}</b><span>${role}.${m === 'claude' ? ` ${BW.t('Waiting for the first hello from Claude.')}` : ''}</span><span class="go-row"><button type="button" class="go" data-connect>${m === 'claude' ? BW.t('Open the steps') : esc(BW.t(`Connect ${x.name}`))} →</button></span>`;
     box.hidden = false;
     const img = BW.$('[data-pic]', box); if (img) img.onerror = () => img.remove();
     const a = BW.$('[data-ask]', box); if (a) a.onclick = () => BW.askExpert();
-    const c = BW.$('[data-connect]', box); if (c) c.onclick = connect;
+    const c = BW.$('[data-connect]', box); if (c) c.onclick = () => { if (m === 'claude') return connect(); location.href = `${BW.root}apps/${x.id}/index.html#choose`; };
   }
 
   // Look in the folder now and then: new cards, files Claude wrote. Tell the page when something changed.
@@ -446,6 +447,18 @@ The skill "${x.id}" of the ${CFG.plugin} plugin explains the rest.
   }
   BW.expertLink = { mode, brief, check, connect, paint, live, pickUp, viaClaude, askSkill, met: () => !!ls.get(K('met')), read: CFG.read, never: CFG.never, detail: CFG.detail.map((d) => d[1]) };
   paint();
+  // "Chat with Olaf" second in the rail, on every page of the paid app: the chat is always one click away.
+  if (!DEMO) {
+    const parts = BW.$('nav.parts');
+    if (parts && !BW.$('[data-part="chat"]', parts)) {
+      const here = /\/apps\/[^/]+\/index\.html$/.test(location.pathname) && x.id && location.pathname.includes(`/apps/${x.id}/`);
+      const a = document.createElement('a');
+      a.className = 'part'; a.dataset.part = 'chat'; a.href = `${BW.root}apps/${x.id}/index.html#ask`;
+      if (here) { parts.querySelectorAll('[aria-current]').forEach((o) => o.removeAttribute('aria-current')); a.setAttribute('aria-current', 'page'); }
+      a.innerHTML = `<span class="pe" aria-hidden="true">💬</span><span class="pn">${esc(BW.t(`Chat with ${x.name}`))}</span>`;
+      parts.insertBefore(a, parts.children[1] || null);
+    }
+  }
   if (DEMO) return;
   const later = BW.debounce(() => brief(), 3000);
   const touched = (name) => { if (name === 'expert' || name === '*' || !live()) return; ls.set(K('dirty'), '1'); later(); };

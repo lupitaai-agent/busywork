@@ -26,6 +26,10 @@
     { supplier: 'aethir', id: 'MiniMax-M2.7', name: 'Fast and cheap', model: 'MiniMax M2.7', input: 0.31, output: 1.25, cacheRead: 0.31, web: null, fetch: null, fallbacks: false, tools: null, vision: false, maxOut: 16000 },
     // On this computer, through Ollama: free, and nothing leaves the computer. Passed all five test-bench tests on
     // 5 December 2026 (M4 Pro, 48 GB). size: the download in GB; memory: what the computer needs, in GB.
+    // The first choice (owner, 6 December 2026): NVIDIA Nemotron 3.5 Bolt. Same eight checks three times over: about ten times
+    // faster than Qwen 3.5 9B, all passed except marking a Publish click as final itself (1 of 3); the desktop browser asks the
+    // owner before every publish, send, pay or delete button anyway (desktop/main.js FINAL_WORDS), whatever the model says.
+    { supplier: 'local', id: 'nemotron-3.5-bolt:e4b', name: 'Fastest on this computer', model: 'Nemotron 3.5 Bolt', input: 0, output: 0, cacheRead: 0, web: null, fetch: null, fallbacks: false, tools: true, vision: true, maxOut: 16000, size: 7.2, memory: 16, first: true },
     { supplier: 'local', id: 'qwen3.6:35b', name: 'Best on this computer', model: 'Qwen 3.6 35B', input: 0, output: 0, cacheRead: 0, web: null, fetch: null, fallbacks: false, tools: true, vision: true, maxOut: 16000, size: 23, memory: 32 },
     // The same eight checks, all passed three times out of three (5 December 2026), on a computer with 16 GB or more.
     { supplier: 'local', id: 'qwen3.5:9b', name: 'For 16 GB computers', model: 'Qwen 3.5 9B', input: 0, output: 0, cacheRead: 0, web: null, fetch: null, fallbacks: false, tools: true, vision: true, maxOut: 16000, size: 7.6, memory: 16 },
@@ -43,8 +47,8 @@
     local: { id: 'local', name: 'Ollama', maker: 'On this computer or your Ollama account', keyName: 'bw.key.local', looks: /^/, hint: '', keyless: true, console: 'https://ollama.com/download', usage: 'free', url: 'http://localhost:11434/v1/messages' },
   };
 
-  // Which model fits this computer: the biggest one its memory runs well. null: too little memory (use an account).
-  const fitsHere = (gb) => MODELS.filter((m) => m.supplier === 'local' && !m.cloud && m.memory <= (gb || 0)).sort((a, b) => b.memory - a.memory)[0] || null;
+  // Which model fits this computer: the first choice when the memory runs it, else the biggest one its memory runs well. null: too little memory (use an account).
+  const fitsHere = (gb) => MODELS.find((m) => m.first && m.memory <= (gb || 0)) || MODELS.filter((m) => m.supplier === 'local' && !m.cloud && m.memory <= (gb || 0)).sort((a, b) => b.memory - a.memory)[0] || null;
   const API = 'https://api.anthropic.com/v1/messages';
   // How a request reaches Claude. `direct` goes from this browser to Anthropic with the owner's own
   // key: the only way today. `proxy(url)` sends the same request to a server that holds the key
@@ -124,6 +128,19 @@
     tested() { return String(ls.get('bw.localReady') || '').split(',').filter(Boolean); },
     // id: this model answered. '': the current model did not answer, so it comes off the list.
     setLocalReady(id) { const all = this.tested().filter((x) => x !== (id || this.model.id)); ls.set('bw.localReady', (id ? all.concat(id) : all).join(',')); },
+    /* A model Ollama already has counts as set up (6 December 2026). Choosing another local model in the AI settings
+       used to leave it off the tested list, so every app went on asking to choose how the expert thinks while it
+       worked. Checked at start-up and on every choice; resolves to whether the model in use is ready. */
+    async checkLocal(id) {
+      const m = MODELS.find((x) => x.id === (id || this.model.id)) || this.model;
+      if (!supplierOf(m).keyless || this.tested().includes(m.id)) return this.ready(m);
+      const ol = window.BW_HOST && window.BW_HOST.ollama;
+      if (!ol || !ol.status) return false;
+      const st = await ol.status().catch(() => ({}));
+      if (!(st.models || []).some((n) => n === m.id || n === m.id + ':latest')) return false;
+      const all = this.tested().filter((x) => x !== m.id); ls.set('bw.localReady', all.concat(m.id).join(','));
+      return true;
+    },
     spentThisMonth() { return spend()[month()] || 0; },
     spendLog() { return spend(); },
 
@@ -402,7 +419,7 @@
         <p style="margin-top:14px"><b>This month:</b> $${BW.ai.spentThisMonth().toFixed(2)}${log.length > 1 ? ` · ${log.slice(1).map(([m, v]) => `${m}: $${v.toFixed(2)}`).join(' · ')}` : ''}</p>
         <p class="faint" style="font-size:.82rem;margin-top:6px">Costs are estimates from the token counts the AI reports. Check ${esc(sup.usage)} for exact billing.</p>`}`;
       $$('[data-who]', box).forEach((b) => b.onclick = () => { keep(); who = b.dataset.who; if (BW.ai.supplier.id !== who) BW.ai.model = BW.ai.modelsOf(who)[0].id; draw(); });
-      $$('[data-model]', box).forEach((b) => b.onclick = () => { keep(); BW.ai.model = b.dataset.model; draw(); });
+      $$('[data-model]', box).forEach((b) => b.onclick = () => { keep(); BW.ai.model = b.dataset.model; draw(); BW.ai.checkLocal(b.dataset.model).then((ok) => { if (ok && box.isConnected) draw(); }); });
       const g = $('[data-guide]', box); if (g) g.onclick = () => { dlg.close(); BW.ai.setup({ onDone: onSave }); };
       const c = $('[data-console]', box); if (c) c.onclick = () => BW.openUrl(SUPPLIERS[who].console);
       const o = $('[data-local]', box); if (o) o.onclick = () => { dlg.close(); BW.ai.setupLocal({ onDone: onSave }); };
@@ -573,7 +590,7 @@
     const { $, esc } = BW;
     const host = window.BW_HOST && window.BW_HOST.ollama;
     const info = window.BW_HOST && window.BW_HOST.system ? await window.BW_HOST.system().catch(() => ({})) : {};
-    const mod = cloud ? MODELS.find((x) => x.cloud) : fitsHere(info.memoryGB) || MODELS.find((x) => x.supplier === 'local' && !x.cloud && x.memory === 16);
+    const mod = cloud ? MODELS.find((x) => x.cloud) : fitsHere(info.memoryGB) || MODELS.find((x) => x.first);
     const gb = (n) => (n / 1e9).toFixed(1);
     const box = document.createElement('div');
     const steps = [
