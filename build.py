@@ -610,8 +610,14 @@ def new3_band(suite: str) -> str:
              (em, title, text, claude_line() + f'<p style="margin-top:10px"><a class="btn" href="{x["meet"][0]}">{e(x["meet"][1])}</a></p>')]
     feats = "".join(f'<div class="card feat reveal pop" style="transition-delay:{i * .06:.2f}s"><span class="fe">{c[0]}</span><h3>{e(c[1])}</h3><p>{e(c[2])}</p>{c[3]}</div>'
                     for i, c in enumerate(cards))
-    pic = ""
-    if suite in NEW3_PICTURES:
+    pic, film3 = "", FILM_3_OF.get(suite)
+    if film3 in FILMS:  # the 3.0 film: the expert at work in the Busy browser (our own file, nothing loads until play)
+        who = {"business": "Olaf", "growth": "Ivy", "home": "Juno", "rentals": "Wren", "kitchen": "Sal"}[suite]
+        pic = (f'<figure class="film reveal" style="margin-top:26px"><video controls playsinline preload="none" poster="../assets/films/{film3}.jpg" '
+               f'src="../assets/films/{film3}.mp4" aria-label="{e(FILMS[film3][0])}"></video>'
+               f'<figcaption class="center faint"><span>{e(f"{film_seconds(film3)} seconds: {who} at work in the Busy browser.")}</span> <span>{e(FILM_NOTE)}</span> '
+               f'<a href="../films/{film3}.html">The film on its own page →</a></figcaption></figure>')
+    elif suite in NEW3_PICTURES:
         f, w, h, cap = NEW3_PICTURES[suite]
         pic = (f'<figure class="tool-room reveal" style="margin-top:26px"><img src="../assets/shots/{f}" alt="{e(cap)}" width="{w}" height="{h}" loading="lazy">'
                f'<figcaption class="center faint" style="margin-top:8px">{e(cap)}</figcaption></figure>')
@@ -2087,8 +2093,18 @@ def films_block(prefix: str) -> str:
         <picture><source srcset="{prefix}assets/films/busy-film-800.webp 800w, {prefix}assets/films/busy-film.webp 1600w" sizes="(max-width: 1100px) 92vw, 1040px" type="image/webp"><img src="{prefix}assets/films/busy-film.jpg" alt="" width="1600" height="900" loading="lazy"></picture>
         <span class="yt-btn">{play}</span><span class="yt-time" aria-hidden="true">▶ {COMPANY_FILM_LENGTH}</span></button></div>
       <figcaption>Plays from YouTube when you press play. <a class="out" data-yt-watch href="https://www.youtube.com/watch?v={COMPANY_FILM["en"]}" target="_blank" rel="noopener">Watch on YouTube <span aria-hidden="true">↗</span></a></figcaption>
-    </figure>
+    </figure>{new3_film(prefix)}
   </div></section>"""
+
+
+def new3_film(prefix: str) -> str:
+    """Busy 3.0's overview film under the company film: our own file, nothing loads until play."""
+    if "busy-3.0" not in FILMS:
+        return ""
+    return (f'\n    <div class="center reveal" style="margin-top:40px"><p class="kicker">New in Busy 3.0</p><h3>Your websites, right here in Busy, and your expert beside you</h3></div>'
+            f'\n    <figure class="film reveal"><video controls playsinline preload="none" poster="{prefix}assets/films/busy-3.0.jpg" src="{prefix}assets/films/busy-3.0.mp4" '
+            f'aria-label="{e(FILMS["busy-3.0"][0])}"></video><figcaption class="center faint"><span>{film_seconds("busy-3.0")} seconds.</span> <span>{e(FILM_NOTE)}</span> '
+            f'<a href="{prefix}films/busy-3.0.html">The film on its own page →</a></figcaption></figure>')
 
 
 def offer_rows(tools: list, prefix: str) -> str:
@@ -3977,16 +3993,35 @@ KITCHEN_FILM = ("Busy Kitchen with Sal: the film", "Tell Busy Kitchen what is in
                 "OQH3zQPSGy0", "kitchen/index.html", "Busy Kitchen")
 if KITCHEN_LIVE and (KITCHEN_SITE / "assets" / "films" / "busy-kitchen.mp4").exists():
     FILMS["busy-kitchen"] = KITCHEN_FILM
+# Busy 3.0's films (6 December 2026): recorded in the real apps, each expert doing one job in the Busy browser on a
+# made-up test site. On the Busy channel since 6 December 2026 (film_watch() leaves the YouTube link out where the id is None).
+FILM_NOTE = "Filmed on test pages; the businesses in this film are made up."
+FILMS_3 = {
+    "busy-3.0": ("Busy 3.0: your websites, right here in Busy", "The Busy browser and groundwork, free in every app, and Olaf, Ivy, Juno, Wren and Sal at work beside you, in 68 seconds.", "PfhzGFu1KrM", "index.html", "Busy"),
+    "busy-business-3.0": ("Busy Business 3.0: Olaf in the Busy browser", "Olaf sets up Google Analytics with you, step by step, and the final click waits for your yes. In 66 seconds.", "hKXwhvmma-U", "business/index.html", "Busy Business"),
+    "busy-growth-3.0": ("Busy Growth 3.0: Ivy in the Busy browser", "Ivy reads a job ad against your skills, drafts the application from your wins and sends it after your yes. In 61 seconds.", "QxeSHmKrm5w", "growth/index.html", "Busy Growth"),
+    "busy-home-3.0": ("Busy Home 3.0: Juno in the Busy browser", "Juno reads your energy contract, finds the last day to cancel and puts it in Contracts & Renewals. In 47 seconds.", "l5bkxSc06Ts", "home/index.html", "Busy Home"),
+    "busy-rentals-3.0": ("Busy Rentals 3.0: Wren in the Busy browser", "Wren checks your listing against the tenancy and corrects the rent, and the final click waits for your yes. In 57 seconds.", "fTFz-UDBG-I", "rentals/index.html", "Busy Rentals"),
+    "busy-kitchen-3.0": ("Busy Kitchen 3.0: Sal in the Busy browser", "Sal fills the basket from your shopping list, one item at a time, and tells you what he could not find. You check out yourself. In 58 seconds.", "Uyk5h7h3o5Y", "kitchen/index.html", "Busy Kitchen"),
+}
+# the suite whose "New in Busy 3.0" band shows the film
+FILM_3_OF = {"business": "busy-business-3.0", "growth": "busy-growth-3.0", "home": "busy-home-3.0", "rentals": "busy-rentals-3.0", "kitchen": "busy-kitchen-3.0"}
+for _n, _f in FILMS_3.items():
+    if (SITE / "assets" / "films" / f"{_n}.mp4").exists() and (_n != "busy-rentals-3.0" or RENTALS_LIVE) and (_n != "busy-kitchen-3.0" or KITCHEN_LIVE):
+        FILMS[_n] = _f
 # What stands under each film on its own page: the same two doors as the film cards on the homepage. (the product
 # whose button goes to itch.io, the free door's words, where it leads)
-FILM_DOORS = {"busy-business": ("olaf", "⬇️ Download free", "business/download.html"), "busy-growth": ("ivy", "⬇️ Download free", "growth/index.html#get"),
+FILM_DOORS = {"busy-3.0": ("", "⬇️ Download free", "download.html"), "busy-business-3.0": ("olaf", "⬇️ Download free", "business/download.html"),
+              "busy-growth-3.0": ("ivy", "⬇️ Download free", "growth/index.html#get"), "busy-home-3.0": ("juno", "⬇️ Download free", "home/index.html#get"),
+              "busy-rentals-3.0": ("wren", "⬇️ Download free", "rentals/index.html#get"), "busy-kitchen-3.0": ("sal", "⬇️ Download free", "kitchen/index.html#get"),"busy-business": ("olaf", "⬇️ Download free", "business/download.html"), "busy-growth": ("ivy", "⬇️ Download free", "growth/index.html#get"),
               "busy-home": ("juno", "⬇️ Download free", "home/index.html#get"), "busy-rentals": ("wren", "⬇️ Download free", "rentals/index.html#get"),
               "busy-kitchen": ("sal", "⬇️ Download free", "kitchen/index.html#get"), "busy-games": ("", "⬇️ Download free", "games/index.html#get-app"),
               "tucks-errand": ("tuck", "▶ Play six levels free", "games/tucks-errand.html"), "busy-street-3d": ("street3d", "", "")}
 
 
 # The films' lengths, measured with ffprobe on 16 November 2026 (the online build has no ffprobe); a new film is measured.
-FILM_SECONDS = {"busy-business": 31, "busy-growth": 31, "busy-home": 31, "busy-games": 24, "tucks-errand": 67, "busy-street-3d": 57, "busy-rentals": 88, "busy-kitchen": 30}
+FILM_SECONDS = {"busy-business": 31, "busy-growth": 31, "busy-home": 31, "busy-games": 24, "tucks-errand": 67, "busy-street-3d": 57, "busy-rentals": 88, "busy-kitchen": 30,
+                "busy-3.0": 68, "busy-business-3.0": 66, "busy-growth-3.0": 61, "busy-home-3.0": 47, "busy-rentals-3.0": 57, "busy-kitchen-3.0": 58}
 
 
 def film_seconds(name: str) -> int:
@@ -4008,7 +4043,7 @@ def film_watch(name: str, tools: list) -> str:
                  "thumbnailUrl": f"{SITE_URL}/assets/films/{name}.jpg", "contentUrl": f"{SITE_URL}/assets/films/{name}.mp4",
                  "uploadDate": when, "duration": f"PT{sec}S", "inLanguage": "en", "url": f"{SITE_URL}/{rel}",
                  "publisher": {"@type": "Organization", "name": "Busy", "url": f"{SITE_URL}/"},
-                 "sameAs": f"https://www.youtube.com/watch?v={yt}"})
+                 **({"sameAs": f"https://www.youtube.com/watch?v={yt}"} if yt else {})})
     # The two doors of the homepage's film cards: the free one, and the paid one on itch.io with its price.
     key, free_label, free = FILM_DOORS.get(name, ("", "", ""))
     paid = itch_button(key, {"tuck": "The full game", "street3d": "Get it"}.get(key, "With " + PRODUCTS[key]["who"]), big=True, primary=not free) if key in PRODUCTS else ""
@@ -4022,10 +4057,10 @@ def film_watch(name: str, tools: list) -> str:
   <section class="section"><div class="wrap">
     <div class="center"><p class="kicker">A film by Busy</p><h1 class="big">{e(title)}</h1></div>
     <figure class="film watch"><video controls playsinline preload="metadata" poster="{prefix}assets/films/{name}.jpg" src="{prefix}assets/films/{name}.mp4" aria-label="{e(title)}"></video>
-      <figcaption class="center lead">{e(desc)}</figcaption></figure>
+      <figcaption class="center lead">{e(desc)}{f' <span class="faint">{e(FILM_NOTE)}</span>' if name in FILMS_3 else ""}</figcaption></figure>
     <div class="row-flex center-flex">{doors}</div>
     {claude_line("center") if key in EXPERT_HOME else ""}
-    <p class="center film-more" style="margin-top:22px"><a href="{prefix}{home}">{e(label)} →</a> <a class="out" href="https://www.youtube.com/watch?v={yt}" target="_blank" rel="noopener">Also on YouTube <span aria-hidden="true">↗</span></a> <a href="{prefix}films/index.html">All films →</a></p>
+    <p class="center film-more" style="margin-top:22px"><a href="{prefix}{home}">{e(label)} →</a> {f'<a class="out" href="https://www.youtube.com/watch?v={yt}" target="_blank" rel="noopener">Also on YouTube <span aria-hidden="true">↗</span></a> ' if yt else ""}<a href="{prefix}films/index.html">All films →</a></p>
   </div></section>
 </main>
 {footer(prefix, tools)}
