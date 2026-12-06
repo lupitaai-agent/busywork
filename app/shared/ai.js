@@ -47,6 +47,36 @@
     local: { id: 'local', name: 'Ollama', maker: 'On this computer or your Ollama account', keyName: 'bw.key.local', looks: /^/, hint: '', keyless: true, console: 'https://ollama.com/download', usage: 'free', url: 'http://localhost:11434/v1/messages' },
   };
 
+  /* What we recommend (owner, 6 December 2026): start with Nemotron 3.5 Bolt on this computer (free) or Claude Haiku (paid,
+     cheap): together enough for most jobs. For tougher jobs: Qwen 3.6 35B on this computer (free), Claude Sonnet or Kimi K3 (paid). */
+  const PICKS = { everyday: ['nemotron-3.5-bolt:e4b', 'claude-haiku-5-5'], tougher: ['qwen3.6:35b', 'claude-sonnet-5-5', 'kimi-k3:cloud'] };
+  const START = { anthropic: 'claude-haiku-5-5', local: 'nemotron-3.5-bolt:e4b' };
+
+  /* The owner's own choice of model (6 December 2026): any model their Ollama or Claude account offers, beside ours.
+     Our suggestions stay first, as they are tested with the experts. A model the owner adds is kept in bw.customModels
+     ([{ supplier, id, model }]) and marked as not tested. Prices of a Claude model we do not list are estimated from its
+     family for the monthly limit; the bill itself is at the owner's Claude account. */
+  const CUSTOM = 'bw.customModels';
+  const guessPrice = (id) => (/fable|mythos/.test(id) ? [10, 50] : /opus/.test(id) ? [5, 25] : /sonnet/.test(id) ? [3, 15] : /haiku/.test(id) ? [1, 5] : [5, 25]);
+  function customModel(c) {
+    if (c.supplier === 'anthropic') {
+      const [i, o] = guessPrice(c.id);
+      return { supplier: 'anthropic', id: c.id, name: 'Your choice', model: c.model || c.id, input: i, output: o, cacheRead: i / 10, web: 'web_search_20250305', fetch: null, fallbacks: false, tools: null, custom: true };
+    }
+    return { supplier: 'local', id: c.id, name: 'Your choice', model: c.model || c.id, input: 0, output: 0, cacheRead: 0, web: null, fetch: null, fallbacks: false, tools: null, vision: false, maxOut: 16000, cloud: /[:-]cloud$/.test(c.id), custom: true };
+  }
+  const customList = () => { try { return JSON.parse(ls.get(CUSTOM) || '[]').filter((c) => c && c.id && SUPPLIERS[c.supplier]); } catch (e) { return []; } };
+  customList().forEach((c) => { if (!MODELS.some((m) => m.id === c.id)) MODELS.push(customModel(c)); });
+  // How far apart two names are (letters to change, add or drop): for "Did you mean …?" when a name is typed.
+  function dist(a, b) {
+    const row = Array.from({ length: b.length + 1 }, (_, j) => j);
+    for (let i = 1; i <= a.length; i++) {
+      let prev = row[0]; row[0] = i;
+      for (let j = 1; j <= b.length; j++) { const t = row[j]; row[j] = Math.min(row[j] + 1, row[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1)); prev = t; }
+    }
+    return row[b.length];
+  }
+
   // Which model fits this computer: the first choice when the memory runs it, else the biggest one its memory runs well. null: too little memory (use an account).
   const fitsHere = (gb) => MODELS.find((m) => m.first && m.memory <= (gb || 0)) || MODELS.filter((m) => m.supplier === 'local' && !m.cloud && m.memory <= (gb || 0)).sort((a, b) => b.memory - a.memory)[0] || null;
   const API = 'https://api.anthropic.com/v1/messages';
@@ -107,6 +137,9 @@
   const ai = {
     MODELS,
     SUPPLIERS,
+    PICKS,
+    // The model a supplier starts on: our everyday pick.
+    startOf(id) { return MODELS.find((m) => m.id === START[id]) || this.modelsOf(id)[0]; },
     transports,
     transport: (window.BW_HOST && window.BW_HOST.aiTransport) || transports.direct,
     // The supplier of the chosen model, and its key. keyFor/setKey reach any supplier's key.
@@ -115,9 +148,68 @@
     setKey(id, v) { const s = SUPPLIERS[id]; if (s) ls.set(s.keyName, (v || '').trim()); },
     get key() { return this.keyFor(this.supplier.id); },
     set key(v) { this.setKey(this.supplier.id, v); },
-    get model() { return MODELS.find((m) => m.id === ls.get('bw.claudeModel')) || MODELS[0]; },
+    // A stored model we do not list (one the owner chose, or one we have since dropped) stays the owner's choice: it is never
+    // swapped for another model behind their back. If its supplier no longer offers it, the error says so and points to the list.
+    get model() { const id = ls.get('bw.claudeModel'); return MODELS.find((m) => m.id === id) || (id ? this.addCustom(/^claude-/.test(id) ? 'anthropic' : 'local', id) : null) || MODELS[0]; },
     set model(id) { ls.set('bw.claudeModel', id); },
     modelsOf(id) { return MODELS.filter((m) => supplierOf(m).id === id); },
+    // The owner's own models. addCustom keeps one (and returns it); removeCustom takes it off the list again.
+    addCustom(supplier, id, model) {
+      id = String(id || '').trim();
+      if (!id || !SUPPLIERS[supplier]) return null;
+      let m = MODELS.find((x) => x.id === id);
+      if (m) return m;
+      ls.set(CUSTOM, JSON.stringify(customList().filter((c) => c.id !== id).concat({ supplier, id, model: model || id })));
+      m = customModel({ supplier, id, model });
+      MODELS.push(m);
+      return m;
+    },
+    removeCustom(id) {
+      const m = MODELS.find((x) => x.id === id && x.custom);
+      ls.set(CUSTOM, JSON.stringify(customList().filter((c) => c.id !== id)));
+      if (!m) return;
+      MODELS.splice(MODELS.indexOf(m), 1);
+      if (ls.get('bw.claudeModel') === id) ls.set('bw.claudeModel', this.modelsOf(m.supplier)[0].id);
+    },
+    /* What the owner's accounts offer. listLocal: the models Ollama has (on this computer, and the account models
+       it knows). listClaude: the models the Claude account offers (the Models API). Each resolves to
+       [{ id, model }], or null when it cannot be asked (Ollama not running, no Claude key, a proxy). */
+    async listLocal() {
+      const ol = window.BW_HOST && window.BW_HOST.ollama;
+      if (!ol || !ol.status) return null;
+      const st = await ol.status().catch(() => null);
+      if (!st || !st.running) return null;
+      return (st.models || []).map((n) => n.replace(/:latest$/, '')).map((n) => ({ id: n, model: n }));
+    },
+    async listClaude() {
+      const key = this.keyFor('anthropic');
+      if (this.transport !== transports.direct || !SUPPLIERS.anthropic.looks.test(key)) return null;
+      try {
+        const res = await fetch('https://api.anthropic.com/v1/models?limit=100', { headers: { 'x-api-key': key, 'anthropic-version': '2026-10-21', 'anthropic-dangerous-direct-browser-access': 'true' } });
+        if (!res.ok) return null;
+        const j = await res.json();
+        return (j.data || []).map((x) => ({ id: x.id, model: x.display_name || x.id }));
+      } catch (e) { return null; }
+    },
+    /* A typed name against a list of models. Never a silent correction: { exact } is the same model (its id or its
+       name, in any case, spaces or dashes); { near: [up to three] } asks "Did you mean …?"; { none } means a test call decides. */
+    match(typed, list) {
+      const norm = (x) => String(x || '').toLowerCase().trim().replace(/\s+/g, '-');
+      const t = norm(typed);
+      if (!t) return { none: true };
+      const all = (list || []).map((x) => ({ x, keys: [norm(x.id), norm(x.model), norm(x.id).split(':')[0]] }));
+      const exact = all.find((a) => a.keys.slice(0, 2).includes(t)); // the name without its size tag only suggests
+      if (exact) return { exact: exact.x };
+      const near = all.map((a) => ({ x: a.x, d: Math.min(...a.keys.map((k) => (k.startsWith(t) || (t.length >= 4 && k.includes(t)) ? 0.5 : dist(k, t)))) }))
+        .filter((a) => a.d <= Math.max(2, Math.round(t.length / 4))).sort((a, b) => a.d - b.d).slice(0, 3).map((a) => a.x);
+      return near.length ? { near } : { none: true };
+    },
+    // One tiny request to a model before it is kept: does the account offer it, and does it answer?
+    async tryModel(supplier, id) {
+      const m = customModel({ supplier, id });
+      const r = await this.once({ m, system: [{ type: 'text', text: 'Reply with the single word: ready' }], messages: [{ role: 'user', content: 'ping' }], maxTokens: supplier === 'local' ? 2000 : 64 });
+      return (r.content || []).filter((b) => b.type === 'text').map((b) => b.text).join('').trim();
+    },
     get cap() { return Number(ls.get('bw.aiCap')) || 0; },
     set cap(v) { ls.set('bw.aiCap', v ? String(v) : ''); },
     // A model's way in: Claude through the transport the host chose (direct or a proxy), Aethir through its own.
@@ -212,10 +304,11 @@
         max_tokens: maxTokens,
         stream: true,
         system,
-        messages,
-        output_config: { effort },
+        messages: signedOnly(messages),
         cache_control: { type: 'ephemeral' },
       };
+      // Effort is for the models we list; an older model the owner chose may not know it.
+      if (!m.custom) body.output_config = { effort };
       const toolList = (tools || []).concat(web ? [{ type: m.web, name: 'web_search', max_uses: 5 }] : []);
       if (toolList.length) body.tools = toolList;
       let beta = null;
@@ -230,7 +323,7 @@
         if (onStatus) onStatus('Claude is busy, trying again in a moment…');
         await new Promise((r) => setTimeout(r, Math.min(wait, 15000)));
       }
-      if (!res.ok) throw new Error(await explain(res));
+      if (!res.ok) throw new Error(await explain(res, null, m));
       return readStream(res, { onText, onStatus });
     },
 
@@ -256,11 +349,21 @@
         if (onStatus) onStatus(`${sup.name} is busy, trying again in a moment…`);
         await new Promise((r) => setTimeout(r, 2000 * (attempt + 1)));
       }
-      if (!res.ok) throw new Error(await explain(res, sup));
+      if (!res.ok) throw new Error(await explain(res, sup, m));
       return readStream(res, { onText, onStatus, who: sup.name });
     },
   };
 
+  // A conversation that started on another model (Ollama on this computer, then handed to Claude mid-job) carries
+  // thinking blocks Claude did not sign, and Claude refuses those: they stay home. Claude's own signed ones go back.
+  function signedOnly(messages) {
+    if (!messages.some((x) => x.role === 'assistant' && Array.isArray(x.content) && x.content.some((b) => (b.type === 'thinking' && !b.signature) || (b.type === 'redacted_thinking' && !b.data)))) return messages;
+    return messages.map((x) => {
+      if (x.role !== 'assistant' || !Array.isArray(x.content)) return x;
+      const content = x.content.filter((b) => !((b.type === 'thinking' && !b.signature) || (b.type === 'redacted_thinking' && !b.data)));
+      return Object.assign({}, x, { content: content.length ? content : [{ type: 'text', text: '…' }] });
+    });
+  }
   // Thinking blocks without Anthropic's signature mean nothing to another server: some want them back, some refuse them.
   function withoutThinking(messages) {
     return messages.map((x) => (x.role === 'assistant' && Array.isArray(x.content) ? Object.assign({}, x, { content: x.content.filter((b) => b.type !== 'thinking' && b.type !== 'redacted_thinking') }) : x));
@@ -325,10 +428,14 @@
   Object.assign(ai, {
 
     // Checks the key with the smallest possible request.
-    async test() {
+    // m: the model to test (default: the one in use). Claude's key is tested on a Claude model, Ollama on Ollama: never one for the other.
+    async test(m) {
+      m = m || this.model;
+      this.checkReady(m);
       // A model on this computer may think before it answers: give it room (it costs nothing).
-      const r = await this.run({ system: [{ type: 'text', text: 'Reply with the single word: ready' }], messages: [{ role: 'user', content: 'ping' }], maxTokens: this.supplier.keyless ? 2000 : 64 });
-      return r.text.trim();
+      const r = await this.once({ m, system: [{ type: 'text', text: 'Reply with the single word: ready' }], messages: [{ role: 'user', content: 'ping' }], maxTokens: supplierOf(m).keyless ? 2000 : 64 });
+      this.addSpend(this.cost(r.usage, m));
+      return (r.content || []).filter((b) => b.type === 'text').map((b) => b.text).join('').trim();
     },
   });
 
@@ -342,12 +449,15 @@
   }
 
   const NOT_RUNNING = 'Ollama is not running on this computer. Open the Ollama app, wait a few seconds, then try again. Not installed yet? Set it up in ⚙️ AI settings.';
-  async function explain(res, sup) {
+  async function explain(res, sup, m) {
     let msg = '';
     try { const j = await res.json(); msg = (j.error && j.error.message) || j.msg || ''; } catch (e) { /* not JSON */ }
     if (sup && sup.id === 'local') {
+      if ((res.status === 404 || /not found/i.test(msg)) && m && m.cloud) return 'Your Ollama account does not offer this model, or no longer does. Choose another one in ⚙️ AI settings → Ollama.';
+      if ((res.status === 404 || /not found/i.test(msg)) && m && m.custom) return 'This model is not on this computer. Download it with the Ollama app, or choose another one in ⚙️ AI settings → Ollama.';
       if (res.status === 404 || /not found/i.test(msg)) return 'This model is not on this computer yet. Download it in ⚙️ AI settings → Ollama → Set up Ollama.';
       if (/memory|resources/i.test(msg)) return 'This computer does not have enough free memory for this model. Close other apps and try again.';
+      if (res.status === 402) return 'Your Ollama account has no cloud usage left for now. Add usage or a plan at ollama.com/plans, or choose a model on this computer in ⚙️ AI settings.';
       return `Ollama returned an error (${res.status}). ${msg}`.trim();
     }
     if (sup && sup.id !== 'anthropic') {
@@ -362,6 +472,7 @@
     if (res.status === 401) return 'Claude did not accept this API key. Check it in ⚙️ AI settings.';
     if (res.status === 403) return 'This API key is not allowed to do that. ' + msg;
     if (res.status === 429) return 'Too many requests right now, or your Claude account hit a limit. Try again in a minute.';
+    if (res.status === 404 || /not_found|model:/i.test(msg)) return 'Claude does not offer this model, or no longer does. Choose another one in ⚙️ AI settings → Claude.';
     if (res.status === 400 && /credit|balance/i.test(msg)) return 'Your Claude account has no credit left. Add credit at console.anthropic.com.';
     return `Claude returned an error (${res.status}). ${msg}`.trim();
   }
@@ -374,7 +485,8 @@
      more (optional) opens the full AI settings. */
   ai.switcher = function ({ who = 'your AI expert', onChange, more } = {}) {
     const { esc } = BW;
-    const firstOf = (pick) => MODELS.find((x) => pick(x) && BW.ai.ready(x)) || null;
+    const order = PICKS.everyday.concat(PICKS.tougher).map((id) => MODELS.find((x) => x.id === id)).filter(Boolean).concat(MODELS);
+    const firstOf = (pick) => (pick(BW.ai.model) && BW.ai.ready(BW.ai.model) ? BW.ai.model : order.find((x) => pick(x) && BW.ai.ready(x)) || null);
     const ways = [
       { id: 'here', e: '🖥️', t: 'On this computer', sub: 'Free and private', m: firstOf((x) => x.supplier === 'local' && !x.cloud), set: () => ai.setupLocal({ who, onDone: onChange }) },
       { id: 'cloud', e: '🦙', t: 'Your Ollama account', sub: 'Bigger models, any computer', m: firstOf((x) => !!x.cloud), set: () => ai.setupLocal({ who, onDone: onChange, cloud: true }) },
@@ -404,6 +516,54 @@
     const box = document.createElement('div');
     let who = BW.ai.supplier.id;
     const keep = () => { const k = $('[data-key]', box); if (k) BW.ai.setKey(who, k.value); };
+    /* Another model (6 December 2026): our suggestions first, and any other model the owner's account offers.
+       The list comes from Ollama or the Claude account; a typed name is matched, never corrected behind the owner's back. */
+    const other = { open: false, lists: {}, typed: '', note: '' };
+    const otherHtml = (local) => {
+      const cur = BW.ai.model, mine = cur.custom && cur.supplier === who;
+      const head = mine ? `<p class="faint" style="font-size:.85rem;margin:8px 0 0">${esc(BW.t('Your choice: {0}.').replace('{0}', cur.model))} <button type="button" class="link" data-other-remove>${esc(BW.t('Take it off the list'))}</button></p>` : '';
+      if (!other.open) return `${head}<p style="margin:8px 0 0"><button type="button" class="link" data-other-open>＋ ${esc(BW.t('Another model'))}</button></p>`;
+      const list = other.lists[who];
+      const ours = new Set(BW.ai.modelsOf(who).map((m) => m.id));
+      const extra = (list || []).filter((x) => !ours.has(x.id)).slice(0, 16);
+      return `${head}<div class="idea" style="margin-top:10px"><span class="e">🧭</span><div>
+        <b>${esc(BW.t('Another model'))}</b> ${esc(BW.t(local ? 'Our suggestions come first: they are tested with the experts. You can also use any other model Ollama has on this computer or on your Ollama account.' : 'Our suggestions come first: they are tested with the experts. You can also use any other model your Claude account offers.'))}
+        ${list === undefined ? `<p class="faint" style="margin:8px 0 0">${esc(BW.t('Looking up what your account offers…'))}</p>` : extra.length ? `<p style="margin:8px 0 0;display:flex;flex-wrap:wrap;gap:6px">${extra.map((x) => `<button type="button" class="btn btn-ghost" style="font-size:.85rem;padding:4px 10px" data-pick="${esc(x.id)}">${esc(x.model)}</button>`).join('')}</p>` : list ? '' : `<p class="faint" style="margin:8px 0 0">${esc(BW.t(local ? 'Busy could not ask Ollama for its list. Is the Ollama app open? You can still type a name.' : 'Save your Claude key first to see the models your account offers. You can still type a name.'))}</p>`}
+        <div style="display:flex;gap:8px;margin-top:10px"><input class="in" data-other-in value="${esc(other.typed)}" placeholder="${esc(local ? 'llama3.3, gpt-oss:20b, deepseek-v4.1-flash:cloud' : 'claude-sonnet-5')}" autocomplete="off" spellcheck="false" style="flex:1"><button type="button" class="btn" data-other-use>${esc(BW.t('Use this model'))}</button></div>
+        ${other.note ? `<p style="margin:8px 0 0" data-other-note>${other.note}</p>` : ''}
+      </div></div>`;
+    };
+    // The owner picked or typed a model: use it as it is, ask "Did you mean …?", or try it with one tiny request.
+    const useModel = async (typed) => {
+      const local = who === 'local', list = other.lists[who] || [];
+      other.typed = typed;
+      const r = BW.ai.match(typed, list.concat(BW.ai.modelsOf(who)));
+      const pick = (m) => {
+        BW.ai.model = m.id;
+        if (local) BW.ai.setLocalReady(m.id);
+        other.note = m.custom ? esc(BW.t('{0} is now your model. It is not tested with the experts yet: if a job goes wrong, one of our suggestions is a click away.').replace('{0}', m.model)) : '';
+        other.typed = '';
+        BW.toast(m.model, '🧭');
+        draw();
+      };
+      if (r.exact) return pick(BW.ai.MODELS.find((x) => x.id === r.exact.id) || BW.ai.addCustom(who, r.exact.id, r.exact.model));
+      if (r.near) { other.note = `${esc(BW.t('Did you mean'))} ${r.near.map((x) => `<button type="button" class="btn btn-ghost" style="font-size:.85rem;padding:4px 10px" data-pick="${esc(x.id)}">${esc(x.model)}</button>`).join(' ')}`; return draw(); }
+      if (!typed.trim()) return;
+      other.note = esc(BW.t('Trying {0}…').replace('{0}', typed.trim())); draw();
+      try {
+        await BW.ai.tryModel(who, typed.trim());
+        pick(BW.ai.addCustom(who, typed.trim()));
+      } catch (e) {
+        other.note = `${esc(BW.t('{0} did not answer.').replace('{0}', typed.trim()))} ${esc(e.message || '')}`;
+        draw();
+      }
+    };
+    const loadList = async () => {
+      if (other.lists[who] !== undefined) return;
+      const w = who;
+      other.lists[w] = await (w === 'local' ? BW.ai.listLocal() : BW.ai.listClaude());
+      if (box.isConnected && who === w) draw();
+    };
     const draw = () => {
       const sup = SUPPLIERS[who], log = Object.entries(BW.ai.spendLog()).sort().reverse().slice(0, 6);
       const models = BW.ai.modelsOf(who), local = who === 'local';
@@ -413,22 +573,29 @@
         ${local ? `<div class="idea"><span class="e">🖥️</span><div><b>Runs on this computer, free.</b> Nothing you type leaves this computer, and there is no key and no bill. It needs the free Ollama app and a computer with 16 GB of memory or more; with your Ollama account, any computer will do. <button type="button" class="link" data-local>Set up or check Ollama</button></div></div>` : `<div class="idea"><span class="e">🔒</span><div>Your ${esc(sup.name)} key is stored <b>only on this computer</b>, never in your folder, and is sent only to ${esc(sup.maker)}. You pay ${esc(sup.maker)} directly for what you use. ${who === 'anthropic' ? 'New to this? <button type="button" class="link" data-guide>Follow the step-by-step guide</button>.' : `Make a key at <button type="button" class="link" data-console>${esc(sup.console.replace('https://', ''))}</button>.`}</div></div>
         <label class="field" style="margin:14px 0"><span>${esc(sup.name)} API key</span><input class="in" type="password" data-key value="${esc(BW.ai.keyFor(who))}" placeholder="${esc(sup.hint)}" autocomplete="off"></label>`}
         <div class="field"${local ? ' style="margin-top:14px"' : ''}><span>Model</span></div>
-        <div class="model-cards">${models.map((m) => `<button type="button" data-model="${m.id}" aria-pressed="${BW.ai.model.id === m.id}"><b>${m.name}</b><small>${m.model}</small><small>${local ? (m.cloud ? 'On your Ollama account · no download' : `Free · ${m.size} GB download · needs ${m.memory} GB of memory`) : `$${m.input} in · $${m.output} out per million tokens`}</small>${m.tools === null ? '<small class="faint">Being tested with the experts</small>' : m.tools === false ? '<small class="faint">Guides you; does not work tools</small>' : ''}</button>`).join('')}</div>
-        <p class="faint" style="font-size:.85rem;margin:8px 0 14px">${local ? 'Keep the Ollama app open while you work. Your expert reads the web in the browser window beside it.' : who === 'anthropic' ? 'Best quality is the default. A typical skill answer costs a few cents; Fast and cheap costs a fraction of that.' : 'These models have no web search of their own: in the Busy app, your expert reads the web in the browser window beside it.'}</p>
+        <div class="model-cards">${models.map((m) => `<button type="button" data-model="${m.id}" aria-pressed="${BW.ai.model.id === m.id}"><b>${m.name}</b><small>${m.model}</small><small>${local ? (m.cloud ? 'On your Ollama account · no download' : m.custom ? 'On this computer · free' : `Free · ${m.size} GB download · needs ${m.memory} GB of memory`) : m.custom ? 'Priced by Anthropic: see your Claude account' : `$${m.input} in · $${m.output} out per million tokens`}</small>${m.custom ? '<small class="faint">Not tested with the experts yet</small>' : m.tools === null ? '<small class="faint">Being tested with the experts</small>' : m.tools === false ? '<small class="faint">Guides you; does not work tools</small>' : ''}</button>`).join('')}</div>
+        ${who === 'anthropic' || local ? otherHtml(local) : ''}
+        <p class="faint" style="font-size:.85rem;margin:8px 0 14px">${local ? 'Start with Nemotron 3.5 Bolt: free, quick and enough for most jobs. For tougher jobs, Qwen 3.6 35B (free, needs 32 GB of memory) or Kimi K3 on your Ollama account. Keep the Ollama app open while you work.' : who === 'anthropic' ? 'Start with Fast and cheap (Claude Haiku): enough for most jobs, often a fraction of a cent. For tougher jobs, Balanced (Claude Sonnet).' : 'These models have no web search of their own: in the Busy app, your expert reads the web in the browser window beside it.'}</p>
         ${local ? '' : `<label class="field"><span>Monthly limit in US dollars (optional)</span><input class="in" inputmode="decimal" data-cap value="${BW.ai.cap || ''}" placeholder="e.g. 20"><em>Busy stops sending AI requests when you reach it.</em></label>
         <p style="margin-top:14px"><b>This month:</b> $${BW.ai.spentThisMonth().toFixed(2)}${log.length > 1 ? ` · ${log.slice(1).map(([m, v]) => `${m}: $${v.toFixed(2)}`).join(' · ')}` : ''}</p>
         <p class="faint" style="font-size:.82rem;margin-top:6px">Costs are estimates from the token counts the AI reports. Check ${esc(sup.usage)} for exact billing.</p>`}`;
-      $$('[data-who]', box).forEach((b) => b.onclick = () => { keep(); who = b.dataset.who; if (BW.ai.supplier.id !== who) BW.ai.model = BW.ai.modelsOf(who)[0].id; draw(); });
+      $$('[data-who]', box).forEach((b) => b.onclick = () => { keep(); who = b.dataset.who; other.note = ''; other.typed = ''; if (BW.ai.supplier.id !== who) BW.ai.model = BW.ai.startOf(who).id; draw(); if (other.open) loadList(); });
       $$('[data-model]', box).forEach((b) => b.onclick = () => { keep(); BW.ai.model = b.dataset.model; draw(); BW.ai.checkLocal(b.dataset.model).then((ok) => { if (ok && box.isConnected) draw(); }); });
       const g = $('[data-guide]', box); if (g) g.onclick = () => { dlg.close(); BW.ai.setup({ onDone: onSave }); };
       const c = $('[data-console]', box); if (c) c.onclick = () => BW.openUrl(SUPPLIERS[who].console);
       const o = $('[data-local]', box); if (o) o.onclick = () => { dlg.close(); BW.ai.setupLocal({ onDone: onSave }); };
+      const oo = $('[data-other-open]', box); if (oo) oo.onclick = () => { keep(); other.open = true; draw(); loadList(); };
+      const orm = $('[data-other-remove]', box); if (orm) orm.onclick = () => { BW.ai.removeCustom(BW.ai.model.id); other.note = ''; draw(); };
+      $$('[data-pick]', box).forEach((b) => b.onclick = () => useModel(b.dataset.pick));
+      const oin = $('[data-other-in]', box);
+      if (oin) { oin.oninput = () => { other.typed = oin.value; }; oin.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); useModel(oin.value); } }; }
+      const ou = $('[data-other-use]', box); if (ou) ou.onclick = () => useModel(oin ? oin.value : '');
     };
     let dlg;
     draw();
     dlg = BW.modal({ title: '🤖 AI settings', body: box, wide: true, actions: [
       { label: 'Remove key', kind: 'ghost', onClick: async () => { const sup = SUPPLIERS[who]; if (sup.keyless) { BW.toast('Ollama needs no key: there is nothing to remove.', '🖥️'); return false; } if (!(await BW.confirm(`Remove your ${esc(sup.name)} key from this computer? To switch it off completely, also delete it at ${esc(sup.console.replace('https://', ''))}.`, { ok: 'Remove it', danger: true }))) return false; BW.ai.setKey(who, ''); BW.toast('Key removed from this computer', '🔌'); if (onSave) onSave(); } },
-      { label: 'Test the connection', onClick: async () => { keep(); try { const r = await BW.ai.test(); BW.toast(`Connected. ${esc(SUPPLIERS[who].name)} says: ${esc(r)}`, '✅'); } catch (e) { BW.error(e); } return false; } },
+      { label: 'Test the connection', onClick: async () => { keep(); try { const r = await BW.ai.test(BW.ai.supplier.id === who ? BW.ai.model : BW.ai.startOf(who)); BW.toast(`Connected. ${esc(SUPPLIERS[who].name)} says: ${esc(r)}`, '✅'); } catch (e) { BW.error(e); } return false; } },
       { label: 'Save', kind: 'primary', onClick: () => { keep(); const cap = $('[data-cap]', box); if (cap) BW.ai.cap = BW.num(cap.value); BW.toast('AI settings saved', '🤖'); if (onSave) onSave(); } },
     ] });
   };
@@ -449,7 +616,7 @@
     const { $, esc } = BW;
     const open = (url) => BW.openUrl(url);
     const box = document.createElement('div');
-    const best = MODELS[0], mid = MODELS[1];
+    const cheap = ai.startOf('anthropic'), mid = MODELS.find((x) => x.id === 'claude-sonnet-5-5') || MODELS[1];
     // First: how the expert thinks. Three ways, in plain words; Busy looks at this computer and recommends one.
     const pick = { t: `How should ${esc(who)} think?`, choose: true, b: `
         <p>${esc(who)} thinks with an AI. Choose where it runs: you can switch any time in ⚙️ AI settings.</p>
@@ -465,7 +632,7 @@
         <p>${esc(who)} thinks with <b>Claude</b>, the AI made by Anthropic. You connect it with your own <b>API key</b>: a long password that lets this browser talk to Claude for you. It takes about five minutes, once.</p>
         <div class="idea" style="margin-top:14px"><span class="e">💡</span><div><b>Good to know</b><br>
           • A Claude chat subscription (Pro or Max) does <b>not</b> include API use. The API is a separate, pay-as-you-go account.<br>
-          • You pay Anthropic directly, only for what you use. A typical conversation costs about <b>${usd(ai.perChat(mid))}</b> on Balanced or <b>${usd(ai.perChat(best))}</b> on Best quality (an estimate).<br>
+          • You pay Anthropic directly, only for what you use. A typical conversation costs about <b>${usd(ai.perChat(cheap))}</b> on Fast and cheap (Claude Haiku), enough for most jobs, or <b>${usd(ai.perChat(mid))}</b> on Balanced (Claude Sonnet) for tougher ones (an estimate).<br>
           • Your key stays <b>only on this computer</b> and is only ever sent to Anthropic. Busy never sees it.</div></div>
         <p style="margin-top:14px">You need: an email address and a payment card. Prefer to read it all first? <button type="button" class="link" data-web>The same guide on busy.com.ai</button>.</p>` },
       { t: '1 · Make a Claude Console account', b: `
@@ -485,7 +652,7 @@
           <li><b>Copy the key now.</b> It starts with <code>sk-ant-</code> and is shown only once. Lost it? No problem: delete it and create a new one.</li></ol>
         <div class="idea" style="margin-top:14px"><span class="e">🔒</span><div>Treat it like a password: don’t email it or put it in a shared document. Busy keeps it on this computer only, not in your folder.</div></div>` },
       { t: '4 · Paste it here', b: `
-        <label class="field"><span>Your Claude API key</span><input class="in" type="password" data-key value="${esc(ai.key)}" placeholder="sk-ant-…" autocomplete="off"></label>
+        <label class="field"><span>Your Claude API key</span><input class="in" type="password" data-key value="${esc(ai.keyFor('anthropic'))}" placeholder="sk-ant-…" autocomplete="off"></label>
         <label class="field" style="margin-top:12px"><span>Monthly limit in Busy, in US dollars</span><input class="in" inputmode="decimal" data-cap value="${ai.cap || 10}"><em>Busy stops sending requests when you reach it. You can change it any time in AI settings.</em></label>
         <div data-result style="margin-top:14px"></div>`, test: true },
       { t: 'You’re connected 🎉', b: `
@@ -496,7 +663,7 @@
     ];
     const PASTE = steps.findIndex((s) => s.test), DONE = steps.length - 1;
     // A Claude key already there, or back from the Busy browser with a key: straight to pasting and testing it.
-    let i = at === 'paste' || (ai.supplier.id === 'anthropic' && ai.ready()) ? PASTE : 0, m;
+    let i = at === 'paste' || ai.ready(ai.startOf('anthropic')) ? PASTE : 0, m;
     const draw = () => {
       const s = steps[i];
       box.innerHTML = `<div class="setup-dots" aria-hidden="true">${steps.map((_, n) => `<i class="${n <= i ? 'on' : ''}"></i>`).join('')}</div><h3 style="margin:10px 0 12px">${s.t}</h3>${s.b}`;
@@ -531,7 +698,7 @@
       const via = $('[data-viaapp]', box); if (via) via.onclick = () => { m.close(); setTimeout(() => BW.connectExpert(), 50); };
       box.querySelectorAll('[data-pick]').forEach((b) => b.onclick = () => {
         const who2 = b.dataset.pick;
-        if (who2 === 'anthropic') { if (BW.ai.supplier.id !== 'anthropic') BW.ai.model = ai.modelsOf('anthropic')[0].id; i++; draw(); return; }
+        if (who2 === 'anthropic') { i++; draw(); return; }
         m.close();
         ai.setupLocal({ who, onDone, cloud: who2 === 'cloud' });
       });
@@ -540,9 +707,11 @@
     const test = async () => {
       const k = $('[data-key]', box).value.trim(), out = $('[data-result]', box);
       if (!/^sk-ant-/.test(k)) { out.innerHTML = '<p class="faint">⚠️ That doesn’t look like a Claude key: it should start with <code>sk-ant-</code>. Copy it again from the console.</p>'; return; }
-      ai.key = k; ai.cap = BW.num($('[data-cap]', box).value);
+      // Always Claude's key, tested on a Claude model: whatever model is in use now (an Ollama one, say) plays no part.
+      ai.setKey('anthropic', k); ai.cap = BW.num($('[data-cap]', box).value);
+      const cm = ai.supplier.id === 'anthropic' ? ai.model : ai.startOf('anthropic');
       out.innerHTML = '<p class="faint">⏳ Saying hello to Claude…</p>';
-      try { await ai.test(); i = DONE; draw(); if (onDone) onDone(); } catch (e) {
+      try { await ai.test(cm); ai.model = cm.id; i = DONE; draw(); if (onDone) onDone(); } catch (e) {
         const msg = String((e && e.message) || e);
         const tip = /credit/i.test(msg) ? 'Add credit in step 2, wait a minute, then try again.'
           : /accept/i.test(msg) ? 'Copy the whole key again: it’s long, and one missing letter is enough.'
