@@ -162,6 +162,11 @@
   // The same letters in the other languages Busy speaks: [title, body]. The data request names the law of
   // the place: the GDPR in Europe, the LGPD in Brazil; the faulty product the legal guarantee there.
   const HEAD = '{{me.name}}\n{{me.address}}\n{{me.postcode}} {{me.city}}\n\n{{to.name}}\n{{to.address}}\n\n{{me.city}}, {{today}}\n\n';
+  // A Japanese or Korean letter starts with the date and the addressee.
+  const HEADS = {
+  ja: '{{today}}\n\n{{to.name}} 御中\n{{to.address}}\n\n〒{{me.postcode}}\n{{me.city}} {{me.address}}\n{{me.name}}\n\n',
+  ko: '{{today}}\n\n받는 사람: {{to.name}}\n{{to.address}}\n\n보내는 사람: {{me.name}}\n({{me.postcode}}) {{me.city}} {{me.address}}\n\n',
+  };
   H.LETTER_TEXT = {
     nl: {
       cancel: ['Opzegging: {{c.name}}', '# Opzegging {{c.name}}\n\nKenmerk: {{c.reference}}\n\nGeachte heer, mevrouw,\n\nHierbij zeg ik het bovengenoemde contract op. Ik verzoek u het te beëindigen op de eerst mogelijke datum; volgens mij is dat {{c.end}}.\n\nWilt u de opzegging en de einddatum schriftelijk bevestigen en na die datum geen automatische incasso’s meer uitvoeren?\n\nMet vriendelijke groet,\n\n\n{{me.name}}'],
@@ -213,6 +218,26 @@
       warranty: ['Produto com defeito: [produto]', '# Produto com defeito: [produto]\n\nPrezados,\n\nEm [data da compra], comprei de vocês [produto] por [preço]. Segue cópia da nota fiscal.\n\nDesde [data], [o que está errado]. Usei o produto normalmente.\n\nDe acordo com o Código de Defesa do Consumidor (art. 18), solicito o conserto em até 30 dias ou a troca do produto, sem custo.\n\nAtenciosamente,\n\n\n{{me.name}}'],
       letter: ['Carta para {{to.name}}', '# Assunto: …\n\nPrezado(a) …,\n\n\n\nAtenciosamente,\n\n\n{{me.name}}'],
     },
+  ja: {
+    cancel: ['解約のご連絡：{{c.name}}', '# {{c.name}}の解約について\n\n契約番号：{{c.reference}}\n\n拝啓\n\n上記の契約を解約いたします。最も早い日付での終了をお願いいたします。私の確認では{{c.end}}となります。\n\n解約のお手続きの完了と終了日を書面でお知らせください。また、終了日以降の口座振替などの引き落としは停止をお願いいたします。\n\n敬具\n\n\n{{me.name}}'],
+    move: ['住所変更のお知らせ：{{me.name}}', '# 住所変更のお知らせ\n\nお客様番号：[お客様番号または証券番号]\n\n拝啓\n\n[日付]より、住所が次のとおり変わります。\n\n〒{{me.postcode}}\n{{me.city}} {{me.address}}\n\nこの日以降の郵便物は、新しい住所にお送りください。メールアドレスと電話番号に変更はありません（{{me.email}}、{{me.phone}}）。\n\n敬具\n\n\n{{me.name}}'],
+    complaint: ['苦情のお申し出：[内容]', '# [商品またはサービス]についてのお申し出\n\n番号：{{c.reference}}\n\n拝啓\n\n[日付]、[起きたことを2、3文で]。\n\nこれは、[理由]という点で、お約束いただいた内容と異なります。\n\nつきましては、この手紙の日付から14日以内に、[希望すること：修理、返金、交換、謝罪など]をお願いいたします。\n\n[領収書、写真、メール]は手元に保管しており、写しをお送りできます。\n\n敬具\n\n\n{{me.name}}'],
+    claim: ['保険金のご請求：{{c.name}}', '# 保険金の請求について（証券番号 {{c.reference}}）\n\n拝啓\n\n[日付]、[起きたこと：水漏れ、空き巣、火災など]がありました。\n\n被害の内容：\n\n- [品名、金額]\n- [品名、金額]\n\n写真、領収書、[盗難の場合は、警察への届出の受理番号]を同封いたします。ほかに必要なものがあればお知らせください。調査が必要な場合は、ご訪問の日程もお知らせください。\n\n敬具\n\n\n{{me.name}}'],
+    objection: ['決定への不服申し立て：[番号]', '# [日付]付の決定（番号：[番号]）に対する不服申し立て\n\n拝啓\n\n上記の決定に不服がありますので、申し立てます。決定の写しを同封いたします。\n\n理由：\n\n- [理由1]\n- [理由2]\n\n[決定の取り消し／…への変更]を求めます。\n\nこの申し立てを受け取られましたら、お知らせください。\n\n敬具\n\n\n{{me.name}}'],
+    access: ['個人情報の開示のお願い', '# 個人情報の開示請求\n\n拝啓\n\n個人情報の保護に関する法律第33条に基づき、貴社が保有する私の個人データの開示を請求いたします。あわせて、利用目的、提供先、取得元についてもお知らせください。\n\n私の情報：{{me.name}}、{{me.email}}、お客様番号 [番号（お持ちの場合）]\n\nお手続きに必要な書類や手数料がありましたら、お知らせください。遅滞なくご回答くださいますようお願いいたします。\n\n敬具\n\n\n{{me.name}}'],
+    warranty: ['商品の不具合：[商品名]', '# 商品の不具合について：[商品名]\n\n拝啓\n\n[購入日]に、貴店で[商品名]を[金額]で購入しました。領収書の写しを同封いたします。\n\n[日付]から、[不具合の内容]という状態です。通常の使い方をしておりました。\n\n商品が契約の内容に適合していないと考えますので、無償での修理または交換をお願いいたします。\n\n敬具\n\n\n{{me.name}}'],
+    letter: ['{{to.name}}への手紙', '# …について\n\n拝啓\n\n\n\n敬具\n\n\n{{me.name}}'],
+  },
+  ko: {
+    cancel: ['해지 통보: {{c.name}}', '# {{c.name}} 해지 통보\n\n계약 번호: {{c.reference}}\n\n담당자님께\n\n위 계약을 해지합니다. 가능한 가장 빠른 날에 종료해 주시기 바라며, 제가 확인한 날짜는 {{c.end}}입니다.\n\n해지 처리와 종료일을 서면으로 확인해 주시고, 그날 이후의 자동이체는 중단해 주시기 바랍니다.\n\n감사합니다.\n\n\n{{me.name}} 드림'],
+    move: ['주소 변경 안내: {{me.name}}', '# 주소 변경 안내\n\n고객 번호: [고객 번호 또는 증권 번호]\n\n담당자님께\n\n[날짜]부터 제 주소가 다음과 같이 바뀝니다.\n\n({{me.postcode}}) {{me.city}} {{me.address}}\n\n그날부터 모든 우편물을 새 주소로 보내 주시기 바랍니다. 이메일과 전화번호는 그대로입니다({{me.email}}, {{me.phone}}).\n\n감사합니다.\n\n\n{{me.name}} 드림'],
+    complaint: ['불만 사항: [내용]', '# [제품 또는 서비스]에 대한 불만 사항\n\n번호: {{c.reference}}\n\n담당자님께\n\n[날짜]에 [있었던 일을 두세 문장으로].\n\n이는 [이유] 때문에 약속하신 내용과 다릅니다.\n\n이 편지의 날짜로부터 14일 이내에 [원하는 것: 수리, 환불, 교환, 사과]을(를) 해 주시기 바랍니다.\n\n[영수증, 사진, 이메일]을 보관하고 있으며 사본을 보내 드릴 수 있습니다.\n\n감사합니다.\n\n\n{{me.name}} 드림'],
+    claim: ['보험금 청구: {{c.name}}', '# 보험금 청구 (증권 번호 {{c.reference}})\n\n담당자님께\n\n[날짜]에 [있었던 일: 누수, 도난, 화재 등]이(가) 있었습니다.\n\n피해 내용:\n\n- [물품, 금액]\n- [물품, 금액]\n\n사진과 영수증, [도난인 경우 경찰 신고 확인 서류]을(를) 함께 보냅니다. 더 필요한 것이 있으면 알려 주시고, 조사가 필요하면 방문 날짜도 알려 주시기 바랍니다.\n\n감사합니다.\n\n\n{{me.name}} 드림'],
+    objection: ['결정에 대한 이의신청: [번호]', '# [날짜] 자 결정에 대한 이의신청 (번호: [번호])\n\n담당자님께\n\n위 결정에 이의를 신청합니다. 결정서 사본을 함께 보냅니다.\n\n이유:\n\n- [이유 1]\n- [이유 2]\n\n[결정을 취소 / …(으)로 변경]해 주시기를 요청합니다.\n\n이 이의신청을 받으셨는지 확인해 주시기 바랍니다.\n\n감사합니다.\n\n\n{{me.name}} 드림'],
+    access: ['개인정보 열람 요구', '# 개인정보 열람 요구\n\n담당자님께\n\n개인정보 보호법 제35조에 따라, 귀사가 보유한 제 개인정보의 열람을 요구합니다. 개인정보의 항목과 내용, 이용 목적, 보유 기간, 제3자 제공 현황을 함께 알려 주시기 바랍니다.\n\n제 정보: {{me.name}}, {{me.email}}, 고객 번호 [번호(있는 경우)]\n\n법에 따라 10일 이내에 답변해 주시기 바랍니다.\n\n감사합니다.\n\n\n{{me.name}} 드림'],
+    warranty: ['제품 하자: [제품]', '# 제품 하자: [제품]\n\n담당자님께\n\n[구입 날짜]에 [제품]을(를) [금액]에 구입했습니다. 영수증 사본을 함께 보냅니다.\n\n[날짜]부터 [문제의 내용] 상태입니다. 제품은 정상적으로 사용했습니다.\n\n제품에 하자가 있는 것으로 보이므로 무상 수리 또는 교환을 요청합니다.\n\n감사합니다.\n\n\n{{me.name}} 드림'],
+    letter: ['{{to.name}}님께 보내는 편지', '# …에 대하여\n\n…님께\n\n\n\n감사합니다.\n\n\n{{me.name}} 드림'],
+  },
   };
   // What Busy couldn't fill in, in [brackets] in the letter's language.
   const GAPS = {
@@ -221,12 +246,14 @@
     es: { addressee: 'destinatario', name: 'nombre', address: 'dirección', postcode: 'código postal', city: 'ciudad', email: 'correo electrónico', phone: 'teléfono', reference: 'referencia', end: 'fecha de fin' },
     it: { addressee: 'destinatario', name: 'nome', address: 'indirizzo', postcode: 'CAP', city: 'città', email: 'email', phone: 'telefono', reference: 'riferimento', end: 'data di fine' },
     'pt-br': { addressee: 'destinatário', name: 'nome', address: 'endereço', postcode: 'CEP', city: 'cidade', email: 'e-mail', phone: 'telefone', reference: 'referência', end: 'data de término' },
+  ja: { addressee: '宛名', name: '氏名', address: '住所', postcode: '郵便番号', city: '市区町村', email: 'メールアドレス', phone: '電話番号', reference: '番号', end: '終了日' },
+  ko: { addressee: '받는 사람', name: '이름', address: '주소', postcode: '우편번호', city: '도시', email: '이메일', phone: '전화번호', reference: '번호', end: '종료일' },
   };
   // i18n: end
   H.gap = (k) => ((GAPS[window.BusyLang] || {})[k] || k);
   {
     const own = H.LETTER_TEXT[window.BusyLang];
-    if (own) H.LETTERS.forEach((t) => { if (own[t.id]) { t.title = own[t.id][0]; t.body = HEAD + own[t.id][1]; } });
+    if (own) H.LETTERS.forEach((t) => { if (own[t.id]) { t.title = own[t.id][0]; t.body = (HEADS[window.BusyLang] || HEAD) + own[t.id][1]; } });
   }
   H.fill = (text, { me = {}, to = {}, c = {}, today = BW.today() } = {}) => {
     const s = Object.assign({}, me);
@@ -320,8 +347,8 @@
   // ---------- the tray ----------
   // A file dropped in becomes a document in Paper Trail: saved in the folder, named after the file, its words read
   // where Busy can read them. The person then says whose it is and when it runs out.
-  const TRAY_GUESS = [['id', /passport|paspoort|ausweis|pasaporte|passaporto|\bid\b|identi/i], ['insurance', /insur|polis|verzeker|versicher|seguro|assicur/i], ['contract', /contract|agreement|lease|huur|vertrag|contrato|contratto/i],
-    ['money', /\btax|belasting|aanslag|\bsteuer(?!ung)|bescheid|impuesto|hacienda|\bimpost[ae]\b|tributo|receita federal|\bbank(?:afschrift|auszug|statement)?\b|\bbanco\b|\bbanca\b/i]];
+  const TRAY_GUESS = [['id', /passport|paspoort|ausweis|pasaporte|passaporto|\bid\b|identi|旅券|パスポート|身分証|여권|신분증/i], ['insurance', /insur|polis|verzeker|versicher|seguro|assicur|保険|보험/i], ['contract', /contract|agreement|lease|huur|vertrag|contrato|contratto|契約|계약/i],
+    ['money', /\btax|belasting|aanslag|\bsteuer(?!ung)|bescheid|impuesto|hacienda|\bimpost[ae]\b|tributo|receita federal|\bbank(?:afschrift|auszug|statement)?\b|\bbanco\b|\bbanca\b|税|銀行|세금|은행/i]];
   // "2026_tax_return.pdf": _ is a word character, so the name is read with spaces.
   H.trayKind = (name) => (TRAY_GUESS.find(([, rx]) => rx.test(String(name).replace(/[_-]+/g, ' '))) || ['other'])[0];
   H.fileIn = async (file) => {
@@ -396,9 +423,12 @@
       if (m) return { species, name: m[m.length - 1].trim() };
       if (name && new RegExp(`^\\s*(?:${PET_ARTICLE}\\s+)?${word}\\s*$`, 'i').test(note)) return { species, name, noteUsed: true };
     }
+    // Japanese and Korean put no spaces or articles between the two: 犬のビスケット, 강아지 비스킷
+    const asian = /^(?:(犬|いぬ|강아지|개)|(猫|ねこ|고양이)|(うさぎ|토끼)|(鳥|새))(?:の|\s+)(.+)$/.exec(name);
+    if (asian) return { species: ['dog', 'cat', 'rabbit', 'bird'][asian.slice(1, 5).findIndex(Boolean)], name: asian[5].trim() };
     return null;
   };
-  const memberId = (name) => { const slug = String(name).toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); return slug ? `m-${slug}` : ''; };
+  const memberId = (name) => { const slug = String(name).toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); const own = slug || String(name).trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, ''); return own ? `m-${own}` : ''; };
   H.seedMembers = (ownerName, text) => {
     const out = [], seen = new Set();
     // The id comes from the name, so two renders, or two computers on one shared folder, seed the same records.

@@ -17,7 +17,7 @@
   var HTML_LANG = { nl: 'nl', de: 'de', es: 'es', it: 'it', 'pt-br': 'pt-BR', ja: 'ja', ko: 'ko', en: 'en' };
 
   // Japanese and Korean are in the apps that have the words; these pages are still in the other six languages.
-  var NOT_YET = /(^|\/)((growth|rentals|home|kitchen)(-[\w]+)?\.html|apps\/(library|learning|skills|wins|jobs|cv|stories|contacts|review|homes|rent|rentcosts|rentletters|papers|contracts|upkeep|inventory|letters|moving|binder|costs|kitchens|recipes|plan|pantry|ivy|wren|juno|sal)\/[^\/]*)$/;
+  var NOT_YET = /(^|\/)((growth|rentals|kitchen)(-[\w]+)?\.html|apps\/(library|learning|skills|wins|jobs|cv|stories|contacts|review|homes|rent|rentcosts|rentletters|kitchens|recipes|plan|pantry|ivy|wren|sal)\/[^\/]*)$/;
   var NO_ASIA = !(me && me.dataset.lang) && NOT_YET.test(location.pathname);
   if (NO_ASIA) SUPPORTED = SUPPORTED.filter(function (l) { return l !== 'ja' && l !== 'ko'; });
 
@@ -50,6 +50,12 @@
     // A page can bring words of its own (an expert's screens: words.js next to it, loaded before this runs).
     var extra = window.BUSY_I18N_EXTRA && window.BUSY_I18N_EXTRA[lang];
     if (extra) W = Object.assign({}, W, extra);
+    // "@house:Overdue" counts in Busy Home only, "@costs:Paid" in that one tool: the same English, another word.
+    var tool = /(?:^|\/)apps\/([\w-]+)\/[^\/]*$/.exec(location.pathname), tags = tool ? [tool[1]] : [];
+    if (/(?:^|\/)(?:home(?:-\w+)?\.html|apps\/(?:papers|contracts|upkeep|inventory|letters|moving|binder|costs|juno)\/[^\/]*)$/.test(location.pathname)) tags.unshift('house');
+    var own = {}; W = Object.assign({}, W);
+    Object.keys(W).forEach(function (k) { var m = /^@(\w+):([\s\S]+)$/.exec(k); if (!m) return; if (tags.indexOf(m[1]) >= 0) own[m[2]] = W[k]; delete W[k]; });
+    Object.assign(W, own);
     exact = Object.create(null); buckets = Object.create(null);
     Object.keys(W).forEach(function (k) {
       if (!/\{\d+\}/.test(k)) { exact[k] = W[k]; return; }

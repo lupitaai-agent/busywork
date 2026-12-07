@@ -535,7 +535,8 @@ def app_keys() -> set:
 
 def runtime_js(lang: str, keys: set) -> str:
     words = json.loads((HERE / f"{lang}.json").read_text()) if (HERE / f"{lang}.json").exists() else {}
-    picked = {k: words[k] for k in sorted(keys) if words.get(k)}
+    # "@house:Paid": the word for "Paid" in Busy Home only (shared/i18n.js)
+    picked = {k: v for k, v in sorted(words.items()) if v and re.sub(r"^@\w+:", "", k) in keys}
     return (f"/* Busy in {LANGS[lang]}: the words for shared/i18n.js, made by i18n/i18n.py from i18n/{lang}.json. Do not edit by hand. */\n"
             f"window.BUSY_I18N = {{ lang: {json.dumps(lang)}, words: {json.dumps(picked, ensure_ascii=False, separators=(',', ':'))} }};\n")
 
