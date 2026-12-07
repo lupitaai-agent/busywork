@@ -42,7 +42,7 @@
 
   function overview(list) {
     const q = K.words(query);
-    const hits = list.filter((r) => (!onlyFamily || r.family === 'yes') && (!q.length || q.every((w) => K.words(`${r.name} ${r.from} ${r.country} ${r.tags} ${r.ingredients}`).some((x) => x.startsWith(w)))))
+    const hits = list.filter((r) => (!onlyFamily || r.family === 'yes') && (!q.length || q.every((w) => K.words(`${r.name} ${r.from} ${r.country} ${r.tags} ${r.ingredients}`).some((x) => K.hit(x, w)))))
       .sort((a, b) => String(a.name).localeCompare(String(b.name)));
     const fam = list.filter((r) => r.family === 'yes');
     main.innerHTML = `<div class="part-page">
@@ -50,7 +50,7 @@
         <div class="start-row"><a class="btn btn-primary" href="#new">📖 ${BW.t('A recipe')}</a><a class="btn" href="#paste">📋 ${BW.t('Paste a recipe')}</a>${fam.length ? `<button class="btn" data-book>📕 ${BW.t('Family cookbook (PDF)')}</button>` : ''}</div></div>
       ${list.length ? `<div class="have"><input class="in" data-q placeholder="${BW.t('Search your recipes')}" value="${esc(query)}" aria-label="${BW.t('Search your recipes')}"></div>
         <div class="tabs-row"><button class="btn" data-fam="0" aria-pressed="${!onlyFamily}">${BW.t('All')} · ${list.length}</button><button class="btn" data-fam="1" aria-pressed="${onlyFamily}">👪 ${BW.t('Family recipes')} · ${fam.length}</button></div>
-        <section class="card">${hits.map((r) => { const k = K.kitchen(r.kitchen); return ui.line(`${k ? k.flag : '📖'} <b>${esc(r.name)}</b>${r.from ? ` <small class="muted">· ${esc(r.from)}</small>` : ''}`, r.minutes ? `${esc(r.minutes)} min` : '', `#open/${r.id}`); }).join('') || `<p class="muted">${BW.t('Nothing found.')}</p>`}</section>`
+        <section class="card">${hits.map((r) => { const k = K.kitchen(r.kitchen); return ui.line(`${k ? k.flag : '📖'} <b>${esc(r.name)}</b>${r.from ? ` <small class="muted">· ${esc(r.from)}</small>` : ''}`, r.minutes ? `${esc(r.minutes)} ${BW.t('min')}` : '', `#open/${r.id}`); }).join('') || `<p class="muted">${BW.t('Nothing found.')}</p>`}</section>`
       : `<section class="card"><p>${BW.t('Add your own recipes, and the family’s: photograph grandmother’s handwritten card, write down the story and the country it came from. Tonight then matches them to what you have, and the family cookbook prints them all as one PDF, a lovely gift.')}</p></section>`}
     </div>`;
     const qi = $('[data-q]', main);
@@ -79,7 +79,7 @@
       </div><aside class="side-col">
         <section class="card">${ui.k(`${BW.t('Ingredients')}${r.serves ? ` · ${BW.t('serves')} ${esc(r.serves)}` : ''}`)}${lines(r.ingredients).map((x) => `<p class="s">• ${esc(x)}</p>`).join('') || `<p class="muted">${BW.t('None yet.')}</p>`}</section>
         <section class="card">${ui.k(BW.t('Photo'))}<p class="s">${BW.t('A photo of the dish, or of the handwritten card.')}</p><label class="btn">📷 ${BW.t(r.photo ? 'Change the photo' : 'Add a photo')}<input type="file" accept="image/*" data-photo hidden></label></section>
-        ${r.minutes ? `<section class="card">${ui.line('⏱️ ' + BW.t('Time'), `${esc(r.minutes)} min`)}</section>` : ''}
+        ${r.minutes ? `<section class="card">${ui.line('⏱️ ' + ({ ja: '時間' }[window.BusyLang] || BW.t('Time')), `${esc(r.minutes)} ${BW.t('min')}`)}</section>` : ''}
       </aside></div></div>`;
     $('[data-edit]', main).onclick = () => edit(r);
     $('[data-plan]', main).onclick = () => K.planIt({ recipeId: r.id, name: r.name, k: r.kitchen || '' });
@@ -102,7 +102,7 @@
       actions: [{ label: BW.t('Never mind'), kind: 'ghost' }, { label: BW.t('Make it a recipe'), kind: 'primary', onClick: async () => {
         const lines = $('[data-txt]', document.body).value.split('\n').map((x) => x.trim()).filter(Boolean);
         if (!lines.length) return false;
-        const amount = /^[\d½¼¾⅓⅔]|^(a |an |one |two |three |pinch|handful|\d)/i;
+        const amount = /^[\d½¼¾⅓⅔]|^(a |an |one |two |three |pinch|handful|\d)|^[^。.]{1,40}(?:\d\s*(?:g|kg|ml|cc|個|本|枚|片|かけ|缶|束|袋|カップ|개|큰술|작은술|컵|쪽|장|단|줄기|마리|캔)|(?:大さじ|小さじ)\s*[\d½¼¾]+|少々|適量|약간|적당량)$/i;
         const rec = { name: lines[0].slice(0, 80), ingredients: lines.slice(1).filter((l) => amount.test(l) && l.length < 90).join('\n'), steps: lines.slice(1).filter((l) => !(amount.test(l) && l.length < 90)).join('\n'), source: BW.t('Pasted') };
         try { const saved = await BW.store.put('recipes', rec); location.hash = `open/${saved.id}`; } catch (e) { BW.error(e); }
       } }] });
@@ -121,8 +121,10 @@
       stop();
       $('[data-s]', box).textContent = steps[i];
       $('[data-n]', box).textContent = `${BW.t('Step')} ${i + 1} ${BW.t('of')} ${steps.length}`;
-      const m = steps[i].match(/(\d+)\s*(?:min|minute|minuten|minuti|minutos|minutes)/i);
-      $('[data-t]', box).innerHTML = m ? `<button class="btn" data-go>⏱️ ${BW.t('Start a timer')}: ${m[1]} min</button> <span class="timer" data-left></span>` : '';
+      // Japanese and Korean: "1時間30分" is 90 minutes, "3分の1" is a third
+      const a = steps[i].match(/(?:(\d+)\s*(?:時間|시간)\s*)?(\d+)\s*(?:分|분)(?!の|의)/);
+      const m = a ? [a[0], String((Number(a[1]) || 0) * 60 + Number(a[2]))] : steps[i].match(/(\d+)\s*(?:min|minute|minuten|minuti|minutos|minutes)/i);
+      $('[data-t]', box).innerHTML = m ? `<button class="btn" data-go>⏱️ ${BW.t('Start a timer')}: ${m[1]} ${BW.t('min')}</button> <span class="timer" data-left></span>` : '';
       const go = $('[data-go]', box);
       if (go) go.onclick = () => { left = Number(m[1]) * 60; stop(); tick = setInterval(() => { left--; const el = $('[data-left]', box); if (el) el.textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`; if (left <= 0) { stop(); BW.toast(BW.t('Time is up'), '⏰'); } }, 1000); };
       $('[data-prev]', box).disabled = i === 0;

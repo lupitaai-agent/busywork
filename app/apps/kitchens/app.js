@@ -65,7 +65,7 @@
   function listHtml(dishes) {
     const q = K.words(query);
     const re = kind ? new RegExp(kind, 'i') : null;
-    const hits = dishes.filter((d) => (!re || re.test(`${d._type || ''} ${d.type}`)) && (!q.length || q.every((w) => K.words(`${d.name} ${d.en} ${d._en || ''} ${d.ing} ${d._ing || ''} ${d.where} ${d.when} ${d.type}`).some((x) => x.startsWith(w)))));
+    const hits = dishes.filter((d) => (!re || re.test(`${d._type || ''} ${d.type}`)) && (!q.length || q.every((w) => K.words(`${d.name} ${d.en} ${d._en || ''} ${d.ing} ${d._ing || ''} ${d.where} ${d.when} ${d.type}`).some((x) => K.hit(x, w)))));
     return hits.length ? hits.slice(0, 300).map((d) => `<button type="button" class="line link" data-dish="${esc(d.id)}" style="width:100%;text-align:left"><span><b>${esc(d.name)}</b><small>${esc([d.en !== d.name ? d.en : '', d.g, d.where].filter(Boolean).join(' · '))}</small></span><b>${esc(d.type)}</b></button>`).join('')
       : `<p class="muted">${BW.t('No dish matches that. Try one word, such as an ingredient.')}</p>`;
   }

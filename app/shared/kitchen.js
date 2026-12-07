@@ -28,6 +28,8 @@
       if (o) {
         // An empty description of the name is on purpose: the name needs none in this language.
         if ('en' in o) d.en = o.en;
+        // Japanese and Korean readers get the dish's name in their own letters; its meaning and its own spelling stand below it.
+        if (['ja', 'ko'].includes(window.BusyLang) && o.en) { const n = /^(.+?)\s*[（(](.+)[）)]$/.exec(o.en); d._name = d.name; d.name = n ? n[1] : o.en; d.en = [n && n[2], d._name].filter(Boolean).join(' · '); d.g = ({ ja: { Spain: 'スペイン', 'Latin America': '中南米', Portugal: 'ポルトガル', Brazil: 'ブラジル' }, ko: { Spain: '스페인', 'Latin America': '중남미', Portugal: '포르투갈', Brazil: '브라질' } })[window.BusyLang][d.g] || d.g; }
         for (const f of ['where', 'type', 'when', 'ing', 'story', 'eaten', 'prot']) if (o[f] && (f !== 'prot' || d.prot)) d[f] = o[f];
       }
     }
@@ -53,14 +55,17 @@
   // ---------- Words: one ingredient in many spellings ----------
   // Assumed to be at home, and never a reason a dish "needs shopping".
   K.STAPLES = ['salt', 'pepper', 'black pepper', 'water', 'oil', 'olive oil', 'sunflower oil', 'vegetable oil', 'butter', 'flour', 'sugar', 'vinegar', 'stock', 'broth'];
+  const ASIA = /[\u1100-\u11ff\u3040-\u30ff\u3400-\u9fff\uac00-\ud7a3]/;
   const singular = (w) => w.replace(/(ies)$/, 'y').replace(/(oes|ches|shes|sses|xes)$/, (m) => m.slice(0, -2)).replace(/([^s])s$/, '$1');
-  const words = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9\s-]/g, ' ').split(/[\s-]+/).filter((w) => w.length > 1).map(singular);
+  const words = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9\s\u1100-\u11ff\u3040-\u30ff\u3400-\u9fff-]/g, ' ').replace(/\u30fb/g, ' ').split(/[\s-]+/).filter((w) => w.length > 1 || ASIA.test(w)).map(singular);
+  // Japanese puts no spaces between words, so there a word inside the text counts as well as one at its start.
+  K.hit = (word, typed) => (ASIA.test(typed) ? word.includes(typed) : word.startsWith(typed));
   K.words = words;
   // A dish's key ingredients, as separate items ("Curly kale, potatoes, bacon" → three).
   // Words in an ingredient list that describe the cooking, not an ingredient ("Grated potatoes, onion, fried").
   const NOT_ING = /^(fried|boiled|baked|roasted|grilled|grated|chopped|sliced|smoked|steamed|stewed|served|optional|to taste|various|seasonal|spices|herbs|seasoning)$/i;
-  K.parts = (ing) => String(ing || '').split(/[,;]| and | or |\//).map((x) => x.replace(/\([^)]*\)/g, '').trim()).filter((x) => x && x.length < 60 && !NOT_ING.test(x));
-  const isStaple = (part) => { const w = words(part).join(' '); return K.STAPLES.some((s) => w === words(s).join(' ')); };
+  K.parts = (ing) => String(ing || '').split(/[,;、，]| and | or |\//).map((x) => x.replace(/\([^)]*\)|（[^）]*）/g, '').trim()).filter((x) => x && x.length < 60 && !NOT_ING.test(x));
+  const isStaple = (part) => { const w = words(ASIA.test(part) ? K.canon(part) : part).join(' '); return K.STAPLES.some((s) => w === words(s).join(' ')); };
   // The kitchens' own names for everyday things, so "smoked sausage" finds the rookworst.
   const SYN = { rookworst: 'smoked sausage', rasher: 'bacon', speck: 'bacon', pancetta: 'bacon', lardon: 'bacon', spek: 'bacon', guanciale: 'bacon', banger: 'sausage', wurst: 'sausage', worst: 'sausage', salsiccia: 'sausage', linguica: 'sausage', kartoffel: 'potato', aardappel: 'potato', patata: 'potato', batata: 'potato', boerenkool: 'kale', grünkohl: 'kale', zwiebel: 'onion', ui: 'onion', cebolla: 'onion', cipolla: 'onion', cebola: 'onion', ei: 'egg', huevo: 'egg', uovo: 'egg', ovo: 'egg', mince: 'minced beef', hackfleisch: 'minced beef', gehakt: 'minced beef', aubergine: 'eggplant', courgette: 'zucchini', coriander: 'cilantro', prawn: 'shrimp', scallion: 'spring onion', collard: 'couve' };
   const syn = (ws) => ws.flatMap((w) => (SYN[w] ? words(SYN[w]) : [w]));
@@ -68,7 +73,7 @@
   // The fridge dictionary (shared/kitchen-words.js): every name in the six languages leads to one English name, so
   // what you type in your own language meets the dishes' ingredient lists.
   const ROWS = window.BW_KITCHEN_WORDS || [];
-  const COL = { en: 0, nl: 1, de: 2, es: 3, it: 4, pt: 5, 'pt-br': 5 };
+  const COL = { en: 0, nl: 1, de: 2, es: 3, it: 4, pt: 5, 'pt-br': 5, ja: 6, ko: 7 };
   const flat = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[’'`]/g, '').replace(/\s+/g, ' ').trim();
   const LEX = new Map();
   for (const r of ROWS) { const en = r[0].split('|')[0]; r.forEach((cell) => cell.split('|').forEach((f) => { if (!LEX.has(flat(f))) LEX.set(flat(f), en); })); }
@@ -87,7 +92,7 @@
   /* Does "have" (what you typed or keep in the pantry) cover this ingredient? A word match in either direction
      ("kale" covers "curly kale"), or the same main word at the end ("smoked sausage" covers "pork sausages"). */
   function covers(haveWords, part) {
-    const pw = syn(words(part));
+    const pw = syn(words(ASIA.test(part) ? K.canon(part) : part));
     if (!pw.length) return true;
     return haveWords.some((h) => {
       const hw = syn(h);
@@ -119,7 +124,9 @@
     return out.slice(0, opts.max || 60);
   };
   // A recipe's ingredient lines without the amounts ("2 large red onions, chopped" → "red onions").
-  K.recipeParts = (r) => String(r.ingredients || '').split(/\n/).map((l) => l.replace(/^[\s•*-]*[\d½¼¾⅓⅔.,/\s]*(g|kg|ml|l|dl|cl|tbsp|tsp|el|tl|cup|cups|oz|lb|pinch|clove|cloves|tin|tins|can|cans|bunch|handful|large|small|medium)?\b\.?\s*(of\s+)?/i, '').split(',')[0].trim()).filter(Boolean);
+  // In Japanese and Korean the amount often comes last ("じゃがいも 3個", "감자 3개"), or a spoon before the number ("小さじ1 塩").
+  const asiaPart = (l) => l.replace(/[（(].*$/, '').replace(/^[\s・•*-]*(?:(?:大さじ|小さじ|カップ|큰술|작은술|컵)\s*)?[\d½¼¾⅓⅔.,/~〜]+\s*(?:g|kg|ml|l|cc|cm|大さじ|小さじ|カップ|個|本|枚|片|かけ|缶|束|袋|切れ|つまみ|큰술|작은술|컵|개|쪽|줄기|단|장|캔|조각|꼬집|줌|대|덩이|병|마리)?(?=[\s\u3040-\u9fff\uac00-\ud7a3])\s*/i, '').replace(/[\s:：…]*(?:(?:大さじ|小さじ|カップ|큰술|작은술|컵)\s*)?[\d½¼¾⅓⅔].*$/, '').replace(/(少々|適量|お好みで|약간|적당량|조금)\s*$/, '');
+  K.recipeParts = (r) => String(r.ingredients || '').split(/\n/).map((l) => /[\u3040-\u9fff\uac00-\ud7a3]/.test(l) ? asiaPart(l).split(/[,、]/)[0].trim() : l.replace(/^[\s•*-]*[\d½¼¾⅓⅔.,/\s]*(g|kg|ml|l|dl|cl|tbsp|tsp|el|tl|cup|cups|oz|lb|pinch|clove|cloves|tin|tins|can|cans|bunch|handful|large|small|medium)?\b\.?\s*(of\s+)?/i, '').split(',')[0].trim()).filter(Boolean);
 
   // ---------- What the kitchen can do ----------
   // Saved in the settings as kitchenGear. The filter reads a dish's type and words: a guess, and the screen says so.
@@ -128,7 +135,7 @@
   const ONE_POT = /\b(stew|soup|pot|risotto|stamppot|eintopf|guiso|cocido|curry|chili|chilli|casserole|porridge|polenta|feijoada|caldo|sopa|minestr|hotpot|goulash|gulasch|fabada|potaje|snert)\w*/i;
   K.fits = (item, gear) => {
     if (!gear) return true;
-    const text = `${item._type || item.type || ''} ${item.name || ''} ${item._en || item.en || ''} ${item.eaten || ''} ${item.tags || ''}`;
+    const text = `${item._type || item.type || ''} ${item._name || item.name || ''} ${item._en || item.en || ''} ${item.eaten || ''} ${item.tags || ''}`;
     if (gear.oven === false && !gear.airfryer && NEEDS_OVEN.test(text)) return false;
     if (gear.onepot && !ONE_POT.test(text)) return false;
     return true;
@@ -205,7 +212,7 @@
       ${d.en && d.en !== d.name ? `<p class="muted">${esc(d.en)}</p>` : ''}
       <div data-recipe></div>
       <h3>${BW.t('About this dish')}</h3>
-      <dl class="kv">${row('From', [d.g, d.where].filter(Boolean).join(' · '))}${row('Kind', d.type)}${row('When', d.when)}${row('What goes in', d.ing)}${row('How it is eaten', d.eaten)}${row('Protected name', d.prot)}</dl>
+      <dl class="kv">${row({ ja: '地域', ko: '지역' }[window.BusyLang] || 'From', [d.g, d.where].filter(Boolean).join(' · '))}${row('Kind', d.type)}${row('When', d.when)}${row('What goes in', d.ing)}${row('How it is eaten', d.eaten)}${row('Protected name', d.prot)}</dl>
       ${d.story ? `<h3>${BW.t('The story')}</h3><p>${esc(d.story)}</p>${K.storyNote(d)}` : ''}
       <div class="start-row" style="margin-top:18px"><button class="btn btn-primary" data-cooked>🍳 ${BW.t('I cooked this')}</button><button class="btn" data-plan>🗓️ ${BW.t('Plan it')}</button><button class="btn" data-box hidden>📖 ${BW.t('Add to my Recipe Box')}</button><button class="btn" data-how hidden>💬 ${BW.t('Tell us how it went')}</button>${k ? `<a class="btn btn-ghost" href="${BW.root}apps/kitchens/index.html#${k.id}">${k.flag} ${BW.t(k.name)}</a>` : ''}</div>` });
     BW.$('[data-cooked]', dr.body).onclick = async () => { try { await K.stamp(d, 'dish'); BW.toast(BW.t('Stamped in your passport'), '🛂'); if (after) after(); } catch (e) { BW.error(e); } };
@@ -230,7 +237,7 @@
   let loading = null;
   K.recipes = () => loading || (loading = new Promise((done) => {
     if (window.BW_KITCHEN_RECIPES) return done(window.BW_KITCHEN_RECIPES);
-    const lang = ['nl', 'de', 'es', 'it', 'pt-br'].includes(window.BusyLang) ? window.BusyLang : 'en';
+    const lang = ['nl', 'de', 'es', 'it', 'pt-br', 'ja', 'ko'].includes(window.BusyLang) ? window.BusyLang : 'en';
     const add = (l, then) => { const s = document.createElement('script'); s.src = `${BW.root}shared/kitchen/recipes-${l}.js`; s.onload = () => done(window.BW_KITCHEN_RECIPES || {}); s.onerror = then; document.head.appendChild(s); };
     add(lang, () => (lang === 'en' ? done({}) : add('en', () => done({}))));
   }));
@@ -238,42 +245,45 @@
 
   // Units and allergens in the six languages: [singular, plural] per language (en, nl, de, es, it, pt).
   const U = {
-    tsp: [['tsp'], ['tl'], ['TL'], ['cdta.'], ['cucchiaino', 'cucchiaini'], ['colher (chá)', 'colheres (chá)']],
-    tbsp: [['tbsp'], ['el'], ['EL'], ['cda.'], ['cucchiaio', 'cucchiai'], ['colher (sopa)', 'colheres (sopa)']],
-    pinch: [['pinch', 'pinches'], ['snufje', 'snufjes'], ['Prise', 'Prisen'], ['pizca', 'pizcas'], ['pizzico', 'pizzichi'], ['pitada', 'pitadas']],
-    clove: [['clove', 'cloves'], ['teen', 'tenen'], ['Zehe', 'Zehen'], ['diente', 'dientes'], ['spicchio', 'spicchi'], ['dente', 'dentes']],
-    sprig: [['sprig', 'sprigs'], ['takje', 'takjes'], ['Zweig', 'Zweige'], ['ramita', 'ramitas'], ['rametto', 'rametti'], ['raminho', 'raminhos']],
-    bunch: [['bunch', 'bunches'], ['bos', 'bossen'], ['Bund', 'Bund'], ['manojo', 'manojos'], ['mazzo', 'mazzi'], ['maço', 'maços']],
-    slice: [['slice', 'slices'], ['plak', 'plakken'], ['Scheibe', 'Scheiben'], ['rebanada', 'rebanadas'], ['fetta', 'fette'], ['fatia', 'fatias']],
-    sheet: [['sheet', 'sheets'], ['vel', 'vellen'], ['Blatt', 'Blätter'], ['lámina', 'láminas'], ['foglio', 'fogli'], ['folha', 'folhas']],
-    can: [['tin', 'tins'], ['blik', 'blikken'], ['Dose', 'Dosen'], ['lata', 'latas'], ['scatola', 'scatole'], ['lata', 'latas']],
-    handful: [['handful', 'handfuls'], ['handje', 'handjes'], ['Handvoll', 'Handvoll'], ['puñado', 'puñados'], ['manciata', 'manciate'], ['punhado', 'punhados']],
-    leaf: [['leaf', 'leaves'], ['blad', 'blaadjes'], ['Blatt', 'Blätter'], ['hoja', 'hojas'], ['foglia', 'foglie'], ['folha', 'folhas']],
-    stick: [['stick', 'sticks'], ['stokje', 'stokjes'], ['Stange', 'Stangen'], ['rama', 'ramas'], ['stecca', 'stecche'], ['pau', 'paus']],
-    loaf: [['loaf', 'loaves'], ['brood', 'broden'], ['Laib', 'Laibe'], ['pan', 'panes'], ['pagnotta', 'pagnotte'], ['pão', 'pães']],
-    piece: [['piece', 'pieces'], ['stuk', 'stuks'], ['Stück', 'Stück'], ['unidad', 'unidades'], ['pezzo', 'pezzi'], ['unidade', 'unidades']],
-    cake: [['cake', 'cakes'], ['taart', 'taarten'], ['Kuchen', 'Kuchen'], ['tarta', 'tartas'], ['torta', 'torte'], ['bolo', 'bolos']],
-    litre: [['litre', 'litres'], ['liter', 'liter'], ['Liter', 'Liter'], ['litro', 'litros'], ['litro', 'litri'], ['litro', 'litros']],
-    jar: [['jar', 'jars'], ['pot', 'potten'], ['Glas', 'Gläser'], ['tarro', 'tarros'], ['vasetto', 'vasetti'], ['pote', 'potes']],
-    tray: [['tray', 'trays'], ['bakplaat', 'bakplaten'], ['Blech', 'Bleche'], ['bandeja', 'bandejas'], ['teglia', 'teglie'], ['assadeira', 'assadeiras']],
-    pie: [['pie', 'pies'], ['taart', 'taarten'], ['Pastete', 'Pasteten'], ['pastel', 'pasteles'], ['torta', 'torte'], ['torta', 'tortas']],
-    portion: [['portion', 'portions'], ['portie', 'porties'], ['Portion', 'Portionen'], ['ración', 'raciones'], ['porzione', 'porzioni'], ['porção', 'porções']],
-    glass: [['glass', 'glasses'], ['glas', 'glazen'], ['Glas', 'Gläser'], ['vaso', 'vasos'], ['bicchiere', 'bicchieri'], ['copo', 'copos']],
+    tsp: [['tsp'], ['tl'], ['TL'], ['cdta.'], ['cucchiaino', 'cucchiaini'], ['colher (chá)', 'colheres (chá)'], ['小さじ'], ['작은술']],
+    tbsp: [['tbsp'], ['el'], ['EL'], ['cda.'], ['cucchiaio', 'cucchiai'], ['colher (sopa)', 'colheres (sopa)'], ['大さじ'], ['큰술']],
+    pinch: [['pinch', 'pinches'], ['snufje', 'snufjes'], ['Prise', 'Prisen'], ['pizca', 'pizcas'], ['pizzico', 'pizzichi'], ['pitada', 'pitadas'], ['つまみ'], ['꼬집']],
+    clove: [['clove', 'cloves'], ['teen', 'tenen'], ['Zehe', 'Zehen'], ['diente', 'dientes'], ['spicchio', 'spicchi'], ['dente', 'dentes'], ['かけ'], ['쪽']],
+    sprig: [['sprig', 'sprigs'], ['takje', 'takjes'], ['Zweig', 'Zweige'], ['ramita', 'ramitas'], ['rametto', 'rametti'], ['raminho', 'raminhos'], ['枝'], ['줄기']],
+    bunch: [['bunch', 'bunches'], ['bos', 'bossen'], ['Bund', 'Bund'], ['manojo', 'manojos'], ['mazzo', 'mazzi'], ['maço', 'maços'], ['束'], ['단']],
+    slice: [['slice', 'slices'], ['plak', 'plakken'], ['Scheibe', 'Scheiben'], ['rebanada', 'rebanadas'], ['fetta', 'fette'], ['fatia', 'fatias'], ['枚'], ['조각']],
+    sheet: [['sheet', 'sheets'], ['vel', 'vellen'], ['Blatt', 'Blätter'], ['lámina', 'láminas'], ['foglio', 'fogli'], ['folha', 'folhas'], ['枚'], ['장']],
+    can: [['tin', 'tins'], ['blik', 'blikken'], ['Dose', 'Dosen'], ['lata', 'latas'], ['scatola', 'scatole'], ['lata', 'latas'], ['缶'], ['캔']],
+    handful: [['handful', 'handfuls'], ['handje', 'handjes'], ['Handvoll', 'Handvoll'], ['puñado', 'puñados'], ['manciata', 'manciate'], ['punhado', 'punhados'], ['握り'], ['줌']],
+    leaf: [['leaf', 'leaves'], ['blad', 'blaadjes'], ['Blatt', 'Blätter'], ['hoja', 'hojas'], ['foglia', 'foglie'], ['folha', 'folhas'], ['枚'], ['장']],
+    stick: [['stick', 'sticks'], ['stokje', 'stokjes'], ['Stange', 'Stangen'], ['rama', 'ramas'], ['stecca', 'stecche'], ['pau', 'paus'], ['本'], ['대']],
+    loaf: [['loaf', 'loaves'], ['brood', 'broden'], ['Laib', 'Laibe'], ['pan', 'panes'], ['pagnotta', 'pagnotte'], ['pão', 'pães'], ['斤'], ['덩이']],
+    piece: [['piece', 'pieces'], ['stuk', 'stuks'], ['Stück', 'Stück'], ['unidad', 'unidades'], ['pezzo', 'pezzi'], ['unidade', 'unidades'], ['個'], ['개']],
+    cake: [['cake', 'cakes'], ['taart', 'taarten'], ['Kuchen', 'Kuchen'], ['tarta', 'tartas'], ['torta', 'torte'], ['bolo', 'bolos'], ['個'], ['개']],
+    litre: [['litre', 'litres'], ['liter', 'liter'], ['Liter', 'Liter'], ['litro', 'litros'], ['litro', 'litri'], ['litro', 'litros'], ['リットル'], ['리터']],
+    jar: [['jar', 'jars'], ['pot', 'potten'], ['Glas', 'Gläser'], ['tarro', 'tarros'], ['vasetto', 'vasetti'], ['pote', 'potes'], ['瓶'], ['병']],
+    tray: [['tray', 'trays'], ['bakplaat', 'bakplaten'], ['Blech', 'Bleche'], ['bandeja', 'bandejas'], ['teglia', 'teglie'], ['assadeira', 'assadeiras'], ['トレイ'], ['판']],
+    pie: [['pie', 'pies'], ['taart', 'taarten'], ['Pastete', 'Pasteten'], ['pastel', 'pasteles'], ['torta', 'torte'], ['torta', 'tortas'], ['個'], ['개']],
+    portion: [['portion', 'portions'], ['portie', 'porties'], ['Portion', 'Portionen'], ['ración', 'raciones'], ['porzione', 'porzioni'], ['porção', 'porções'], ['人分'], ['인분']],
+    glass: [['glass', 'glasses'], ['glas', 'glazen'], ['Glas', 'Gläser'], ['vaso', 'vasos'], ['bicchiere', 'bicchieri'], ['copo', 'copos'], ['杯'], ['잔']],
   };
   K.unit = (u, q) => { const f = (U[u] || [])[LANG_COL()] || (U[u] || [])[0]; return f ? (q > 1 && f[1] ? f[1] : f[0]) : u; };
   const ALLERGEN = {
-    gluten: ['gluten', 'gluten', 'Gluten', 'gluten', 'glutine', 'glúten'], crustaceans: ['crustaceans', 'schaaldieren', 'Krebstiere', 'crustáceos', 'crostacei', 'crustáceos'],
-    eggs: ['eggs', 'ei', 'Eier', 'huevo', 'uova', 'ovos'], fish: ['fish', 'vis', 'Fisch', 'pescado', 'pesce', 'peixe'],
-    peanuts: ['peanuts', 'pinda’s', 'Erdnüsse', 'cacahuetes', 'arachidi', 'amendoim'], soy: ['soy', 'soja', 'Soja', 'soja', 'soia', 'soja'],
-    milk: ['milk', 'melk', 'Milch', 'leche', 'latte', 'leite'], nuts: ['nuts', 'noten', 'Schalenfrüchte', 'frutos de cáscara', 'frutta a guscio', 'castanhas e nozes'],
-    celery: ['celery', 'selderij', 'Sellerie', 'apio', 'sedano', 'aipo'], mustard: ['mustard', 'mosterd', 'Senf', 'mostaza', 'senape', 'mostarda'],
-    sesame: ['sesame', 'sesamzaad', 'Sesam', 'sésamo', 'sesamo', 'gergelim'], sulphites: ['sulphites', 'sulfiet', 'Sulfite', 'sulfitos', 'solfiti', 'sulfitos'],
-    lupin: ['lupin', 'lupine', 'Lupinen', 'altramuces', 'lupini', 'tremoço'], molluscs: ['molluscs', 'weekdieren', 'Weichtiere', 'moluscos', 'molluschi', 'moluscos'],
+    gluten: ['gluten', 'gluten', 'Gluten', 'gluten', 'glutine', 'glúten', '小麦', '글루텐'], crustaceans: ['crustaceans', 'schaaldieren', 'Krebstiere', 'crustáceos', 'crostacei', 'crustáceos', 'えび・かに', '갑각류'],
+    eggs: ['eggs', 'ei', 'Eier', 'huevo', 'uova', 'ovos', '卵', '알류'], fish: ['fish', 'vis', 'Fisch', 'pescado', 'pesce', 'peixe', '魚', '생선'],
+    peanuts: ['peanuts', 'pinda’s', 'Erdnüsse', 'cacahuetes', 'arachidi', 'amendoim', '落花生', '땅콩'], soy: ['soy', 'soja', 'Soja', 'soja', 'soia', 'soja', '大豆', '대두'],
+    milk: ['milk', 'melk', 'Milch', 'leche', 'latte', 'leite', '乳', '우유'], nuts: ['nuts', 'noten', 'Schalenfrüchte', 'frutos de cáscara', 'frutta a guscio', 'castanhas e nozes', 'くるみ', '견과류'],
+    celery: ['celery', 'selderij', 'Sellerie', 'apio', 'sedano', 'aipo', 'セロリ', '셀러리'], mustard: ['mustard', 'mosterd', 'Senf', 'mostaza', 'senape', 'mostarda', 'からし', '겨자'],
+    sesame: ['sesame', 'sesamzaad', 'Sesam', 'sésamo', 'sesamo', 'gergelim', 'ごま', '참깨'], sulphites: ['sulphites', 'sulfiet', 'Sulfite', 'sulfitos', 'solfiti', 'sulfitos', '亜硫酸塩', '아황산류'],
+    lupin: ['lupin', 'lupine', 'Lupinen', 'altramuces', 'lupini', 'tremoço', 'ルピナス', '루핀'], molluscs: ['molluscs', 'weekdieren', 'Weichtiere', 'moluscos', 'molluschi', 'moluscos', '貝類', '연체류'],
   };
+  // An amount with its unit: "2 tbsp"; in Japanese "大さじ2" and "3個", in Korean "3개".
+  K.qty = (amt, unit) => { const l = window.BusyLang; if (!unit || !amt || (l !== 'ja' && l !== 'ko')) return [amt, unit].filter(Boolean).join(' '); return l === 'ja' && /さじ$/.test(unit) ? unit + amt : amt + unit; };
   K.allergen = (a) => (ALLERGEN[a] || [a])[LANG_COL()] || a;
   /* What a dish contains, in the language, always with the labels line: as plain text (the Recipe Box copy, Sal) and on screen. */
   K.allergenText = (list) => `${list && list.length ? `${BW.t('Contains')}: ${list.map(K.allergen).join(', ')}. ` : ''}${BW.t('Always check the labels of what you buy.')}`;
   K.allergenHtml = (list) => `<p class="r-allergens">${list && list.length ? `<b>${BW.t('Contains')}:</b> ${esc(list.map(K.allergen).join(', '))}. ` : ''}<small class="muted">${BW.t('Always check the labels of what you buy.')}</small></p>`;
+  const PROJECT = { ja: '手間のかかる料理', ko: '시간과 정성이 필요' };  // "A project" means a job of work in Busy Business
   const LEVEL = { easy: 'Easy', medium: 'Takes some care', project: 'A project' };
 
   // An amount at a new size, rounded the way a cook would write it: ½ and ¼ for spoons and pieces, round grams.
@@ -301,7 +311,7 @@
     let n = r.s && Number.isInteger(eat) && eat >= 1 && eat <= 20 ? eat : base;
     const min = (m) => (m >= 120 && m % 60 === 0 ? `${m / 60} ${BW.t('hours')}` : m >= 90 ? `${Math.floor(m / 60)} ${BW.t('h')} ${m % 60} ${BW.t('min')}` : `${m} ${BW.t('min')}`);
     const meta = [r.t[0] ? `${BW.t('Prep')} ${min(r.t[0])}` : '', r.t[1] ? `${BW.t('Cooking')} ${min(r.t[1])}` : '', r.t[2] ? `${BW.t('Waiting time')} ${min(r.t[2])}` : '',
-      r.o ? `${BW.t('Oven')} ${r.o[0]} °C (${BW.t('fan')} ${r.o[1]} °C, ${BW.t('gas mark')} ${r.o[2]}, ${K.toF(r.o[0])} °F)` : '', BW.t(LEVEL[r.l] || '')].filter(Boolean);
+      r.o ? `${BW.t('Oven')} ${r.o[0]} °C (${BW.t('fan')} ${r.o[1]} °C, ${BW.t('gas mark')} ${r.o[2]}, ${K.toF(r.o[0])} °F)` : '', r.l === 'project' && PROJECT[window.BusyLang] || BW.t(LEVEL[r.l] || '')].filter(Boolean);
     const draw = () => {
       const f = n / base;
       let group = null;
@@ -309,9 +319,9 @@
         const head = g && g !== group ? `<li class="r-group">${esc(g)}</li>` : '';
         group = g;
         const amt = K.amount(q, u, f), unit = q == null || !u || u === 'piece' ? '' : ['g', 'kg', 'ml', 'l', 'cm'].includes(u) ? u : K.unit(u, q * f);
-        return `${head}<li><span class="r-q">${esc([amt, unit].filter(Boolean).join(' '))}</span> <span>${esc(name)}${note ? `<small class="muted">, ${esc(note)}</small>` : ''}</span></li>`;
+        return `${head}<li><span class="r-q">${esc(K.qty(amt, unit))}</span> <span>${esc(name)}${note ? `<small class="muted">, ${esc(note)}</small>` : ''}</span></li>`;
       }).join('');
-      const size = r.s ? `${n} ${BW.t(n === 1 ? 'person' : 'people')}` : `${n} ${K.unit(r.y[1], n)}`;
+      const size = r.s ? (['ja', 'ko'].includes(window.BusyLang) ? `${n}${window.BusyLang === 'ja' ? '人分' : '인분'}` : `${n} ${BW.t(n === 1 ? 'person' : 'people')}`) : K.qty(String(n), K.unit(r.y[1], n));
       el.innerHTML = `<div class="r-card">
         <p class="r-untested"><span class="chip">🧪 ${BW.t('Not yet cooked by us')}</span> <small class="muted">${BW.t('Written and checked by Busy, not yet cooked in our kitchen. Tell us how it went.')}</small></p>
         <p class="r-meta muted">${meta.map(esc).join(' · ')}</p>
@@ -332,7 +342,7 @@
   K.toRecipeBox = async (d, r, n) => {
     // n: the size chosen on screen (people, or cakes); without it, the recipe's own size.
     const base = r.s || (r.y ? r.y[0] : 4), f = n > 0 ? n / base : 1;
-    const ing = r.i.map(([q, u, name, note]) => [K.amount(q, u, f), q == null || !u || u === 'piece' ? '' : ['g', 'kg', 'ml', 'l', 'cm'].includes(u) ? u : K.unit(u, q * f), name, note ? `(${note})` : ''].filter(Boolean).join(' ')).join('\n');
+    const ing = r.i.map(([q, u, name, note]) => [K.qty(K.amount(q, u, f), q == null || !u || u === 'piece' ? '' : ['g', 'kg', 'ml', 'l', 'cm'].includes(u) ? u : K.unit(u, q * f)), name, note ? `(${note})` : ''].filter(Boolean).join(' ')).join('\n');
     try {
       const rec = await BW.store.put('recipes', { name: d.name, kitchen: d.k, country: [d.g, d.where].filter(Boolean).join(', '), serves: r.s ? (n > 0 ? n : r.s) : '', minutes: (r.t[0] || 0) + (r.t[1] || 0),
         ingredients: ing, steps: r.st.join('\n'), story: [d.story, r.tip, K.allergenText(r.a)].filter(Boolean).join('\n\n'), source: BW.t('Busy Kitchen (not yet cooked by us)'), tags: d.type || '' });

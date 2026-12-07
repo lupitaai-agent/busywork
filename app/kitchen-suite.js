@@ -70,7 +70,7 @@
       if (e.key !== 'Enter') return;
       const v = add.value.trim().toLowerCase();
       if (!v) return;
-      keep({ typed: [...new Set(typed.concat(v.split(/\s*,\s*/).filter(Boolean)))], off: off.filter((o) => o !== v) });
+      keep({ typed: [...new Set(typed.concat(v.split(/\s*[,、，]\s*/).filter(Boolean)))], off: off.filter((o) => o !== v) });
       render().then(() => { const a = $('[data-add]', main); if (a) a.focus(); });
     };
     BW.$$('[data-drop]', main).forEach((b) => { b.onclick = () => { const v = b.dataset.drop; keep(typed.includes(v) ? { typed: typed.filter((t) => t !== v) } : { off: off.concat(v) }); render(); }; });

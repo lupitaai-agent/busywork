@@ -92,7 +92,7 @@
     const res = $('[data-res]', m.body);
     const draw = (q) => {
       const w = K.words(q);
-      const ok = (s) => !w.length || w.every((x) => K.words(s).some((y) => y.startsWith(x)));
+      const ok = (s) => !w.length || w.every((x) => K.words(s).some((y) => K.hit(y, x)));
       const mine = recipes.filter((r) => ok(`${r.name} ${r.tags} ${r.ingredients}`)).slice(0, 20).map((r) => ({ recipeId: r.id, name: r.name, k: r.kitchen || '', label: `📖 ${r.name}` }));
       const dishes = w.length ? K.dishes.filter((d) => ok(`${d.name} ${d.en} ${d.ing}`)).slice(0, 40).map((d) => ({ dishId: d.id, name: d.name, k: d.k, label: `${K.kitchen(d.k).flag} ${d.name}${d.en && d.en !== d.name ? ' · ' + d.en : ''}` })) : [];
       const all = mine.concat(dishes);

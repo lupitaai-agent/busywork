@@ -192,7 +192,7 @@ BUSINESS_SHARED = {"shared/mkt-content.js", "shared/mkt-dash.js", "shared/mkt-in
 
 
 # The suites that have no Japanese and Korean words yet (shared/i18n.js keeps those languages off their pages too).
-NO_ASIA = {"growth", "rentals", "kitchen"}
+NO_ASIA = {"growth", "rentals"}
 
 
 def suite_zip_files(name: str) -> list:
@@ -2197,7 +2197,7 @@ PRICING_FAQ = [
     *FAQ_3_PAID,
     ("Why itch.io?", "itch.io takes the payment and hands you the download, so we never see your card. The buttons on this site open the product's own page there in a new tab."),
     ("Are these the final prices?", "They are introductory prices. If they change, people who already bought keep what they have."),
-    ("Which languages?", "English, Dutch, German, Spanish, Italian and Brazilian Portuguese: the apps, the experts' own screens and both games. Busy Business, Busy Home and this website are in Japanese and Korean too (beta, not yet read by a native reader)."),
+    ("Which languages?", "English, Dutch, German, Spanish, Italian and Brazilian Portuguese: the apps, the experts' own screens and both games. Busy Business, Busy Home, Busy Kitchen and this website are in Japanese and Korean too (beta, not yet read by a native reader)."),
     ("Mac or Windows?", "The apps and Tuck's Errand run on Mac and Windows" + ("; the free Busy Kitchen also opens in your browser" if KITCHEN_LIVE else "") + ". Busy Street 3D is for Mac with Apple silicon. The apps are not signed yet, so your computer warns you the first time you open one."),
 ]
 
@@ -4387,7 +4387,7 @@ def write_llms(tools: list) -> None:
              "Rentals: a listing that matches the home, calendars in step, the rules, rent that arrives, the tax year; Kitchen: groceries delivered from the list, the week's offers, a recipe box, a feast). "
              "In the paid apps the expert follows the same recipes in the same browser: it shows a plan, the owner signs in themselves, the expert never types passwords, codes or card numbers, "
              "asks the owner's yes before anything is saved, sent, published or paid, and logs every step in the folder. Two modes: \"Do it with me\" (the expert clicks and types) and \"Show me where\" (the expert points, the owner clicks).",
-             "- Languages: English, Dutch, German, Spanish, Italian and Brazilian Portuguese; Busy Business, Busy Home and the website also in Japanese and Korean (beta). The website is under /nl/, /de/, /es/, /it/, /pt-br/, /ja/ and /ko/ (the apps follow the computer's language). Invoices, quotes and letters can be made in any of them.",
+             "- Languages: English, Dutch, German, Spanish, Italian and Brazilian Portuguese; Busy Business, Busy Home, Busy Kitchen and the website also in Japanese and Korean (beta). The website is under /nl/, /de/, /es/, /it/, /pt-br/, /ja/ and /ko/ (the apps follow the computer's language). Invoices, quotes and letters can be made in any of them.",
              "", "## Busy Business: free tools for small businesses", "",
              f"- [Busy Business]({b}/business/index.html): {len(tools)} free tools for small businesses and freelancers, for three jobs: growing the brand (a marketing studio and a brand kit), delivering projects, and running the money and admin."]
     lines += [f"- [{t['name']}]({b}/business/{t['id']}.html): {t['description']}" for t in tools]

@@ -6,7 +6,7 @@
   const main = $('#main');
   const WHERE = [['fridge', '🧊 Fridge'], ['freezer', '❄️ Freezer'], ['cupboard', '🥫 Cupboard']];
   const FIELDS = [
-    { k: 'name', label: 'What', ph: 'e.g. spinach, minced beef, rice', required: true },
+    { k: 'name', label: { ja: '品名', ko: '품목' }[window.BusyLang] || 'What', ph: 'e.g. spinach, minced beef, rice', required: true },
     { k: 'where', label: 'Where', type: 'select', options: WHERE },
     { k: 'useBy', label: 'Use by', type: 'date' },
     { k: 'qty', label: 'How much', ph: 'e.g. 500 g, half a bag' },

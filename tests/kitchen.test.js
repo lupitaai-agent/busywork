@@ -45,12 +45,14 @@ test('the kitchens’ names, lines, stories and every picture caption exist in t
   }
 });
 
-test('the fridge dictionary: every name in the six languages leads to one English name', async () => {
+test('the fridge dictionary: every name in the eight languages leads to one English name', async () => {
   const K = await kitchen();
-  for (const row of WIN.BW_KITCHEN_WORDS) assert.equal(row.length, 6, row[0]);
+  for (const row of WIN.BW_KITCHEN_WORDS) assert.equal(row.length, 8, row[0]);
   assert.equal(K.canon('aardappelen'), 'potato');
   assert.equal(K.canon('Kartoffeln'), 'potato');
   assert.equal(K.canon('batatas'), 'potato');
+  assert.equal(K.canon('じゃがいも'), 'potato');
+  assert.equal(K.canon('감자'), 'potato');
   assert.equal(K.canon('carne picada'), 'minced beef');
   assert.equal(K.canon('Räucherwurst'), 'smoked sausage');
   assert.equal(K.canon('something new'), 'something new');
@@ -126,10 +128,10 @@ test('conversions: Fahrenheit, gas marks, fan ovens and cups', async () => {
   assert.equal(K.CUP.flour, 125);
 });
 
-test('ingredients abroad: every kitchen has its swaps, in six languages, and a missing ingredient finds its swap', async () => {
+test('ingredients abroad: every kitchen has its swaps, in eight languages, and a missing ingredient finds its swap', async () => {
   const K = await kitchen();
   for (const k of K.kitchens) assert.ok(K.swapsOf(k.id).length >= 4, `${k.id} has swaps`);
-  for (const s of K.SWAPS) assert.ok(s.name.length === 6 && s.use.length === 6 && s.match, s.name[0]);
+  for (const s of K.SWAPS) assert.ok(s.name.length === 8 && s.use.length === 8 && s.match, s.name[0]);
   assert.match(K.swapFor('rookworst').use, /kielbasa/);
   assert.match(K.swapFor('Spanish queso fresco').use, /[Ff]eta/);
   assert.equal(K.swapFor('potatoes'), null);

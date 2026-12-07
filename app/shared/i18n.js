@@ -17,7 +17,7 @@
   var HTML_LANG = { nl: 'nl', de: 'de', es: 'es', it: 'it', 'pt-br': 'pt-BR', ja: 'ja', ko: 'ko', en: 'en' };
 
   // Japanese and Korean are in the apps that have the words; these pages are still in the other six languages.
-  var NOT_YET = /(^|\/)((growth|rentals|kitchen)(-[\w]+)?\.html|apps\/(library|learning|skills|wins|jobs|cv|stories|contacts|review|homes|rent|rentcosts|rentletters|kitchens|recipes|plan|pantry|ivy|wren|sal)\/[^\/]*)$/;
+  var NOT_YET = /(^|\/)((growth|rentals)(-[\w]+)?\.html|apps\/(library|learning|skills|wins|jobs|cv|stories|contacts|review|homes|rent|rentcosts|rentletters|ivy|wren)\/[^\/]*)$/;
   var NO_ASIA = !(me && me.dataset.lang) && NOT_YET.test(location.pathname);
   if (NO_ASIA) SUPPORTED = SUPPORTED.filter(function (l) { return l !== 'ja' && l !== 'ko'; });
 
