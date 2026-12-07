@@ -2,16 +2,43 @@
  "about": "What changed in Busy, newest first. build.py makes the What's new page (updates.html) and the RSS feed (feed.xml) from it. Add each release here when it goes out, with the day it goes out as its date. An item is a sentence, or [a name, a sentence] for one new thing.",
  "updates": [
   {
+   "version": "3.1",
+   "id": "v3.1",
+   "date": "2026-12-08",
+   "title": "Busy Business in Japanese and Korean",
+   "items": [
+    "Busy Business, Olaf and this website now speak Japanese and Korean as well. It is a beta, not yet read by a native reader: tell us what reads oddly.",
+    "Invoices in yen and won: in Japanese with the registration number and the tax per rate, in Korean with the supply value and VAT. Check them against your local rules.",
+    "Olaf's notes in your folder are safer: nothing is taken out without your yes. Free models on your own computer start answering much faster.",
+    "Everyone who bought Busy Business with Olaf gets 3.1 free."
+   ]
+  },
+  {
    "version": "3.0",
    "id": "v3.0",
    "date": "2026-12-06",
    "title": "Your websites, right here in Busy",
    "items": [
-    ["The Busy browser", "Free in every app: Business, Growth, Home, Rentals and Kitchen. It opens in the middle of the app, with up to 10 pinned sites prepared for that app. Your sign-ins stay apart from everything else, and downloads land in your Busy folder."],
-    ["Groundwork", "Free in every app: tested set-up recipes, shown as a checklist with the steps beside the browser. Follow the steps and tick them off."],
-    ["Your expert in the browser", "Olaf, Ivy, Juno, Wren and Sal follow the same recipes in the same browser, and tick the same checklist. Each shows a plan first and waits for your yes before anything is saved, sent, published or paid. You sign in yourself, and every step goes into a log in your folder."],
-    ["Two ways to work", "Do it with me: the expert clicks and types. Show me where: the expert points, and you click."],
-    ["Where the AI runs", "On your own computer (32 GB of memory or more), via your Ollama account, or via your Claude account."],
+    [
+     "The Busy browser",
+     "Free in every app: Business, Growth, Home, Rentals and Kitchen. It opens in the middle of the app, with up to 10 pinned sites prepared for that app. Your sign-ins stay apart from everything else, and downloads land in your Busy folder."
+    ],
+    [
+     "Groundwork",
+     "Free in every app: tested set-up recipes, shown as a checklist with the steps beside the browser. Follow the steps and tick them off."
+    ],
+    [
+     "Your expert in the browser",
+     "Olaf, Ivy, Juno, Wren and Sal follow the same recipes in the same browser, and tick the same checklist. Each shows a plan first and waits for your yes before anything is saved, sent, published or paid. You sign in yourself, and every step goes into a log in your folder."
+    ],
+    [
+     "Two ways to work",
+     "Do it with me: the expert clicks and types. Show me where: the expert points, and you click."
+    ],
+    [
+     "Where the AI runs",
+     "On your own computer (32 GB of memory or more), via your Ollama account, or via your Claude account."
+    ],
     "The free apps stay free, with no AI and no account. Busy sends nothing about you anywhere. The browser goes only where you send it.",
     "Prices stay the same, and everyone who bought gets 3.0 free.",
     "On Windows, Busy is still a beta: tell us how it goes."
@@ -35,12 +62,30 @@
    "date": "2026-11-17",
    "title": "Busy Home 2.1: for a household of any size",
    "items": [
-    ["The whole household", "Everyone who lives there, people and pets, each with a colour. Say who looks after what, and see just your own things."],
-    ["Shared Costs", "Who paid what, and who owes whom: split equally, by income share or your own way, between any number of people."],
-    ["Pets", "Vaccinations and check-ups with their next dates, a sitter's booklet as a PDF, and a checklist for travelling with a pet in the EU."],
-    ["Tax time", "The date for the UK, the Netherlands, Germany, Spain, Italy or Brazil, the papers to gather, and a tag to keep a paper for the return."],
-    ["Drop here", "A folder for the scans and photos from your phone: they wait in the tray to be filed."],
-    ["The renewal check", "Last year's price beside this year's, and a reminder to compare energy deals before a fixed deal ends."],
+    [
+     "The whole household",
+     "Everyone who lives there, people and pets, each with a colour. Say who looks after what, and see just your own things."
+    ],
+    [
+     "Shared Costs",
+     "Who paid what, and who owes whom: split equally, by income share or your own way, between any number of people."
+    ],
+    [
+     "Pets",
+     "Vaccinations and check-ups with their next dates, a sitter's booklet as a PDF, and a checklist for travelling with a pet in the EU."
+    ],
+    [
+     "Tax time",
+     "The date for the UK, the Netherlands, Germany, Spain, Italy or Brazil, the papers to gather, and a tag to keep a paper for the return."
+    ],
+    [
+     "Drop here",
+     "A folder for the scans and photos from your phone: they wait in the tray to be filed."
+    ],
+    [
+     "The renewal check",
+     "Last year's price beside this year's, and a reminder to compare energy deals before a fixed deal ends."
+    ],
     "Free, like the rest. Juno, in the paid edition, does the boring part of each for you."
    ]
   },

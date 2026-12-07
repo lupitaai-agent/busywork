@@ -15,8 +15,8 @@
   // Prices per million tokens (Anthropic API list prices). Haiku's cache-read price is an estimate.
   const MODELS = [
     { supplier: 'anthropic', id: 'claude-opus-5-5', name: 'Best quality', model: 'Claude Opus 5.5', input: 4, output: 20, cacheRead: 0.2, web: 'web_search_20260209', fetch: 'web_fetch_20260209', fallbacks: true },
-    { supplier: 'anthropic', id: 'claude-sonnet-5-5', name: 'Balanced', model: 'Claude Sonnet 5.5', input: 2, output: 10, cacheRead: 0.2, web: 'web_search_20260209', fetch: 'web_fetch_20260209', fallbacks: true },
-    { supplier: 'anthropic', id: 'claude-haiku-5-5', name: 'Fast and cheap', model: 'Claude Haiku 5.5', input: 0.1, output: 0.5, cacheRead: 0.01, web: 'web_search_20250305', fetch: null, fallbacks: false },
+    { supplier: 'anthropic', id: 'claude-sonnet-5-5', name: 'Balanced', model: 'Claude Sonnet 5.5', input: 2, output: 10, cacheRead: 0.1, web: 'web_search_20260209', fetch: 'web_fetch_20260209', fallbacks: true },
+    { supplier: 'anthropic', id: 'claude-haiku-5-5', name: 'Fast and cheap', model: 'Claude Haiku 5.5', input: 0.1, output: 0.5, cacheRead: 0.01, long: 5, web: 'web_search_20250305', fetch: null, fallbacks: false },
     // Aethir Mesh (prices from mesh.aethir.com/models, 4 December 2026). No web search of their own: the app's
     // browser does the reading. tools/vision are what the test bench found (busywork-olaf/tools/testbench.js);
     // null means not tested yet. maxOut is the longest answer asked for.
@@ -151,7 +151,7 @@
     // A stored model we do not list (one the owner chose, or one we have since dropped) stays the owner's choice: it is never
     // swapped for another model behind their back. If its supplier no longer offers it, the error says so and points to the list.
     get model() { const id = ls.get('bw.claudeModel'); return MODELS.find((m) => m.id === id) || (id ? this.addCustom(/^claude-/.test(id) ? 'anthropic' : 'local', id) : null) || MODELS[0]; },
-    set model(id) { ls.set('bw.claudeModel', id); },
+    set model(id) { ls.set('bw.claudeModel', id); try { window.dispatchEvent(new CustomEvent('busy:model')); } catch (e) { /* no window in the tests */ } },
     modelsOf(id) { return MODELS.filter((m) => supplierOf(m).id === id); },
     // The owner's own models. addCustom keeps one (and returns it); removeCustom takes it off the list again.
     addCustom(supplier, id, model) {
@@ -240,7 +240,9 @@
     cost(usage, m) {
       m = m || this.model;
       if (!usage) return 0;
-      const per = (n, price) => (n || 0) / 1e6 * price;
+      // long: a request above 100,000 tokens costs that many times as much (Claude Haiku).
+      const sent = (usage.input_tokens || 0) + (usage.cache_creation_input_tokens || 0) + (usage.cache_read_input_tokens || 0), times = m.long && sent > 1e5 ? m.long : 1;
+      const per = (n, price) => (n || 0) / 1e6 * price * times;
       // Web searches are billed per search on top of tokens ($10 per 1,000).
       const searches = (usage.server_tool_use && usage.server_tool_use.web_search_requests) || 0;
       return per(usage.input_tokens, m.input) + per(usage.cache_creation_input_tokens, m.input * 1.25)
@@ -330,7 +332,7 @@
     /* The same turn on another supplier that speaks the Messages format (Aethir). Only what such a server
        is sure to understand goes out: the model, the text of the system prompt, the conversation, the caller's
        own tools. Anthropic's extras (effort, caching, fallbacks, its server-side web tools) stay home. */
-    async onceOther({ m, sup, system, messages, tools, onText, onStatus, signal, maxTokens }) {
+    bodyOther({ m, system, messages, tools, maxTokens }) {
       const body = {
         model: m.id,
         max_tokens: Math.min(maxTokens || 16000, m.maxOut || 16000),
@@ -340,6 +342,12 @@
       };
       const own = (tools || []).filter((t) => !t.type || t.type === 'custom').map((t) => ({ name: t.name, description: t.description, input_schema: t.input_schema }));
       if (own.length) body.tools = own;
+      return body;
+    },
+    // A model on this computer reads ahead, in the app: the same requests, with an answer of one word that nobody sees.
+    async warm(list) { const host = window.BW_HOST; return host && host.aiWarm ? host.aiWarm(list.map((o) => JSON.stringify(Object.assign(this.bodyOther(o), { max_tokens: 1 })))) : false; },
+    async onceOther({ m, sup, system, messages, tools, onText, onStatus, signal, maxTokens }) {
+      const body = this.bodyOther({ m, system, messages, tools, maxTokens });
       const t = this.transportFor(m);
       let res;
       for (let attempt = 0; attempt < 3; attempt++) {
@@ -490,7 +498,7 @@
     const ways = [
       { id: 'here', e: '🖥️', t: 'On this computer', sub: 'Free and private', m: firstOf((x) => x.supplier === 'local' && !x.cloud), set: () => ai.setupLocal({ who, onDone: onChange }) },
       { id: 'cloud', e: '🦙', t: 'Your Ollama account', sub: 'Bigger models, any computer', m: firstOf((x) => !!x.cloud), set: () => ai.setupLocal({ who, onDone: onChange, cloud: true }) },
-      { id: 'claude', e: '✳️', t: 'Your Claude account', sub: 'The best quality', m: firstOf((x) => supplierOf(x).id === 'anthropic'), set: () => ai.setup({ who, onDone: onChange, at: 'paste' }) }];
+      { id: 'claude', e: '✳️', t: 'Your Claude account', sub: 'For heavier work, paid per use', m: firstOf((x) => supplierOf(x).id === 'anthropic'), set: () => ai.setup({ who, onDone: onChange, at: 'paste' }) }];
     const now = BW.ai.model;
     const box = document.createElement('div');
     box.innerHTML = `<p class="faint" style="margin-bottom:12px">${esc(BW.t('The way you choose stays the default for {0}, until you change it.').replace('{0}', who))}</p>

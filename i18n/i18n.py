@@ -12,7 +12,8 @@ How it works
   words (app/shared/i18n/<lang>.js, written by `python3 i18n/i18n.py apps`).
 - check.py fails when a language misses a key, so nothing ships half translated.
 
-Languages: Dutch, German, Spanish, Italian and Brazilian Portuguese."""
+Languages: Dutch, German, Spanish, Italian and Brazilian Portuguese; and Japanese and Korean (beta, in the apps that
+have the words: shared/i18n.js lists the pages that do not)."""
 import html
 import json
 import re
@@ -22,10 +23,11 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
-LANGS = {"nl": "Nederlands", "de": "Deutsch", "es": "Español", "it": "Italiano", "pt-br": "Português (Brasil)"}
-HTML_LANG = {"nl": "nl", "de": "de", "es": "es", "it": "it", "pt-br": "pt-BR"}
+LANGS = {"nl": "Nederlands", "de": "Deutsch", "es": "Español", "it": "Italiano", "pt-br": "Português (Brasil)", "ja": "日本語", "ko": "한국어"}
+ASIA = ("ja", "ko")  # no version of the pages made from data (the kitchen guides, the landlord pages): those stay in the other six
+HTML_LANG = {"nl": "nl", "de": "de", "es": "es", "it": "it", "pt-br": "pt-BR", "ja": "ja", "ko": "ko"}
 # What a shared link says its language is (og:locale), so a Dutch page shared on LinkedIn or WhatsApp is Dutch.
-OG_LOCALE = {"en": "en_GB", "nl": "nl_NL", "de": "de_DE", "es": "es_ES", "it": "it_IT", "pt-br": "pt_BR"}
+OG_LOCALE = {"en": "en_GB", "nl": "nl_NL", "de": "de_DE", "es": "es_ES", "it": "it_IT", "pt-br": "pt_BR", "ja": "ja_JP", "ko": "ko_KR"}
 # Attributes whose value people read (or hear, with a screen reader).
 TEXT_ATTRS = {"alt", "title", "aria-label", "placeholder", "data-say", "data-title", "data-next-label", "data-label", "label"}
 META_TEXT = {"description", "og:title", "og:description", "og:image:alt", "twitter:image:alt", "twitter:title", "twitter:description"}
@@ -256,7 +258,8 @@ def site_pages() -> list:
 
 # Words a script asks for with BW.t() that the extractor would take for code (one lowercase word).
 # Sentences put together at runtime that read badly when translated in parts: the whole sentence per case.
-EXTRA_KEYS = ["now", "today", "tomorrow", "yesterday", "of", "at", "{0} kept", "dishes", "cooked", "leftovers", "bought", "used up", "serves", "from", "recipe", "recipes", "hours", "h", "min", "person", "people", "fan", "gas mark"] + [f"Hi. Where should your {n} live?" for n in ("business", "growth folder", "home folder", "rentals folder", "kitchen folder")] \
+EXTRA_KEYS = ["now", "today", "tomorrow", "yesterday", "of", "at", "{0} kept", "dishes", "cooked", "leftovers", "bought", "used up", "serves", "from", "recipe", "recipes", "hours", "h", "min", "person", "people", "fan", "gas mark"] \
+    + ["Know how you grow", "Be easy to find and buy", "Own your moments and assets", "Plan always-on reach", "Show up every month", "Measure and learn"] + [f"Hi. Where should your {n} live?" for n in ("business", "growth folder", "home folder", "rentals folder", "kitchen folder")] \
     + [f"Choose a folder for my {n}" for n in ("business", "growth folder", "home folder", "rentals folder", "kitchen folder")] \
     + [f"Your {n} is saved only in this browser: clearing your browsing data would delete it." for n in ("business", "growth folder", "home folder", "rentals folder", "kitchen folder")]
 # The words on the share images (tools/share_images.py), made in every language
@@ -266,9 +269,50 @@ EXTRA_KEYS += _share_texts()
 # The Busy browser's words that sit in attributes (hover titles, placeholders) or are one lowercase word
 EXTRA_KEYS += ["done", "steps", "Type a web address, or search", "Web address or search", "Your websites, right here in Busy", "Your sites", "Move left", "Move right",
                "Forward", "Back", "Reload", "Stop", "Remove", "sites", "What you call it", "Pinned", "Pin this page"]
+# Hints in the big text boxes, hover titles and a button
+EXTRA_KEYS += ["From LinkedIn’s own data download", "Import bookmarks from your browser", "Open it →", "Change your hourly rate and rounding", "What are you working on?", "What are you working on", "Change where {0} thinks",
+               "Postal address, or leave empty for an email",
+               "Add a note (optional). For example: Thanks for the lovely project!",
+               "What did you do? e.g. Logo design",
+               "What’s new with them, what you promised, anything to remember",
+               "Pick a starting point above, or write your own",
+               "Start typing…",
+               "e.g. A break-in through the back door while we were away. Reported to the police (number …).",
+               "e.g. Saturday morning posts get the most booking clicks",
+               "Two or three lines: what you do, what you’re best at, what you want next",
+               "Dutch (native), English (fluent) Google Analytics certificate",
+               "e.g. Customer service lead learning data analysis · SQL, Excel, dashboards · Turning tickets into insight",
+               "Three short paragraphs: what you do and for whom; two results with numbers; what you’re looking for next.",
+               "Paste the job ad",
+               "Your cover letter"]
 # The demo business's weekly tasks: lines inside a Markdown file in examples.js (website demo only)
 DEMO_KEYS = ["Add prices, six photos and the booking link to your Google Business Profile",
              "Send the review request to the last five finished clients", 'Post the two "before the opening" posts Olaf wrote']
+
+
+# More hints and small words the extractor does not see (found while Busy Business was tried in Japanese and Korean)
+EXTRA_KEYS += [k for k in json.loads((HERE / "extra-keys.json").read_text()) if k not in EXTRA_KEYS]
+
+
+# Pages whose words are not in Japanese and Korean yet: there they stay in English.
+NO_ASIA_PAGES = re.compile(r"^growth/(?!your-review)|^home/(?!index)")
+
+
+def has_page(text: str, lang: str, rel: str = "") -> bool:
+    """Does this page exist in this language? The pages made from data (busy-words) have no Japanese or Korean."""
+    return lang not in ASIA or ('<meta name="busy-words" content="data">' not in text and not (rel and NO_ASIA_PAGES.match(rel)))
+
+
+def asian_spacing(text: str, lang: str) -> str:
+    """Japanese has no spaces between words: the space English needs beside a link or a bold word goes, and a full stop
+    or comma after one is Japanese too."""
+    if lang != "ja":
+        return text
+    j, t = "[\u3000-\u30ff\u4e00-\u9fff\uff00-\uff60]", "(?:a|b|strong|em|i)"
+    text = re.sub(rf"(</{t}>)\.(?=\s|<)", r"\1。", text)
+    text = re.sub(rf"(</{t}>),\s*", r"\1、", text)
+    text = re.sub(rf"({j})[ \n]+(<{t}[ >])", r"\1\2", text)
+    return re.sub(rf"(</{t}>)[ \n]+(?={j})", r"\1", text)
 
 
 def extract(report: bool = False) -> dict:

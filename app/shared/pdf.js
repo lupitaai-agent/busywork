@@ -29,6 +29,32 @@
     }
     return o + ')';
   }
+  // Japanese, Chinese and Korean letters are not in Helvetica. Each one used becomes a small picture in a font of the file's
+  // own (Type 3), drawn with the computer's font, with a table that keeps the text searchable and easy to copy.
+  const asian = (ch) => { const c = ch.codePointAt(0); return (c >= 0x2E80 && c <= 0x9FFF) || (c >= 0xAC00 && c <= 0xD7A3) || (c >= 0xF900 && c <= 0xFAFF) || (c >= 0xFF01 && c <= 0xFFEF) || c === 0x203B || c === 0x20A9 || c === 0x3000; };
+  const hasAsian = (s) => [...String(s)].some(asian);
+  const STACK = 'Helvetica, Arial, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, "Noto Sans CJK JP", "Noto Sans JP", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif';
+  const hex4 = (c) => c.toString(16).toUpperCase().padStart(4, '0');
+  const utf16 = (s) => { let o = ''; for (let i = 0; i < s.length; i++) o += hex4(s.charCodeAt(i)); return o; };
+  const infoString = (s) => (hasAsian(s) ? `<FEFF${utf16(String(s))}>` : pdfString(winAnsi(s)));
+  const PX = 96, UP = 100, TALL = 128; // a letter of 96 dots, its baseline 100 dots under the top of a box 128 dots high
+  const drawn = {};
+  function glyph(ch, bold) {
+    const key = (bold ? 'b' : 'n') + ch;
+    if (drawn[key]) return drawn[key];
+    const adv = width(ch, 1000, bold), w = Math.ceil(Math.max(8, adv * PX / 1000 + 4) / 8) * 8, cv = document.createElement('canvas');
+    cv.width = w; cv.height = TALL;
+    const g = cv.getContext('2d');
+    g.font = (bold ? 'bold ' : '') + PX + 'px ' + STACK; g.fillText(ch, 0, UP);
+    const px = g.getImageData(0, 0, w, TALL).data;
+    let top = TALL, end = -1;
+    for (let y = 0; y < TALL; y++) for (let x = 0; x < w; x++) if (px[(y * w + x) * 4 + 3] > 110) { if (y < top) top = y; end = y; break; }
+    let hex = '';
+    for (let y = top; y <= end; y++) for (let x = 0; x < w; x += 8) { let b = 0; for (let k = 0; k < 8; k++) b = (b << 1) | (px[(y * w + x + k) * 4 + 3] > 110 ? 1 : 0); hex += b.toString(16).padStart(2, '0'); }
+    const u = 1000 / PX, rows = end - top + 1;
+    const body = rows > 0 ? `q ${n(w * u)} 0 0 ${n(rows * u)} 0 ${n((UP - end - 1) * u)} cm BI /W ${w} /H ${rows} /IM true /BPC 1 /D [1 0] /F /AHx ID ${hex}> EI Q` : '';
+    return (drawn[key] = { ch, adv, proc: `${n(adv)} 0 0 -300 ${n(w * u)} 1050 d1 ${body}` });
+  }
   const n = (v) => (Math.round(v * 100) / 100).toString();
   function rgb(hex) {
     hex = String(hex || '#000').replace('#', '');
@@ -47,7 +73,7 @@
 
   const measure = document.createElement('canvas').getContext('2d');
   function width(str, size, bold) {
-    measure.font = (bold ? 'bold ' : '') + '100px Helvetica, Arial, sans-serif';
+    measure.font = (bold ? 'bold ' : '') + '100px ' + STACK;
     return (measure.measureText(String(str)).width / 100) * size;
   }
 
@@ -60,7 +86,7 @@
     for (let c = 32; c <= 255; c++) { const u = c >= 0x80 && c <= 0x9F ? UNI[c] : c; out.push(u ? Math.round(width(String.fromCharCode(u), 1000, bold)) : 0); }
     return (widthsCache[bold] = out.join(' '));
   }
-  function Doc() { this.pages = []; this.images = []; this.links = []; this.addPage(); }
+  function Doc() { this.pages = []; this.images = []; this.links = []; this.glyphs = []; this.glyphAt = {}; this.addPage(); }
   Doc.prototype = {
     W, H,
     addPage() { this.page = []; this.pages.push(this.page); },
@@ -72,13 +98,29 @@
       str = String(str == null ? '' : str);
       const w = width(str, size, bold);
       if (o.align === 'right') x -= w; else if (o.align === 'center') x -= w / 2;
-      this.op(`BT /${bold ? 'F2' : 'F1'} ${n(size)} Tf ${rgbOp(o.color || '#1E1B2E', 'rg')} ${n(x)} ${n(H - y)} Td ${pdfString(winAnsi(str))} Tj ET`);
+      const say = (font, at, shown) => this.op(`BT /${font} ${n(size)} Tf ${rgbOp(o.color || '#1E1B2E', 'rg')} ${n(at)} ${n(H - y)} Td ${shown} Tj ET`);
+      if (!hasAsian(str)) { say(bold ? 'F2' : 'F1', x, pdfString(winAnsi(str))); return w; }
+      let at = x;
+      for (const run of str.match(/[\u2E80-\u9FFF\uAC00-\uD7A3\uF900-\uFAFF\uFF01-\uFFEF\u203B]+|[^\u2E80-\u9FFF\uAC00-\uD7A3\uF900-\uFAFF\uFF01-\uFFEF\u203B]+/g)) {
+        if (!hasAsian(run)) { say(bold ? 'F2' : 'F1', at, pdfString(winAnsi(run))); at += width(run, size, bold); continue; }
+        // a font of the file holds 256 letters: a run that needs two fonts is written in two parts
+        let font = -1, codes = '', from = at;
+        const flush = () => { if (codes) say('A' + font, from, `<${codes}>`); codes = ''; from = at; };
+        for (const ch of run) {
+          const key = (bold ? 'b' : 'n') + ch;
+          if (this.glyphAt[key] === undefined) { this.glyphAt[key] = this.glyphs.length; this.glyphs.push(glyph(ch, bold)); }
+          const k = this.glyphAt[key], f = k >> 8;
+          if (f !== font) { flush(); font = f; }
+          codes += (k & 255).toString(16).padStart(2, '0'); at += this.glyphs[k].adv * size / 1000;
+        }
+        flush();
+      }
       return w;
     },
     wrap(str, maxW, size, bold) {
       const fits = (s) => width(s, size, bold) <= maxW;
       // A word wider than the line (a long web address) is broken after / - _ . ? = &, or else letter by letter.
-      const byChars = (s) => { const out = []; let c = ''; for (const ch of s) { if (fits(c + ch) || !c) c += ch; else { out.push(c); c = ch; } } if (c) out.push(c); return out; };
+      const byChars = (s) => { const out = []; let c = ''; for (const ch of s) { if (fits(c + ch) || !c || /[、。，．・：；？！」』）］｝】〉》ー々ぁぃぅぇぉっゃゅょァィゥェォッャュョ,.)]/.test(ch)) c += ch; else { out.push(c); c = ch; } } if (c) out.push(c); return out; };
       const pieces = (word) => {
         if (fits(word)) return [word];
         const out = []; let cur = '';
@@ -131,6 +173,8 @@
       const put = (p) => { if (typeof p === 'string') { const b = new Uint8Array(p.length); for (let i = 0; i < p.length; i++) b[i] = p.charCodeAt(i) & 255; p = b; } parts.push(p); len += p.length; };
       const I = this.images.length, P = this.pages.length;
       const imgId = (i) => 5 + i, pageId = (p) => 5 + I + p * 2, infoId = 5 + I + P * 2, linkId = (i) => infoId + 1 + i;
+      const fonts = []; for (let i = 0; i < this.glyphs.length; i += 256) fonts.push(this.glyphs.slice(i, i + 256));
+      const fontId = (f) => linkId(this.links.length) + f * 258;
       const obj = (id, body) => { offsets[id] = len; put(`${id} 0 obj\n`); (Array.isArray(body) ? body : [body]).forEach(put); put('\nendobj\n'); };
 
       put('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
@@ -148,12 +192,23 @@
       this.pages.forEach((ops, p) => {
         const content = ops.join('\n');
         const annots = this.links.map((l, i) => (l.page === p ? `${linkId(i)} 0 R` : '')).filter(Boolean);
-        obj(pageId(p), `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> ${xobj} >> /Contents ${pageId(p) + 1} 0 R${annots.length ? ` /Annots [${annots.join(' ')}]` : ''} >>`);
+        obj(pageId(p), `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 3 0 R /F2 4 0 R${fonts.map((_, f) => ` /A${f} ${fontId(f)} 0 R`).join('')} >> ${xobj} >> /Contents ${pageId(p) + 1} 0 R${annots.length ? ` /Annots [${annots.join(' ')}]` : ''} >>`);
         obj(pageId(p) + 1, [`<< /Length ${content.length} >>\nstream\n`, content, '\nendstream']);
       });
-      obj(infoId, `<< /Title ${pdfString(winAnsi(title || ''))} /Producer ${pdfString(BW.brand.name)} >>`);
+      obj(infoId, `<< /Title ${infoString(title || '')} /Producer ${pdfString(BW.brand.name)} >>`);
       this.links.forEach((l, i) => obj(linkId(i), `<< /Type /Annot /Subtype /Link /Rect [${l.rect.map(n).join(' ')}] /Border [0 0 0] /A << /S /URI /URI ${pdfString(winAnsi(l.url))} >> >>`));
-      const last = infoId + this.links.length;
+      let last = infoId + this.links.length;
+      fonts.forEach((set, f) => {
+        const id = fontId(f), code = (k) => k.toString(16).toUpperCase().padStart(2, '0');
+        obj(id, `<< /Type /Font /Subtype /Type3 /FontBBox [0 -300 1100 1050] /FontMatrix [0.001 0 0 0.001 0 0] /Resources << >> /FirstChar 0 /LastChar ${set.length - 1} /Widths [${set.map((g) => n(g.adv)).join(' ')}] `
+          + `/Encoding << /Type /Encoding /Differences [0 ${set.map((_, k) => '/g' + k).join(' ')}] >> /CharProcs << ${set.map((_, k) => `/g${k} ${id + 2 + k} 0 R`).join(' ')} >> /ToUnicode ${id + 1} 0 R >>`);
+        let map = '/CIDInit /ProcSet findresource begin 12 dict begin begincmap /CMapName /Busy def /CMapType 2 def 1 begincodespacerange <00> <FF> endcodespacerange\n';
+        for (let i = 0; i < set.length; i += 100) { const part = set.slice(i, i + 100); map += `${part.length} beginbfchar\n${part.map((g, k) => `<${code(i + k)}> <${utf16(g.ch)}>`).join('\n')}\nendbfchar\n`; }
+        map += 'endcmap CMapName currentdict /CMap defineresource pop end end';
+        obj(id + 1, `<< /Length ${map.length} >>\nstream\n${map}\nendstream`);
+        set.forEach((g, k) => obj(id + 2 + k, `<< /Length ${g.proc.length} >>\nstream\n${g.proc}\nendstream`));
+        last = id + 1 + set.length;
+      });
 
       const xref = len;
       put(`xref\n0 ${last + 1}\n0000000000 65535 f \n`);
@@ -203,6 +258,20 @@
       validNote: 'Este orçamento é válido até {valid}.', page: 'Página', reg: 'CNPJ', vatNo: 'Inscrição', bic: 'BIC',
       credit: 'Nota de crédito', creditFor: 'Esta nota de crédito corrige a fatura {number}.', discount: 'Desconto {p}%', paid: 'Já pago', due2: 'Ainda a pagar',
       scan: 'Escaneie para pagar com o app do seu banco', payOnline: 'Pagar online:' },
+    // Japan: a qualified invoice (適格請求書) names the seller's registration number (T and 13 digits), and per rate the amount it is counted over and the tax.
+    ja: { invoice: '請求書', quote: '見積書', no: 'No.', from: '発行元', billTo: 'ご請求先', quoteFor: 'お見積先', date: '発行日・取引日', due: 'お支払期限', valid: '有効期限',
+      desc: '品目・内容', qty: '数量', price: '単価', vat: '税率', amount: '金額（税抜）', subtotal: '小計（税抜）', total: '合計（税込）', vatLine: '消費税 {r}%（対象 {b}）',
+      reverse: 'リバースチャージ（お客様側での納税）', pay: '{due}までに、下記の口座へ{total}をお振込みください。 振込先：{iban}　名義：{name}　請求書番号：{number}',
+      validNote: 'この見積書の有効期限は{valid}です。', page: 'ページ', reg: '法人番号', vatNo: '登録番号', bic: 'BIC',
+      credit: '返還請求書', creditFor: 'この書類は、請求書{number}を訂正（返還）するものです。', discount: '値引き {p}%', paid: 'お支払い済み', due2: '残りのご請求額',
+      scan: '銀行のアプリで読み取ってお支払いください', payOnline: 'オンラインでのお支払い：' },
+    // Korea: the tax invoice itself (전자세금계산서) goes through Hometax; this is the bill that goes with it.
+    ko: { invoice: '청구서', quote: '견적서', no: '번호', from: '공급자', billTo: '공급받는 자', quoteFor: '견적 받는 분', date: '작성일', due: '납부 기한', valid: '유효 기간',
+      desc: '품목·내용', qty: '수량', price: '단가', vat: '세율', amount: '공급가액', subtotal: '공급가액 합계', total: '합계(부가세 포함)', vatLine: '부가가치세 {r}% (과세 {b})',
+      reverse: '부가가치세 공급받는 자 납부', pay: '{due}까지 아래 계좌로 {total}을 입금해 주세요. 입금 계좌: {iban} 예금주: {name} 청구서 번호: {number}',
+      validNote: '이 견적서는 {valid}까지 유효합니다.', page: '쪽', reg: '법인등록번호', vatNo: '사업자등록번호', bic: 'BIC',
+      credit: '환급 청구서', creditFor: '이 문서는 청구서 {number}을(를) 정정하는 문서입니다.', discount: '할인 {p}%', paid: '입금 완료', due2: '남은 금액',
+      scan: '은행 앱으로 스캔하여 결제하세요', payOnline: '온라인 결제:' },
   };
   BW.docLabels = (lang) => LABELS[lang] || LABELS.en;
   const fill = (t, o) => t.replace(/\{(\w+)\}/g, (_, k) => (o[k] == null ? '' : o[k]));
@@ -248,7 +317,7 @@
       return yy;
     };
     const fromEnd = block(M, L.from, [s.businessName, s.ownerName !== s.businessName && s.ownerName, s.address, [s.postcode, s.city].filter(Boolean).join(' '), s.country, s.email, s.phone], 160);
-    const toEnd = block(M + 175, isQuote ? L.quoteFor : L.billTo, [c.name, c.contact, c.address, [c.postcode, c.city].filter(Boolean).join(' '), c.country, c.vat && `${L.vatNo} ${c.vat}`], 160);
+    const toEnd = block(M + 175, isQuote ? L.quoteFor : L.billTo, [c.name && (s.docLang === 'ja' ? c.name + (c.contact || /会社|法人|組合|協会|銀行|大学|学校|病院|商店|書店|事務所|工房|店$/.test(c.name) ? ' 御中' : ' 様') : s.docLang === 'ko' ? c.name + ' 귀하' : c.name), c.contact && s.docLang === 'ja' ? c.contact + ' 様' : c.contact && s.docLang === 'ko' ? c.contact + ' 님' : c.contact, c.address, [c.postcode, c.city].filter(Boolean).join(' '), c.country, c.vat && `${L.vatNo} ${c.vat}`], 160);
     const dates = [[L.date, date(inv.issueDate)], [isQuote ? L.valid : L.due, date(isQuote ? inv.validUntil : inv.dueDate)]];
     dates.forEach(([k, v], i) => {
       d.text(k.toUpperCase(), R, y + i * 34, { size: 7.5, bold: true, color: faint, align: 'right' });
@@ -276,9 +345,9 @@
       if (y + rowH > H - 170) { footer(pageNo++); d.addPage(); y = 50; head(); }
       lines.forEach((ln, i) => d.text(ln, col.desc, y + i * 13, { size: 9.5, color: ink }));
       const qty = BW.num(it.qty);
-      d.text(String(qty).replace('.', (s.docLang || 'en') === 'en' ? '.' : ','), col.qty, y, { size: 9.5, color: grey, align: 'right' });
+      d.text(String(qty).replace('.', ['en', 'ja', 'ko'].includes(s.docLang || 'en') ? '.' : ','), col.qty, y, { size: 9.5, color: grey, align: 'right' });
       d.text(money(BW.num(it.price)), col.price, y, { size: 9.5, color: grey, align: 'right' });
-      if (!inv.reverseCharge) d.text(BW.num(it.vat) + '%', col.vat, y, { size: 9.5, color: grey, align: 'right' });
+      if (!inv.reverseCharge) d.text(BW.num(it.vat) + '%' + (s.docLang === 'ja' && BW.num(it.vat) === 8 ? '※' : ''), col.vat, y, { size: 9.5, color: grey, align: 'right' });
       d.text(money(qty * BW.num(it.price)), col.amt, y, { size: 9.5, bold: true, color: ink, align: 'right' });
       y += rowH;
       d.line(M + 12, y - 10, R - 12, y - 10, { color: '#EEEBF3' });
@@ -291,7 +360,7 @@
     const trow = (k, v) => { d.text(k, tx, y, { size: 9.5, color: grey }); d.text(v, col.amt, y, { size: 9.5, color: ink, align: 'right' }); y += 18; };
     trow(L.subtotal, money(t.lines));
     if (t.discount) trow(fill(L.discount, { p: BW.num(inv.discount) }), '- ' + money(t.discount));
-    t.vat.forEach((v) => trow(fill(L.vatLine, { r: v.rate }), money(v.amount)));
+    t.vat.forEach((v) => trow(fill(L.vatLine, { r: v.rate, b: money(v.base) }), money(v.amount)));
     if (inv.reverseCharge) trow(L.reverse, money(0));
     const onAccent = BW.isLight(accent) ? ink : '#FFFFFF';
     d.rect(tx - 12, y - 6, R - tx + 12, 34, { fill: accent, r: 10 });
@@ -339,6 +408,7 @@
       say(fill(L.pay, { total: money(balance), due: date(inv.dueDate), iban: s.iban + (s.bic ? ` (${L.bic} ${s.bic})` : ''), name: s.businessName, number: inv.number }), { color: ink });
     }
     if (isQuote && inv.validUntil) say(fill(L.validNote, { valid: date(inv.validUntil) }), { color: ink });
+    if (s.docLang === 'ja' && !inv.reverseCharge && (inv.items || []).some((it) => BW.num(it.vat) === 8)) say('※は軽減税率（8%）の対象です。');
     if (inv.notes) say(inv.notes);
     y = Math.max(y, qrBottom);
     footer(pageNo);

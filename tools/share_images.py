@@ -41,7 +41,7 @@ IMAGES = {
              {"bg": "#2A1611", "ink": "#FFF3EC", "sub": "#FFB899", "dot": "rgba(255,255,255,.07)", "line": "#140A07", "chip": "#FF8A5B", "chip_ink": "#1E1B2E"},
              [("#B5482A", 400, "right:-100px;top:-160px"), ("#C9A227", 280, "left:-100px;bottom:-150px")]),
 }
-LANGS = ["en", "nl", "de", "es", "it", "pt-br"]
+LANGS = ["en", "nl", "de", "es", "it", "pt-br", "ja", "ko"]
 
 
 def texts() -> list:

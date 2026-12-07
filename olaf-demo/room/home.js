@@ -95,6 +95,8 @@
       async open(A, id) { return live && live.id === id ? live : A.get(id); },
       interrupted: (s) => !!(s && s.working && s !== live),
       // An interrupted turn can go on when the last word was the person's or a tool's: the expert still owes an answer.
+      // An answer cut off before its first word leaves an empty bubble: drop it before going on.
+      tidy(s) { const v = s.view || []; while (v.length && v[v.length - 1].role !== 'me' && !String(v[v.length - 1].text || '').trim() && !(v[v.length - 1].tools || []).length) v.pop(); },
       owed: (s) => { const m = s.messages || []; return !!m.length && m[m.length - 1].role === 'user'; },
       state(s) { return s === live || (live && s.id === live.id) ? 'live' : s.working ? 'cut' : s.finished ? 'done' : 'open'; },
       // Leaving the page for another tool while the expert answers stops the answer: ask first.
@@ -174,6 +176,24 @@
     if (ai) ai.onclick = onAi;
   };
 
+  /* The file as it was before the expert changed it (experts/files.js): read it, and put it back.
+     list: the versions, newest first; put(content, the other versions) saves it. */
+  ui.earlier = (path, list, put) => {
+    const box = document.createElement('div');
+    const when = (x) => new Date(x.at).toLocaleString(window.BusyLang || 'en-GB', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+    let i = 0;
+    const paint = () => {
+      box.innerHTML = `<div class="row-flex" style="flex-wrap:wrap;gap:6px;margin-bottom:10px">${list.map((x, n) => `<button class="btn${n === i ? ' btn-primary' : ''}" data-v="${n}">${esc(when(x))}</button>`).join('')}</div>
+        <div class="md" style="max-height:50vh;overflow:auto">${BW.md(String(list[i].content || '').replace(/^---\n[\s\S]*?\n---\n?/, ''))}</div>`;
+      box.querySelectorAll('[data-v]').forEach((b) => (b.onclick = () => { i = Number(b.dataset.v); paint(); }));
+    };
+    paint();
+    BW.modal({ title: '🕘 ' + esc(path.split('/').pop()), body: box, wide: true, actions: [{ label: 'Put this version back', kind: 'primary', onClick: async () => {
+      const back = list[i];
+      await put(back.content, list.filter((x) => x !== back));
+      BW.toast('Put back', '✅');
+    } }] });
+  };
   // A path of steps with room pictures: [{ title, sub, place, room, state: 'done'|'here'|'' }]
   ui.path = (steps, heading) => `<div class="section-h"><h2>${heading}</h2></div><div class="xp-path rise">${steps.map((s) => `<div class="xp-step ${s.state || ''}"><i style="background-image:url('${pic(s.place, s.room)}')"></i><b>${s.state === 'done' ? '✓ ' : ''}${esc(s.title)}</b><small>${esc(s.sub || '')}</small></div>`).join('')}</div>`;
   // The next weeks as one ribbon: items [{ date, e, label }], from today.

@@ -32,12 +32,31 @@
       if (DEMO) await demoData();
       await WS.ensureSeeded();
       render();
-      BW.route({ choose: () => connect(), tab: (t) => { tab = t === 'coach' ? 'home' : t; session = null; render(); }, skill: (id) => start(id, ''), connect: () => { if (BW.ai.supplier.id !== 'anthropic') BW.ai.model = BW.ai.modelsOf('anthropic')[0].id; BW.ai.setup({ who: 'Olaf', onDone: render, at: 'paste' }); }, ask: (q) => { if (!q) { tab = 'home'; session = CH.live || null; render(); if (session) return; const t = $('[data-chat-text]', main); if (t) { t.scrollIntoView({ block: 'center' }); t.focus(); } return; } let title = ''; try { title = sessionStorage.getItem('bw.olaf.askTitle') || ''; sessionStorage.removeItem('bw.olaf.askTitle'); } catch (e) { /* no storage */ } start('', q, { web: true, title }); }, projects: (id) => { tab = 'projects'; focusProject = id || null; session = null; render(); }, file: (f) => { openFile = decodeURIComponent(f); tab = 'files'; session = null; render(); } });
+      setTimeout(readAhead, 800);
+      // In Find anything: every skill by name, after the ones on the ⚡ Skills button.
+      if (!DEMO) (BW.paletteExtra = BW.paletteExtra || []).push(...LIB.skills.filter((s) => !/foundation$/.test(s.id)).map((s) => ({ group: 'Olaf', emoji: '⚡', label: BW.t(pretty(s.id)), sub: short(s.description, 90), run: () => compose(s.id) })));
+      BW.route({ choose: () => connect(), tab: (t) => { tab = t === 'coach' ? 'home' : t; session = null; render(); }, skill: (id) => { const [a, ...more] = id.split('/'); if (skill(a)) start(a, more.join('/')); }, job: (id) => runJob(id), replan: () => { tab = 'home'; session = null; render(); setupState().then((st) => remakePlan(openOnes(st.d.plan).length)); }, numbers: () => { tab = 'home'; session = null; render(); setupState().then((st) => BW.mktDash.addNumbers(st.d, render)); }, connect: () => { if (BW.ai.supplier.id !== 'anthropic') BW.ai.model = BW.ai.modelsOf('anthropic')[0].id; BW.ai.setup({ who: 'Olaf', onDone: render, at: 'paste' }); }, ask: (q) => { if (!q) { tab = 'home'; session = CH.live || null; render(); if (session) return; const t = $('[data-chat-text]', main); if (t) { t.scrollIntoView({ block: 'center' }); t.focus(); } return; } let title = ''; try { title = sessionStorage.getItem('bw.olaf.askTitle') || ''; sessionStorage.removeItem('bw.olaf.askTitle'); } catch (e) { /* no storage */ } start('', q, { web: true, title }); }, projects: (id) => { tab = 'projects'; focusProject = id || null; session = null; render(); }, file: (f) => { openFile = decodeURIComponent(f); tab = 'files'; session = null; render(); } });
     },
     onChange: async (name) => { if (['olaf-files', 'mktplan', 'mktnumbers', 'mktcontent', 'mktsettings', 'invoices', 'clients', '*'].includes(name)) { await WS.load(); if (!session) render(); } },
   });
 
+  // A model on this computer reads ahead while they type (experts/files.js).
+  const readAhead = DEMO ? () => {} : BW.expertReadAhead(A, () => !locked && !session && !running);
+
   const skill = (id) => LIB.skills.find((s) => s.id === id);
+  // A conversation opens with its first words in view: the room is one scroll up.
+  const toTalk = () => { window.scrollTo(0, 0); if (session && !document.body.classList.contains('expert-web')) main.scrollIntoView({ block: 'start' }); };
+  /* The ⚡ Skills button (experts/link.js): the jobs with the browser beside the conversation, on the right page. */
+  function runJob(id) {
+    const site = String((BW.settings && BW.settings.website) || '').trim(), at = (u) => (u ? '\n\n' + BW.t('Open in the Busy browser:') + ' ' + (/^https?:/.test(u) ? u : 'https://' + u) : '');
+    const jobs = {
+      site: ['🧭 Does my website say who we are?', 'Look at my website with me. Check the first screen against our brand: is it clear what we sell, who it is for and why us? Give me the three changes that matter most.', site],
+      basics: ['🔎 Check the basics for Google', 'Check my website for the basics search engines need: title, description, headings, pictures and links. Tell me what to fix first.', site],
+      numbers: ['📈 What do my numbers say?', 'Look at my Google Analytics with me and tell me in plain words how my website did last month, and what to do about it.', 'https://analytics.google.com/'],
+    };
+    const j = jobs[id]; if (!j) return;
+    start('', BW.t(j[1]) + at(j[2]), { web: true, title: BW.t(j[0]) });
+  }
   const pretty = (id) => (id || 'ask-olaf').split('-').map((w) => w[0].toUpperCase() + w.slice(1)).join(' ').replace(/\bIcp\b/, 'ICP').replace(/\bSeo\b/, 'SEO').replace(/\bGeo\b/, 'GEO').replace(/\bPr\b/, 'PR').replace(/\bAb\b/, 'A/B');
   const short = (s, n) => { s = String(s || '').replace(/[\u2e80-\u9fff\uff00-\uffef]+[^.]*$/, '').trim(); const cut = s.split(/(?<=\.)\s/)[0]; return (cut.length < n ? cut : s.slice(0, n).replace(/\s\S*$/, '') + '…'); };
 
@@ -70,6 +89,7 @@
     bindFirstSteps();
     { const f = $('[data-chat]', main), t = f && $('[data-chat-text]', f);
       if (f) { t.onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); f.requestSubmit(); } }; // Enter sends, Shift+Enter is a new line
+        t.onfocus = readAhead;
         f.onsubmit = (e) => { e.preventDefault(); const q = t.value.trim(); if (q) start('', q); }; } }
     paintRecent();
     const views = { home: viewHome, insights: viewInsights, content: viewContent, projects: viewProjects, skills: viewSkills, files: viewFiles, history: viewHistory };
@@ -185,7 +205,7 @@
       const f = line.match(/^\*\*(Started|Current stage|Hours per week|Next check-in):\*\*\s*(.*)$/);
       if (f) { j[f[1]] = f[2].trim(); continue; }
       const st = sec === 'stages' && line.match(/^- \[( |x|X)\] (\d)\. (.+?)\s*(?:\(done ([0-9-]+)\))?\s*$/);
-      if (st) { j.stages.push({ n: +st[2], title: st[3], done: st[1] !== ' ', when: st[4] || '' }); continue; }
+      if (st) { j.stages.push({ n: +st[2], title: st[3].replace(/\s*\([^)]*\)$/, ''), done: st[1] !== ' ', when: st[4] || '' }); continue; }
       const w = sec === 'this week' && line.match(/^- \[( |x|X)\] (.+)$/);
       if (w && !/\[action\]/.test(w[2])) j.week.push({ text: w[2], done: w[1] !== ' ' });
     }
@@ -258,6 +278,17 @@
   }
 
   /* ---------- setup: onboarding as a visible checklist ---------- */
+  // What Olaf asks in each topic, one at a time (for the model only).
+  // i18n: skip
+  const ASK = {
+    growth: 'what people call what you sell, and where the customers are; how often people buy it; who buys; the moments people need it; what people recognise the business by; what makes buying hard; the budget, the hours and the goal',
+    customers: 'what customers say when asked why they chose this business, in their own words; who is not a fit; the objection they hear most',
+    competitors: 'what people compare them with, doing it themselves included; the line that wins people over; three things they wish everyone knew first',
+    voice: 'how the business sounds; words to use and words to avoid; a text or post they are proud of',
+    proof: 'reviews and results they can show; customers who may be named; quotes they may use',
+    numbers: 'where they are active; how many reviews and the score; visits a month; followers',
+  };
+  // i18n: end
   const SETUP = [
     { id: 'growth', title: 'How your business grows', mins: 15, file: 'brand-documents/brand-growth-profile.md', required: true, what: 'who buys, the moments they need you, what they know you by, your budget and hours' },
     { id: 'customers', title: 'Your customers in their own words', mins: 5, file: 'brand-documents/icps.md', what: 'why people choose you, who is not a fit, the objection you hear most' },
@@ -271,7 +302,9 @@
     if (topic.id === 'numbers') return ctx.d.numbers.length > 0;
     const c = WS.read(topic.file), tpl = LIB.templates[topic.file] || '';
     if (!c || c === tpl) return false;
-    return fills(tpl) ? fills(c) <= Math.floor(fills(tpl) / 2) : c.length > tpl.length + 150;
+    // Answers may be added under the template's own lines as well as in them.
+    const was = new Set(tpl.split('\n').map((l) => l.trim())), own = c.split('\n').map((l) => l.trim()).filter((l) => l && !was.has(l) && !/\[(?:FILL|ASK|DATE)/.test(l)).join('').length;
+    return fills(tpl) ? fills(c) <= Math.floor(fills(tpl) / 2) || own > (topic.id === 'growth' ? 600 : 180) : own > 150;
   }
   async function setupState() {
     const d = await BW.mktDash.load();
@@ -283,6 +316,25 @@
     const next = topics.find((tp) => !tp.done && !tp.skipped);
     return { d, rec, topics, j, planned, next, complete: planned && topics[0].done };
   }
+  // i18n: skip (what the model reads)
+  /* With every message in a setup conversation Olaf gets the list as it stands, what to ask and what comes next: a small
+     model loses its place, and names the wrong next topic. */
+  const CARRY = /^\W*(?:carry on|continue|go on|next|ga door|ga verder|verder|volgende|weiter|mach weiter|nächste|sigue|continúa|siguiente|avanti|continua|prossim|vai|continue|próxim)/i;
+  BW.olafSetupNote = async (s, first, said) => {
+    const st = await setupState(), at = (id) => st.topics.find((x) => x.id === id);
+    let tp = at(s.topic);
+    const open = () => st.topics.find((x) => !x.done && !x.skipped && (!tp || x.id !== tp.id));
+    let begin = first;
+    if (!first && tp && (tp.done || s.files.includes(tp.file)) && String(said).length < 60 && CARRY.test(said) && open()) { tp = open(); s.topic = tp.id; begin = true; }
+    const next = open(), where = (x) => x.file || 'memory/hot-cache.md, and the numbers with log_numbers';
+    const thin = ['memory/hot-cache.md', 'brand-documents/product-marketing-context.md'].filter((p) => !WS.isFilled(p));
+    return '\n\n(Busy) Their set-up list now: ' + st.topics.map((x) => `${x.title} (${x.done ? 'done' : x.skipped ? 'skipped' : 'to do'})`).join(', ') + '.'
+      + (tp ? ` This conversation is about “${tp.title}” and is saved in ${where(tp)}.` : '')
+      + (tp && begin ? ` Begin with a question: ${tp.done ? 'say in a sentence what you have and ask what has changed' : 'if the file has answers already, say so in a sentence, and ask the first thing it does not answer'}. ${first ? 'Nothing can be saved before they answer. ' : ''}One question at a time, then wait. What you need to know: ${ASK[tp.id]}.` : '')
+      + (tp && !begin ? ` Save what they just told you, then ask the next thing you still need, one at a time: ${ASK[tp.id]}.` : '')
+      + (next ? ` When this topic is finished, the next on their list is “${next.title}”, and no other.` : ` This is the last one on their list.${thin.length ? ` When it is finished, also write ${thin.join(' and ')} from what you now know (write_file, the whole file, short and true, no [FILL]).` : ''}${st.planned ? '' : ' After that comes “Make my plan”, on their dashboard.'}`);
+  };
+  // i18n: end
   const topicPrompt = (tp) => `Let's set up: ${tp.title.toLowerCase()}.`;
 
   function setupHtml(st) {
@@ -303,11 +355,107 @@
     </section>`;
   }
 
-  function doneHtml(st) {
-    const when = (st.j && st.j.Started) || '';
-    return `<section class="card setup-done rise"><span class="e">🎉</span><div><b>${when ? `Your marketing is set up since ${esc(BW.fmtDate(when))}.` : 'Your marketing is set up.'}</b>
-      <small>Olaf keeps this dashboard current: the plan, your numbers and the work. Your part is a short check-in each week.</small></div>
-      <button class="btn btn-ghost" data-review>Setup topics</button></section>`;
+  /* ---------- the plan and the foundation: what the onboarding made, on the opening page, and how to bring it up to date ---------- */
+  const isDay = (x) => /^\d{4}-\d{2}-\d{2}$/.test(String(x || ''));
+  const day = (iso) => String(iso || '').slice(0, 10);
+  const changed = (path) => day((WS.all().find((r) => r.path === path) || {}).updatedAt);
+  const ONE_PAGE = ['output/marketing-on-one-page.md', 'output/brand-on-a-page.md'];
+  // One line that says what is in a file: the line asked for, else the names of its parts, else its first real sentence.
+  function gist(path, line, part) {
+    const text = String(WS.read(path) || '').replace(/^---\n[\s\S]*?\n---\n/, '').replace(/<!--[\s\S]*?-->/g, '');
+    const clean = (x) => String(x || '').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[*_`]/g, '').replace(/\s+/g, ' ').trim();
+    const fit = (x) => ((x = x.charAt(0).toUpperCase() + x.slice(1)).length > 120 ? x.slice(0, 118).replace(/\s\S*$/, '') + '…' : x);
+    const m = line && line.exec(text);
+    if (m && clean(m[1])) return fit(clean(m[1]));
+    const parts = part ? [...text.matchAll(part)].map((x) => clean(x[1])).filter((x) => x && !/\[FILL/.test(x)) : [];
+    if (parts.length) return fit(parts.join(' · '));
+    let skip = false;
+    for (const l of text.split('\n')) {
+      if (/^#/.test(l)) { skip = /how to use/i.test(l); continue; }
+      const s = l.trim();
+      if (skip || !s || /^(>|\||---|\*[^*].*\*$)/.test(s) || /\[FILL/.test(s)) continue;
+      const c = clean(s.replace(/^[-+*]\s+|^\d+\.\s+/, '').replace(/^\*\*[^*]+:\*\*\s*/, ''));
+      if (c.length > 12) return fit(c);
+    }
+    return '';
+  }
+  function foundation(st) {
+    const one = ONE_PAGE.filter((p) => WS.read(p)).sort((x, y) => changed(y).localeCompare(changed(x)))[0];
+    const num = st.d.numbers[st.d.numbers.length - 1];
+    const said = num ? [['visits', 'visits'], ['reviews', 'customer reviews'], ['followers', 'followers']].filter(([k]) => num[k] != null && num[k] !== '').map(([k, w]) => `${num[k]} ${BW.t(w)}`).join(' · ') : '';
+    const tp = (id) => st.topics.find((x) => x.id === id);
+    const card = (id, e, title, text) => { const x = tp(id); return { id, e, title, path: x.file, done: x.done, text: x.done ? text() : '', when: x.done ? changed(x.file) : '' }; };
+    return [
+      one ? { id: 'plan', e: '🗺️', title: 'Your plan on one page', path: one, done: true, text: gist(one), when: changed(one) } : null,
+      card('competitors', '⚔️', 'Battle cards', () => gist('memory/battlecard-seeds.md', null, /^##+\s*(?:Alternative|Competitor|Alternatief|Concurrent|Alternativ\w*|Konkurrent|Competidor|Concorrente)\s*\d*\s*:\s*(.+)$/gim)),
+      card('customers', '👥', 'Your customers', () => gist('brand-documents/icps.md', null, /^##+\s*(?:ICP|Customer|Klant|Kunde|Cliente)\s*\d*\s*:\s*(.+)$/gim)),
+      card('proof', '🏅', 'Your proof', () => gist('memory/proof-library.md', /^##[^\n]*Tier 1[^\n]*\n+[-*]\s+\*\*(.+?)\*\*/m)),
+      card('growth', '🌱', 'How you grow', () => gist('brand-documents/brand-growth-profile.md', /^\*\*Category[^*]*:\*\*\s*(.+)$/m)),
+      card('voice', '🗣️', 'Your voice', () => gist('brand-documents/brand-voice.md', /^##[^\n]*One Line[^\n]*\n+(.+)$/m)),
+      { id: 'numbers', e: '📊', title: 'Your numbers', done: !!num, text: said, when: num ? day(num.updatedAt) : '', month: num ? num.month : '' },
+    ].filter(Boolean);
+  }
+  // The last time anything the plan stands on changed, and what is due: one thing at a time.
+  function planState(st) {
+    const days = st.d.plan.concat(st.d.numbers).map((x) => day(x.updatedAt)).concat(foundation(st).map((x) => x.when)).filter(Boolean).sort();
+    const month = BW.today().slice(0, 7), made = st.d.plan.map((x) => day(x.createdAt)).filter(Boolean).sort().pop() || '';
+    const ahead = st.d.plan.some((x) => (x.month || '') > month && x.status !== 'done');
+    return { last: days[days.length - 1] || '', due: (made && made < BW.addDays(BW.today(), -92)) || !ahead ? 'plan' : st.d.numbers.some((x) => x.month === month) ? '' : 'numbers' };
+  }
+  const dayName = (d) => BW.fmtDate(d, Object.assign({ day: 'numeric', month: 'long' }, d.slice(0, 4) === BW.today().slice(0, 4) ? {} : { year: 'numeric' }));
+  function planLine(st) {
+    const p = planState(st), due = p.due === 'plan' ? ['plan', '🗓️ Time for a fresh plan'] : p.due === 'numbers' ? ['numbers', '📊 Add this month’s numbers'] : null;
+    return `<section class="card plan-line rise"><span class="e">🗺️</span><div><b>Your marketing plan</b>${p.last ? `<small>Last updated ${esc(dayName(p.last))}</small>` : ''}</div>
+      ${due ? `<button class="btn btn-primary" data-do="${due[0]}">${due[1]}</button>` : ''}<button class="btn" data-do="update">Update</button></section>`;
+  }
+  const SEEN = 'bw.olaf.seen';
+  const seen = () => { try { return JSON.parse(localStorage.getItem(SEEN) || '{}') || {}; } catch (e) { return {}; } };
+  const see = (path) => { const all = seen(), r = WS.all().find((x) => x.path === path); if (r) { all[path] = r.updatedAt || ''; try { localStorage.setItem(SEEN, JSON.stringify(all)); } catch (e) { /* private window */ } } };
+  function foundationHtml(st) {
+    const cards = foundation(st);
+    // The newest thing Olaf made, until it is opened.
+    const r = st.d.work.find((f) => (f.status || 'draft') === 'draft' && !ONE_PAGE.includes(f.path)), fresh = r && seen()[r.path] !== r.updatedAt;
+    const one = (c) => `<article class="card found${c.fresh ? ' is-new' : ''}"><b>${c.e} <span>${esc(BW.t(c.title))}</span>${c.fresh ? ' <i class="chip chip-sun">New</i>' : ''}</b>
+      <p>${c.done ? esc(c.text) : esc(BW.t('Not filled in yet'))}</p>${c.when ? `<small>${esc(dayName(c.when))}</small>` : ''}
+      <div class="row-flex">${c.path && c.done ? `<button class="btn btn-ghost" data-open="${esc(c.path)}">Open</button>` : ''}${c.id === 'numbers' ? `<button class="btn btn-ghost" data-do="numbers">${c.done ? 'Update' : 'Start'}</button>` : c.id === 'plan' ? '<button class="btn btn-ghost" data-do="plan">Update</button>' : c.id ? `<button class="btn btn-ghost" data-topic="${c.id}">${c.done ? 'Update' : 'Start'}</button>` : ''}</div></article>`;
+    const list = (fresh ? [{ e: '📄', title: ((String(WS.read(r.path) || '').match(/^#\s+(.{4,38})$/m) || [])[1] || '').replace(/[*_`]/g, '').trim() || pretty(r.path.slice(7).replace(/\.md$/, '').replace(/_/g, '-').replace(/-?\d{4}-\d{2}(-\d{2})?$/, '')) || r.path.slice(7), path: r.path, done: true, text: gist(r.path), when: day(r.updatedAt), fresh: true }] : []).concat(cards);
+    const lead = list.slice(0, 4), rest = list.slice(4);
+    return `<section class="foundation rise"><h3>🪧 Your foundation <small class="faint">everything Olaf works from</small></h3>
+      <div class="found-grid">${lead.map(one).join('')}</div>
+      ${rest.length ? `<details class="found-more"><summary>${esc(BW.t('Show {0} more').replace('{0}', rest.length))}</summary><div class="found-grid">${rest.map(one).join('')}</div></details>` : ''}</section>`;
+  }
+
+  // Update: the plan again from today, this month's numbers, or a topic once more.
+  const openOnes = (plan) => plan.filter((a) => (a.status || 'planned') === 'planned' && (a.by === 'olaf' || a.fromAI));
+  function updatePlan(st, v) {
+    const n = openOnes(st.d.plan).length, old = st.rec.oldPlan;
+    const box = BW.html(`<div class="next">
+      <button data-up="plan"><span class="e">🗓️</span><span><b>Make the plan again</b><small>From today, with everything Olaf knows now. What is done stays.</small></span></button>
+      <button data-up="numbers"><span class="e">📊</span><span><b>This month’s numbers</b><small>Reviews, visits and followers: what you know.</small></span></button>
+      <p class="faint" style="margin:10px 0 0"><b>Go through a topic again</b></p>
+      <div class="row-flex" style="flex-wrap:wrap">${st.topics.filter((x) => x.id !== 'numbers').map((x) => `<button class="btn" data-up="topic:${x.id}" style="display:inline-flex;width:auto;background:var(--surface)">${x.done ? '✓ ' : ''}${esc(x.title)}</button>`).join('')}</div>
+      ${old && (old.items || []).length ? `<button data-up="back"><span class="e">↩️</span><span><b>Put the old plan back</b><small>${old.items.length} items, from before ${esc(dayName(day(old.at)))}.</small></span></button>` : ''}</div>`);
+    const close = BW.modal({ title: '🗺️ Update your plan', body: box, actions: [{ label: 'Close', kind: 'ghost' }] });
+    const shut = () => { if (close && close.close) close.close(); else { const x = document.querySelector('.modal .close, .modal [aria-label=Close], dialog [aria-label=Close]'); if (x) x.click(); } };
+    $$('[data-up]', box).forEach((b) => b.onclick = async () => {
+      const go = b.dataset.up; shut();
+      if (go === 'plan') return remakePlan(n);
+      if (go === 'numbers') return BW.mktDash.addNumbers(st.d, () => viewHome(v));
+      if (go === 'back') return planBack(st, v);
+      start('onboarding', topicPrompt(SETUP.find((x) => x.id === go.slice(6))), { topic: go.slice(6) });
+    });
+  }
+  async function remakePlan(n) {
+    if (DEMO) return demoNotice('marketing-journey');
+    if (n && !(await BW.confirm(esc(BW.t('Olaf makes a new plan from today. When it is ready, it takes the place of the {0} things still planned. What is live or done stays, and you can put the old plan back.').replace('{0}', n)), { title: '🗓️ Make the plan again', ok: 'Make the plan again' }))) return;
+    start('marketing-journey', 'Make my plan again, from today.', { replan: true });
+  }
+  async function planBack(st, v) {
+    const old = st.rec.oldPlan;
+    await BW.store.removeWhere('mktplan', (a) => openOnes([a]).length && (a.createdAt || '') >= old.at);
+    await BW.store.putMany('mktplan', old.items.map((a) => { const x = Object.assign({}, a); delete x.taskId; return x; }));
+    delete st.rec.oldPlan; await BW.store.put('olaf-setup', st.rec);
+    BW.toast('Your old plan is back', '↩️'); viewHome(v);
   }
 
   /* ---------- the daily operations: Olaf does the paperwork in the Busy tools too ---------- */
@@ -333,13 +481,14 @@
   async function viewHome(v) {
     const st = await setupState(), j = st.j, key = BW.ai.ready();
     const go = { weekly: 'Weekly check-in', monthly: 'Monthly review' };
-    const due = j && (!j['Next check-in'] || j['Next check-in'] <= BW.today());
+    const next = j && isDay(j['Next check-in']) ? j['Next check-in'] : ''; // "to be scheduled" is due too
+    const due = j && (!next || next <= BW.today());
     v.innerHTML = `
-      ${st.complete ? doneHtml(st) : DEMO || firstDone() ? setupHtml(st) : ''}
+      ${st.complete ? planLine(st) + foundationHtml(st) : DEMO || firstDone() ? setupHtml(st) : ''}
       ${opsHtml()}
       ${j ? `<div class="card coach-hero rise">
           <div><h2>Stage ${Math.min(j.stages.filter((s) => s.done).length + 1, 6)} of 6: ${esc((j.stages.find((s) => !s.done) || { title: 'Keep it going' }).title)}</h2>
-            <p>Next check-in ${esc(j['Next check-in'] || 'when you are ready')}${j['Hours per week'] ? ` · ${`planned around ${esc(j['Hours per week'])} hours a week`}` : ''}</p></div>
+            <p>${next ? `Next check-in ${esc(dayName(next))}` : 'Your check-in is ready when you are'}${j['Hours per week'] ? ` · ${`planned around ${esc(j['Hours per week'])} hours a week`}` : ''}</p></div>
           <div class="row-flex"><button class="btn btn-primary" data-go="weekly">${due ? '⏰ ' : ''}Weekly check-in</button><button class="btn" data-go="monthly">Monthly review</button><button class="btn" data-go="ask">Ask Olaf</button></div>
         </div>
         <div class="card pcard rise" style="margin-bottom:16px"><h3>🧭 Your journey</h3>${stageCards(j.stages)}</div>
@@ -354,14 +503,14 @@
       else BusyRoom.say(`We’re at stage ${Math.min(j.stages.filter((s) => s.done).length + 1, 6)}: ${(j.stages.find((s) => !s.done) || { title: 'keep it going' }).title}.`, '', null);
     }
     BW.mktDash.bind(v, st.d, () => viewHome(v));
-    $$('[data-open]', v).forEach((a) => a.onclick = (e) => { e.preventDefault(); openFile = a.dataset.open; tab = 'files'; render(); });
-    $$('[data-topic]', v).forEach((b) => b.onclick = () => { const tp = SETUP.find((x) => x.id === b.dataset.topic); start('onboarding', topicPrompt(tp)); });
+    $$('[data-open]', v).forEach((a) => a.onclick = (e) => { e.preventDefault(); openFile = a.dataset.open; see(openFile); tab = 'files'; render(); });
+    $$('[data-topic]', v).forEach((b) => b.onclick = () => { const tp = SETUP.find((x) => x.id === b.dataset.topic); start('onboarding', topicPrompt(tp), { topic: tp.id }); });
     $$('[data-skip]', v).forEach((b) => b.onclick = async () => {
       const id = b.dataset.skip, rec = st.rec; rec.skipped = rec.skipped.includes(id) ? rec.skipped.filter((x) => x !== id) : rec.skipped.concat(id);
       await BW.store.put('olaf-setup', rec); viewHome(v);
     });
     const mp = $('[data-makeplan]', v); if (mp) mp.onclick = () => start('marketing-journey', 'Make my plan: I have finished setting up.');
-    const rv = $('[data-review]', v); if (rv) rv.onclick = () => { const box = BW.html(`<div>${setupHtml(Object.assign({}, st, { planned: true }))}</div>`); BW.modal({ title: 'Setup topics', body: box, wide: true }); $$('[data-topic]', box).forEach((b) => b.onclick = () => { $('.modal .close, .modal [aria-label=Close]') && $('.modal .close, .modal [aria-label=Close]').click(); start('onboarding', topicPrompt(SETUP.find((x) => x.id === b.dataset.topic))); }); };
+    $$('[data-do]', v).forEach((b) => b.onclick = () => { const go = b.dataset.do; if (go === 'update') updatePlan(st, v); else if (go === 'numbers') BW.mktDash.addNumbers(st.d, () => viewHome(v)); else remakePlan(openOnes(st.d.plan).length); });
     $$('[data-week]', v).forEach((li) => li.onclick = async () => { await toggleWeek(Number(li.dataset.week)); viewHome(v); });
     $$('[data-go]', v).forEach((b) => b.onclick = () => (b.dataset.go === 'ask' ? ask() : start('marketing-journey', go[b.dataset.go])));
 
@@ -394,14 +543,15 @@
   // Groups a small-business owner rarely needs: kept, and folded away (the same test as in agent.js).
   const SHELF = /website, search|launches, ads|numbers & upkeep/i;
   function viewSkills(v) {
-    const q = query.toLowerCase(), groups = GROUPS;
-    const match = (id) => { const s = skill(id); return s && (!q || (s.id + ' ' + s.description).toLowerCase().includes(q)); };
+    const q = query.toLowerCase().split(/[\s-]+/).filter(Boolean), groups = GROUPS;
+    // "page audit" finds page-audit: every word, in the name as it is shown or in the description.
+    const match = (id) => { const s = skill(id); if (!s) return false; const text = (pretty(s.id) + ' ' + BW.t(pretty(s.id)) + ' ' + s.id + ' ' + s.description).toLowerCase(); return q.every((w) => text.includes(w)); };
     v.innerHTML = `
       <div class="row-flex" style="margin-bottom:6px"><label class="search" style="flex:1;max-width:420px"><input class="in" type="search" data-q placeholder="Find a skill: reviews, Google, newsletter…" value="${esc(query)}" aria-label="Find a skill"></label>
         <small class="faint">${LIB.skills.length} skills, all on the marketing foundation</small></div>
       <div class="skill-groups">${groups.filter(([label]) => !SHELF.test(label)).map(([label, ids]) => { const l = ids.filter(match); return l.length ? `<h2>${label}</h2><div class="skill-grid">${l.map(skillCard).join('')}</div>` : ''; }).join('')}
         ${(() => { const shelf = groups.filter(([label]) => SHELF.test(label)).map(([label, ids]) => [label, ids.filter(match)]).filter(([, l]) => l.length); const n = shelf.reduce((t, [, l]) => t + l.length, 0);
-          return n ? `<details class="skill-shelf"${q ? ' open' : ''}><summary><h2 style="display:inline">🧰 Specialist skills</h2> <small class="faint">${n} for bigger marketing jobs: search, ads, launches, numbers</small></summary>${shelf.map(([label, l]) => `<h3>${label}</h3><div class="skill-grid">${l.map(skillCard).join('')}</div>`).join('')}</details>` : ''; })()}</div>
+          return n ? `<details class="skill-shelf"${q.length ? ' open' : ''}><summary><h2 style="display:inline">🧰 Specialist skills</h2> <small class="faint">${n} for bigger marketing jobs: search, ads, launches, numbers</small></summary>${shelf.map(([label, l]) => `<h3>${label}</h3><div class="skill-grid">${l.map(skillCard).join('')}</div>`).join('')}</details>` : ''; })()}</div>
       <div style="height:40px"></div>`;
     const qi = $('[data-q]', v);
     qi.oninput = BW.debounce(() => { query = qi.value; viewSkills(v); const n = $('[data-q]', v); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }, 150);
@@ -430,7 +580,7 @@
           <p class="faint" style="font-size:.82rem;margin-top:8px">${BW.store.kind === 'folder' ? 'A readable copy of every file is kept under <b>Olaf/</b> in your business folder.' : 'Saved in this browser. Pick a business folder to keep plain copies on disk.'}</p>
         </div>
         <div class="card pcard fview">${cur ? `
-          <div class="row-flex" style="margin-bottom:10px"><b>${esc(cur)}</b><div class="spacer"></div><button class="btn" data-edit>✏️ Edit</button><button class="btn" data-dl>⬇️ Download</button></div>
+          <div class="row-flex" style="margin-bottom:10px"><b>${esc(cur)}</b><div class="spacer"></div>${WS.versions(cur).length ? '<button class="btn" data-vers>🕘 Earlier versions</button>' : ''}<button class="btn" data-edit>✏️ Edit</button><button class="btn" data-dl>⬇️ Download</button></div>
           <div class="md" data-body>${BW.md(String(WS.read(cur) || '').replace(/^---\n[\s\S]*?\n---\n?/, ''))}</div>` : '<p class="faint">Pick a file to read it. Olaf keeps your brand documents, what it has learned, and everything it made here.</p>'}</div>
       </div>`;
     $$('[data-f]', v).forEach((b) => b.onclick = () => { openFile = b.dataset.f; viewFiles(v); });
@@ -443,6 +593,7 @@
     };
     if (cur) {
       $('[data-dl]', v).onclick = () => BW.download(new Blob([WS.read(cur)], { type: 'text/markdown' }), cur.split('/').pop());
+      const vb = $('[data-vers]', v); if (vb) vb.onclick = () => earlier(cur, () => viewFiles(v));
       $('[data-edit]', v).onclick = () => {
         const body = $('[data-body]', v);
         body.outerHTML = `<textarea class="in mono" data-text rows="22">${esc(WS.read(cur))}</textarea><div class="row-flex" style="margin-top:10px"><div class="spacer"></div><button class="btn btn-primary" data-save>Save</button></div>`;
@@ -451,6 +602,9 @@
     }
   }
 
+  // The file as it was before Olaf changed it (experts/files.js): read it, and put it back.
+  const earlier = (path, done) => BW.expertUI.earlier(path, WS.versions(path), async (content, prev) => { await WS.write(path, content, { prev: [{ at: new Date().toISOString(), run: '', content: WS.read(path) }, ...prev].slice(0, 5) }); done(); });
+
   // ---------- conversations ----------
   // Under the question box (where Chat with lands): the conversations to pick up, the one answering first.
   async function paintRecent() {
@@ -458,7 +612,7 @@
     const el = $('[data-recent]', main);
     if (!el || session) return;
     el.innerHTML = BW.expertUI.recent({ sessions: list, title: pretty, who: 'Olaf', chats: CH });
-    const openOne = async (id) => { session = await CH.open(A, id); render(); window.scrollTo(0, 0); };
+    const openOne = async (id) => { session = await CH.open(A, id); render(); toTalk(); };
     $$('[data-s]', el).forEach((b) => b.onclick = () => openOne(b.dataset.s));
     const all = $('[data-allchats]', el); if (all) all.onclick = () => BW.expertUI.allChats({ sessions: list, title: pretty, chats: CH, onSession: openOne });
   }
@@ -466,7 +620,7 @@
     const list = await A.list();
     v.innerHTML = list.length || CH.live ? BW.expertUI.cards({ sessions: list, title: pretty, chats: CH })
       : '<div class="empty card pcard"><p>No conversations yet. Start one from the Coach or a skill.</p></div>';
-    $$('[data-s]', v).forEach((r) => r.onclick = async () => { session = await CH.open(A, r.dataset.s); render(); window.scrollTo(0, 0); });
+    $$('[data-s]', v).forEach((r) => r.onclick = async () => { session = await CH.open(A, r.dataset.s); render(); toTalk(); });
   }
 
   // opts.web: the job came from the Browser page, so the browser shows beside the conversation from the start.
@@ -478,11 +632,16 @@
     try { session = A.create(id, instruction); } catch (e) { return BW.error(e); }
     if (opts.web && dockHost()) session.webOn = true;
     if (opts.title) session.job = session.title = opts.title;
+    if (opts.topic) session.topic = opts.topic; // a topic of the set-up list: Olaf gets the list with every message
+    if (opts.replan) session.replan = true; // its first plan_add takes the place of what is still planned (workspace.js)
     await A.save(session).catch(BW.error); // saved from the first word, so it can always be found again
-    render(); window.scrollTo(0, 0);
+    render(); toTalk();
     turn('');
   }
 
+  // Back in a conversation that is still answering: its answer so far, with the working line, until the next word arrives.
+  const liveBack = (s) => { if (!running || CH.live !== s) return ''; const p = s.view.length && s.view[s.view.length - 1].role === 'olaf' ? s.view[s.view.length - 1] : null;
+    return `<div class="bubble" data-live><div data-work>${p ? work(p) : ''}</div><div class="md" data-md>${p ? BW.md(p.text || '') : ''}</div><div class="status" data-status><span class="dots3">${esc(BW.t('Working'))}</span></div></div>`; };
   function renderSession() {
     if (window.BusyRoom) BusyRoom.say('');
     const s = session;
@@ -490,15 +649,16 @@
     const done = running && s.view.length && s.view[s.view.length - 1].role === 'olaf' ? s.view.slice(0, -1) : s.view;
     const composer = `${BW.expertUI.interrupted(s, CH, 'Olaf')}<form class="card composer" data-send>
             <textarea class="in" data-input placeholder="${s.finished ? 'This conversation is finished.' : 'Reply to Olaf…'}" aria-label="Your reply" ${s.finished ? 'disabled' : ''}></textarea>
-            <div class="row-flex"><small class="faint" title="${esc(BW.ai.model.model)}">${esc(BW.t(whereNow()))} · ↵ ${BW.t('to send')}</small><div class="spacer"></div>
-              <button type="button" class="btn btn-ghost" data-stop hidden>⏹ Stop</button>
+            <small class="faint" data-where style="display:block;margin:2px 0 8px">${esc(BW.expertWeb.status(s))} · ↵ ${BW.t('to send')}</small>
+            ${BW.expertHandoff.bar(s)}<div class="row-flex">${s.finished ? '' : `<button type="button" class="btn btn-ghost" data-model-change>🔀 ${esc(BW.t('Change model'))}</button>`}
+              <button type="button" class="btn btn-ghost" data-stop hidden>⏹ Stop</button><div class="spacer"></div>
               ${s.finished ? '' : '<button type="button" class="btn" data-finish>✅ Finish</button><button class="btn btn-primary" data-go>Send</button>'}</div>
           </form>`;
     if (webOn(s)) {
       // The Busy browser in the middle, the conversation on the right: the owner watches Olaf work.
       main.innerHTML = BW.expertWeb.layout({
         title: s.job ? esc(s.job) : s.skillId ? `🧭 ${esc(pretty(s.skillId))}` : `🧭 ${esc(String(s.title || BW.t('Ask Olaf')).split(/[.?!\n]/)[0])}`,
-        cost: costLine(), thread: done.map(bubble).join(''), composer, frameNote: BW.t('Olaf opens the page here.'),
+        cost: costLine(), thread: done.map(bubble).join('') + liveBack(s), composer, frameNote: BW.t('Olaf opens the page here.'),
         extra: `<div data-weblog></div><div data-files>${s.files.length ? filesList() : ''}</div>`,
       });
     } else {
@@ -509,7 +669,7 @@
       <div class="runner">
         <div>
           <div class="ow-plan" data-plan></div>
-          <div class="thread" data-thread>${done.map(bubble).join('')}</div>
+          <div class="thread" data-thread>${done.map(bubble).join('')}${liveBack(s)}</div>
           ${composer}
         </div>
         <aside class="side-info">
@@ -521,12 +681,20 @@
     }
     $('[data-back]', main).onclick = () => { session = null; render(); };
     const cont = $('[data-continue]', main);
-    if (cont) cont.onclick = async () => { if (running) return BW.toast('Olaf is already working on something', '⏳'); const owed = CH.owed(s); s.working = false; await A.save(s); if (owed) turn(''); else renderSession(); };
+    if (cont) cont.onclick = async () => { if (running) return BW.toast('Olaf is already working on something', '⏳'); const owed = CH.owed(s); s.working = false; CH.tidy(s); await A.save(s); renderSession(); if (owed) turn(''); };
     const form = $('[data-send]', main), input = $('[data-input]', main);
     input.onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit(); } }; // Enter sends, Shift+Enter is a new line
     form.onsubmit = (e) => { e.preventDefault(); if (!s.finished && input.value.trim()) turn(input.value); };
     const fin = $('[data-finish]', main); if (fin) fin.onclick = async () => { await A.finish(s); BW.toast('Conversation finished', '✅'); session = null; tab = 'history'; render(); };
     $('[data-stop]', main).onclick = () => running && running.abort();
+    // Change model: this conversation goes on with another model from Olaf's next step (the agent loop picks it up).
+    const mc = $('[data-model-change]', main);
+    const hb = $('[data-handback]', main); if (hb) hb.onclick = () => { if (running) return BW.toast('Olaf is already working on something', '⏳'); BW.expertHandoff.back(s); A.save(s).catch(BW.error); renderSession(); };
+    if (mc) mc.onclick = () => BW.expertWeb.changeModel({ s, who: 'Olaf', onChange: () => {
+      const w = $('[data-where]', main); if (w) w.textContent = `${BW.expertWeb.status(s)} · ↵ ${BW.t('to send')}`;
+      const c = $('[data-cost]', main); if (c) c.innerHTML = costLine();
+      A.save(s).catch(BW.error);
+    } });
     bindFiles();
     bindWeb();
     paintPlan(s);
@@ -563,17 +731,20 @@
     const a = pendingAsk; if (!a) return;
     pendingAsk = null;
     const card = $('[data-ask]', main); if (card) card.remove();
-    a.res(a.kind === 'mode' ? value : value === 'yes');
+    a.res(a.kind === 'mode' || a.kind === 'handoff' ? value : value === 'yes');
   }
-  const askHtml = (a) => BW.expertWeb.askHtml(a, { name: 'Olaf', mark: '🧭' });
+  const ME = { name: 'Olaf', mark: '🧭' };
+  const askHtml = (a) => (a.kind === 'handoff' ? BW.expertHandoff.html(a.info, ME) : BW.expertWeb.askHtml(a, ME));
   function paintAsk() {
     const t = $('[data-thread]', main);
     const old = $('[data-ask]', main); if (old) old.remove();
     if (!pendingAsk || !t) return;
     t.insertAdjacentHTML('beforeend', askHtml(pendingAsk));
     $$('[data-answer]', main).forEach((b) => b.onclick = () => answerAsk(b.dataset.answer));
+    BW.expertWeb.bindBigger(main, 'Olaf', paintAsk);
+    BW.expertHandoff.bind(main, ME, answerAsk, paintAsk);
     const card = $('[data-ask]', main);
-    if (webOn(session)) scrollChat(); else if (card) card.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    if (webOn(session)) scrollChat(); else BW.expertWeb.showCard(main, card);
   }
 
   /* ---------- the plan: the steps of the job, ticked off as Olaf goes, and what he changed at the end ---------- */
@@ -582,6 +753,7 @@
     if (!box || session !== s) return;
     const r = s.result;
     box.innerHTML = BW.expertWeb.planHtml(s);
+    BW.expertWeb.bindPlanX(box, s, (x) => A.save(x), () => paintPlan(s));
     // A long plan folds to the step in hand while Olaf works, so the conversation keeps its room.
     box.classList.toggle('busy', !!running && !r);
     $$('[data-open]', box).forEach((b) => b.onclick = () => { openFile = b.dataset.open; session = null; tab = 'files'; render(); });
@@ -669,14 +841,14 @@
   }
   const whereNow = () => BW.expertWeb.whereNow();
   const filesSaved = () => (session.files.length === 1 ? BW.t('1 file saved') : `${session.files.length} ${BW.t('files saved')}`);
-  const costLine = () => (BW.ai.supplier.id === 'local' ? `${BW.t(whereNow())} · ${filesSaved()}`
+  const costLine = () => (BW.expertWeb.modelOf(session).supplier === 'local' ? `${BW.t(BW.expertWeb.whereNow(BW.expertWeb.modelOf(session)))} · ${filesSaved()}`
     : `${BW.t('This conversation:')} $${(session.cost || 0).toFixed(2)} ${BW.t('of your')} $${A.runCap.toFixed(2)} ${BW.t('limit')} · ${filesSaved()}`);
   const filesList = () => session.files.length ? session.files.map((p) => `<button class="btn btn-ghost" data-open="${esc(p)}" style="display:block;text-align:left">📄 ${esc(p)}</button>`).join('') : '<small class="faint">None yet.</small>';
   function bindFiles() { $$('[data-open]', main).forEach((b) => b.onclick = () => { openFile = b.dataset.open; session = null; tab = 'files'; render(); }); }
 
   function bubble(m) {
     if (m.role === 'me') return `<div class="bubble me">${esc(m.text)}</div>`;
-    return `<div class="bubble">${work(m)}<div class="md">${BW.md(m.text)}</div></div>`;
+    return `<div class="bubble">${work(m)}<div class="md">${BW.md(m.text)}</div>${m.readFirst ? BW.expertHandoff.readFirst() : ''}</div>`;
   }
 
   // What Olaf did on the way: tool steps as chips, and any remarks it made in between, in grey.
@@ -687,8 +859,8 @@
   }
 
   function setBusy(on) {
-    const go = $('[data-go]', main), stop = $('[data-stop]', main);
-    if (go) go.disabled = on; if (stop) stop.hidden = !on;
+    const go = $('[data-go=""]', main), stop = $('[data-stop]', main);
+    if (go) { go.disabled = on; go.hidden = on; } if (stop) stop.hidden = !on;
   }
 
   async function turn(text) {
@@ -701,7 +873,8 @@
     const paint = (b) => {
       if (session !== s || !thread()) return;
       // The screen may have been drawn again (the browser came beside the conversation): start the live answer anew.
-      if (!live || !live.isConnected) {
+      if (!live || !live.isConnected) live = $('[data-live]', main);
+      if (!live) {
         const card = $('[data-ask]', main);
         const html = '<div class="bubble" data-live><div data-work></div><div class="md" data-md></div><div class="status" data-status></div></div>';
         if (card) card.insertAdjacentHTML('beforebegin', html); else thread().insertAdjacentHTML('beforeend', html);
@@ -726,6 +899,7 @@
         file: () => { const f = $('[data-files]', main), c = $('[data-cost]', main); if (session !== s) return; if (c) c.textContent = costLine(); if (f) { f.innerHTML = filesList(); bindFiles(); } },
         cost: () => { const c = $('[data-cost]', main); if (c && session === s) c.textContent = costLine(); },
         // In the app: questions come inside the conversation, and the browser comes beside it when Olaf needs it.
+        handoff: async (info) => { if (session !== s) return ''; const was = status; status = BW.t('Waiting for you'); paint(cur); const a = await askInline('handoff', info); status = was; if (session === s) paint(cur); return a; },
         ask: dockHost() ? (kind, info) => (session === s ? askInline(kind, info) : Promise.resolve(kind === 'mode' ? 'no' : false)) : undefined,
         web: dockHost() ? () => showWeb(s) : undefined,
         plan: () => paintPlan(s),

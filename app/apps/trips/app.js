@@ -17,7 +17,7 @@
   async function load() { [trips, clients] = await Promise.all([BW.store.all('trips'), BW.store.all('clients')]); }
 
   // A first guess per country (what the tax office allowed recently): changed any time under the rate.
-  const KM_RATE = { nl: 0.23, de: 0.30, es: 0.26, it: 0, 'pt-br': 0 };
+  const KM_RATE = { nl: 0.23, de: 0.30, es: 0.26, it: 0, 'pt-br': 0, ja: 0, ko: 0 };
   const rate = () => BW.num(BW.settings.kmRate == null ? (KM_RATE[window.BusyLang] ?? 0.23) : BW.settings.kmRate);
   const kmOf = (t) => BW.num(t.km) * (t.roundTrip === 1 || t.roundTrip === '1' ? 2 : 1);
   const clientName = (id) => (clients.find((c) => c.id === id) || {}).name || '';

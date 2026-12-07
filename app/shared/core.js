@@ -248,7 +248,7 @@
   // The language Busy speaks (shared/i18n.js) and the rules that usually go with it: a first guess for a new
   // business, changed any time in its details.
   const UI_LANG = window.BusyLang || 'en';
-  const LOCAL_RULES = { nl: ['EUR', '21, 9, 0'], de: ['EUR', '19, 7, 0'], es: ['EUR', '21, 10, 4, 0'], it: ['EUR', '22, 10, 5, 4, 0'], 'pt-br': ['BRL', '0'] };
+  const LOCAL_RULES = { nl: ['EUR', '21, 9, 0'], de: ['EUR', '19, 7, 0'], es: ['EUR', '21, 10, 4, 0'], it: ['EUR', '22, 10, 5, 4, 0'], 'pt-br': ['BRL', '0'], ja: ['JPY', '10, 8, 0'], ko: ['KRW', '10, 0'] };
   const DEFAULTS = {
     businessName: '', ownerName: '', email: '', phone: '', website: '',
     address: '', postcode: '', city: '', country: '',
@@ -271,11 +271,11 @@
   BW.addDays = (iso, n) => { const [y, m, d] = iso.split('-').map(Number); return isoDate(new Date(y, m - 1, d + Number(n))); };
   // Dates and amounts on screen follow the language Busy speaks; a document passes its own language
   // (the invoice language, or a client's), e.g. a German invoice from a Dutch screen.
-  const LOCALES = { en: 'en-GB', nl: 'nl-NL', de: 'de-DE', es: 'es-ES', it: 'it-IT', 'pt-br': 'pt-BR' };
+  const LOCALES = { en: 'en-GB', nl: 'nl-NL', de: 'de-DE', es: 'es-ES', it: 'it-IT', 'pt-br': 'pt-BR', ja: 'ja-JP', ko: 'ko-KR' };
   BW.locale = (lang) => LOCALES[lang || UI_LANG] || 'en-GB';
   // Words in the language Busy speaks, for text saved into your files (a starter list, the moving checklist).
   BW.t = (s) => (window.BusyI18n ? window.BusyI18n.t(s) : s);
-  BW.docLangs = [['en', '🇬🇧 English'], ['nl', '🇳🇱 Nederlands'], ['de', '🇩🇪 Deutsch'], ['es', '🇪🇸 Español'], ['it', '🇮🇹 Italiano'], ['pt-br', '🇧🇷 Português']];
+  BW.docLangs = [['en', '🇬🇧 English'], ['nl', '🇳🇱 Nederlands'], ['de', '🇩🇪 Deutsch'], ['es', '🇪🇸 Español'], ['it', '🇮🇹 Italiano'], ['pt-br', '🇧🇷 Português'], ['ja', '🇯🇵 日本語'], ['ko', '🇰🇷 한국어']];
   BW.fmtDate = (iso, opts, lang) => {
     if (!iso) return '';
     const [y, m, d] = iso.split('-').map(Number);
@@ -289,8 +289,10 @@
   // Accepts "1.234,56", "1,234.56", "12,5" and "12.5".
   BW.num = (s) => {
     if (typeof s === 'number') return s;
-    s = String(s || '').replace(/[\s€$£]/g, '');
-    if (s.includes(',') && s.includes('.')) s = s.lastIndexOf(',') > s.lastIndexOf('.') ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '');
+    s = String(s || '').normalize('NFKC').replace(/[\s€$£¥円₩원]/g, '');
+    // In Japanese and Korean a comma only groups thousands: 10,000 is ten thousand.
+    if (UI_LANG === 'ja' || UI_LANG === 'ko') s = s.replace(/,/g, '');
+    else if (s.includes(',') && s.includes('.')) s = s.lastIndexOf(',') > s.lastIndexOf('.') ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '');
     else s = s.replace(',', '.');
     const n = parseFloat(s);
     return isNaN(n) ? 0 : n;
@@ -338,19 +340,21 @@
 
   // Money is summed in cents so totals never drift by a cent.
   // lines = before discount, subtotal = after discount (the real revenue), total = with VAT.
+  // Yen and won have no cents: every line and each rate's tax is a whole number (one rounding per rate, as Japan's invoice rules ask).
   BW.invoiceTotals = (inv) => {
+    const unit = ['JPY', 'KRW'].includes(inv.currency || (BW.settings && BW.settings.currency)) ? 100 : 1, whole = (c) => Math.round(c / unit) * unit;
     const byRate = {}; let lines = 0;
     const keep = 1 - Math.min(100, Math.max(0, BW.num(inv.discount))) / 100;
     for (const it of inv.items || []) {
-      const line = Math.round(BW.num(it.qty) * BW.num(it.price) * 100);
+      const line = whole(Math.round(BW.num(it.qty) * BW.num(it.price) * 100));
       lines += line;
       const r = inv.reverseCharge ? 0 : BW.num(it.vat);
       byRate[r] = (byRate[r] || 0) + line;
     }
     let sub = 0;
-    Object.keys(byRate).forEach((r) => { byRate[r] = Math.round(byRate[r] * keep); sub += byRate[r]; });
+    Object.keys(byRate).forEach((r) => { byRate[r] = whole(Math.round(byRate[r] * keep)); sub += byRate[r]; });
     const vat = Object.keys(byRate).map(Number).filter((r) => r > 0).sort((a, b) => b - a)
-      .map((r) => ({ rate: r, base: byRate[r] / 100, cents: Math.round(byRate[r] * r / 100) }));
+      .map((r) => ({ rate: r, base: byRate[r] / 100, cents: whole(Math.round(byRate[r] * r / 100)) }));
     const vatCents = vat.reduce((a, v) => a + v.cents, 0);
     return { lines: lines / 100, discount: (lines - sub) / 100, subtotal: sub / 100, vat: vat.map((v) => ({ rate: v.rate, base: v.base, amount: v.cents / 100 })), vatTotal: vatCents / 100, total: (sub + vatCents) / 100 };
   };
@@ -962,7 +966,7 @@
   // ---------- business details (wizard + settings form share these fields) ----------
   // BRL is the default in Brazilian Portuguese, so it must be in the list: a select without the saved value
   // would quietly save the first one instead.
-  const CURRENCIES = ['EUR', 'USD', 'GBP', 'BRL', 'CHF', 'SEK', 'NOK', 'DKK', 'PLN', 'CAD', 'AUD'];
+  const CURRENCIES = ['EUR', 'USD', 'GBP', 'JPY', 'KRW', 'BRL', 'CHF', 'SEK', 'NOK', 'DKK', 'PLN', 'CAD', 'AUD'];
   // Home and Rentals show money too (shared costs, contracts, rent), so their details can set the currency.
   const CURRENCY_FIELD = { k: 'currency', label: 'Currency', type: 'select', options: CURRENCIES.map((c) => [c, c]) };
   const STEPS = [
@@ -1629,6 +1633,7 @@
     if (mode !== 'new') {
       BW.suiteApps().filter((a) => a.ready).forEach((a) => base.push({ group: 'Go to', emoji: a.emoji, label: a.name, sub: a.tagline, href: app(a.id) }));
       base.push({ group: 'Go to', emoji: '🏠', label: 'Home', href: BW.root + suite().home });
+      (BW.paletteExtra || []).forEach((it) => base.push(it)); // what the expert does (the paid apps)
       base.push({ group: 'Do', emoji: '⚙️', label: suite().details, run: BW.openSettings });
       base.push({ group: 'Do', emoji: '🌓', label: 'Switch light / dark mode', run: BW.cycleTheme });
       base.push({ group: 'Do', emoji: '💾', label: 'Download a backup', run: backup });

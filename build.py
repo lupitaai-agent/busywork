@@ -191,12 +191,18 @@ separate, so nothing is lost.
 BUSINESS_SHARED = {"shared/mkt-content.js", "shared/mkt-dash.js", "shared/mkt-insights.js", "shared/projects.js", "shared/recipes.js"}
 
 
+# The suites that have no Japanese and Korean words yet (shared/i18n.js keeps those languages off their pages too).
+NO_ASIA = {"growth", "rentals", "house", "kitchen"}
+
+
 def suite_zip_files(name: str) -> list:
     """What a suite needs: the shared core and its own tools, none of another suite's."""
     out = []
     for p in sorted(APP.rglob("*")):
         rel = p.relative_to(APP).as_posix()
         if not p.is_file() or any(skip(part) for part in p.relative_to(APP).parents if part.name) or skip(p) or rel in NOT_IN_DOWNLOAD:
+            continue
+        if name in NO_ASIA and rel in ("shared/i18n/ja.js", "shared/i18n/ko.js"):
             continue
         s = suites_of(rel)
         if rel.startswith("shared/places/workshop/") or rel in BUSINESS_SHARED:  # the Workshop's rooms and Busy Business's own scripts
@@ -2191,7 +2197,7 @@ PRICING_FAQ = [
     *FAQ_3_PAID,
     ("Why itch.io?", "itch.io takes the payment and hands you the download, so we never see your card. The buttons on this site open the product's own page there in a new tab."),
     ("Are these the final prices?", "They are introductory prices. If they change, people who already bought keep what they have."),
-    ("Which languages?", "English, Dutch, German, Spanish, Italian and Brazilian Portuguese: the apps, the experts' own screens and both games."),
+    ("Which languages?", "English, Dutch, German, Spanish, Italian and Brazilian Portuguese: the apps, the experts' own screens and both games. Busy Business and this website are in Japanese and Korean too (beta, not yet read by a native reader)."),
     ("Mac or Windows?", "The apps and Tuck's Errand run on Mac and Windows" + ("; the free Busy Kitchen also opens in your browser" if KITCHEN_LIVE else "") + ". Busy Street 3D is for Mac with Apple silicon. The apps are not signed yet, so your computer warns you the first time you open one."),
 ]
 
@@ -3113,7 +3119,7 @@ BUSINESS_ANSWERS = [
     ("What does it cost?", f"Busy Business is free, with no account and no subscription. Olaf, the AI brand consultant, comes in the paid edition: Busy Business with Olaf, {PRODUCTS['olaf']['price']} once on itch.io."),
     ("Is there AI in the free version?", "No. The free Busy Business has no AI. Busy sends nothing about you anywhere, and the browser goes only where you send it. Only Olaf, in the paid edition, uses AI: on your own computer, via your Ollama account or via your Claude account."),
     ("Where is my data?", "Busy Business saves plain files in a folder you choose on your own computer. Put the folder in Google Drive, Dropbox or OneDrive for backups and syncing. We have no copy and no way to see it."),
-    ("Which languages?", "Busy Business is in English, Dutch, German, Spanish, Italian and Brazilian Portuguese. Invoices, quotes and letters can be made in any of them."),
+    ("Which languages?", "Busy Business is in English, Dutch, German, Spanish, Italian and Brazilian Portuguese, and in Japanese and Korean (beta, not yet read by a native reader). Invoices and quotes can be made in any of them."),
 ]
 BUSINESS_MORE_FAQ = [
     ("What is Olaf?", f"Olaf is the AI brand consultant in Busy Business with Olaf. He works out where your business stands, makes a 90-day plan, runs your projects with you and prepares the work each step needs: posts, review requests, your newsletter, your local listing. Olaf is built on proven marketing science. In the Busy browser he sets up your marketing sites with you, step by step, after your yes. {CLAUDE_LINE}"),
@@ -4287,7 +4293,7 @@ def site_seo() -> None:
         if "application/rss+xml" not in t:  # What's new, for feed readers
             t = t.replace('<meta name="theme-color"', f'<link rel="alternate" type="application/rss+xml" title="Busy: what\'s new" href="{SITE_URL}/feed.xml">\n<meta name="theme-color"', 1)
         if "og:locale:alternate" not in t:  # the languages a shared link also comes in
-            alts = "".join(f'\n<meta property="og:locale:alternate" content="{l}">' for l in ("nl_NL", "de_DE", "es_ES", "it_IT", "pt_BR"))
+            alts = "".join(f'\n<meta property="og:locale:alternate" content="{l}">' for l in ("nl_NL", "de_DE", "es_ES", "it_IT", "pt_BR", "ja_JP", "ko_KR"))
             t = re.sub(r'(<meta property="og:locale" content="en_GB">)', lambda m: m.group(1) + alts, t, count=1)
         if 'name="twitter:image"' not in t:
             t = t.replace('<meta name="twitter:card" content="summary_large_image">', f'<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="{SITE_URL}/assets/{image}"><meta name="twitter:image:alt" content="{alt}">', 1)
@@ -4381,7 +4387,7 @@ def write_llms(tools: list) -> None:
              "Rentals: a listing that matches the home, calendars in step, the rules, rent that arrives, the tax year; Kitchen: groceries delivered from the list, the week's offers, a recipe box, a feast). "
              "In the paid apps the expert follows the same recipes in the same browser: it shows a plan, the owner signs in themselves, the expert never types passwords, codes or card numbers, "
              "asks the owner's yes before anything is saved, sent, published or paid, and logs every step in the folder. Two modes: \"Do it with me\" (the expert clicks and types) and \"Show me where\" (the expert points, the owner clicks).",
-             "- Languages: English, Dutch, German, Spanish, Italian and Brazilian Portuguese (the website under /nl/, /de/, /es/, /it/ and /pt-br/; the apps follow the computer's language). Invoices, quotes and letters can be made in any of them.",
+             "- Languages: English, Dutch, German, Spanish, Italian and Brazilian Portuguese ; Busy Business and the website also in Japanese and Korean (beta). The website is under /nl/, /de/, /es/, /it/, /pt-br/, /ja/ and /ko/ (the apps follow the computer's language). Invoices, quotes and letters can be made in any of them.",
              "", "## Busy Business: free tools for small businesses", "",
              f"- [Busy Business]({b}/business/index.html): {len(tools)} free tools for small businesses and freelancers, for three jobs: growing the brand (a marketing studio and a brand kit), delivering projects, and running the money and admin."]
     lines += [f"- [{t['name']}]({b}/business/{t['id']}.html): {t['description']}" for t in tools]
@@ -4892,18 +4898,20 @@ def short_title(text: str, limit: int = 60) -> str:
     return body + " · Busy" if body != text and len(body) + 7 <= limit else body
 
 
-def lang_links(rel: str, here: str) -> tuple:
+def lang_links(rel: str, here: str, text: str = "") -> tuple:
     """(hreflang tags, the footer's language links) for one page, seen from the version in language `here`."""
+    full = rel
     rel = rel[:-len("index.html")] if rel.endswith("/index.html") else rel  # a suite's front page is its folder
     url = lambda lang: f"{SITE_URL}/" + ("" if lang == "en" else lang + "/") + ("" if rel == "index.html" else rel)
-    tags = "".join(f'<link rel="alternate" hreflang="{"en" if l == "en" else I18N.HTML_LANG[l]}" href="{url(l)}">' for l in LANG_LABEL)
+    have = [l for l in LANG_LABEL if I18N.has_page(text, l, full)]
+    tags = "".join(f'<link rel="alternate" hreflang="{"en" if l == "en" else I18N.HTML_LANG[l]}" href="{url(l)}">' for l in have)
     tags += f'<link rel="alternate" hreflang="x-default" href="{url("en")}">'
     depth = rel.count("/") + (0 if here == "en" else 1)
     up = "../" * depth
     current = ' aria-current="true"'
     page = "" if rel == "index.html" else rel
     links = "".join(f'<a href="{(up + ("" if l == "en" else l + "/") + page) or "./"}" data-lang="{l}" hreflang="{"en" if l == "en" else I18N.HTML_LANG[l]}"{current if l == here else ""}>{LANG_LABEL[l]}</a>'
-                    for l in LANG_LABEL)
+                    for l in have)
     return tags, f'<nav class="langs" aria-label="Language">🌐 {links}</nav>'
 
 
@@ -4986,16 +4994,20 @@ def translate_site() -> None:
         # a hand-written page keeps last build's language tags: take them out before adding them again
         t = re.sub(r'\n?<link rel="alternate" hreflang="[^"]*" href="[^"]*">', "", f.read_text())
         english[rel] = re.sub(r"\n?" + re.escape(LANG_REDIRECT), "", t)
+    have = {lang: {rel for rel, text in english.items() if I18N.has_page(text, lang, rel)} for lang in I18N.LANGS}
     for rel, text in english.items():
-        tags, langs = lang_links(rel, "en")
+        tags, langs = lang_links(rel, "en", text)
         en = re.sub(r"<title>(.*?)</title>", lambda m: "<title>" + html.escape(short_title(html.unescape(m.group(1))), quote=False) + "</title>", text.replace("<!--langs-->", langs), count=1, flags=re.S)
         en = re.sub(r'(<meta name="description" content=")([^"]*)(")', lambda m: m.group(1) + html.escape(short_description(html.unescape(m.group(2))), quote=True) + m.group(3), en, count=1)
         if rel != "404.html":
             en = re.sub(r'(<link rel="canonical"[^>]*>)', lambda m: m.group(1) + "\n" + tags + "\n" + LANG_REDIRECT, en, count=1)
         (SITE / rel).write_text(en)
         for lang in I18N.LANGS:
-            tags_l, langs_l = lang_links(rel, lang)
-            out = I18N.translate_html(text, lang, rel, set(pages), SITE_URL).replace("<!--langs-->", langs_l)
+            if not I18N.has_page(text, lang, rel):
+                continue
+            tags_l, langs_l = lang_links(rel, lang, text)
+            out = I18N.translate_html(text, lang, rel, have[lang], SITE_URL).replace("<!--langs-->", langs_l)
+            out = I18N.asian_spacing(out, lang)
             # the share image in this language (tools/share_images.py), where there is one
             out = re.sub(r"/assets/(street|parlour)/loop-day\.mp4", lambda m: f"/assets/{m.group(1)}/loop-day-{lang}.mp4" if (SITE / "assets" / m.group(1) / f"loop-day-{lang}.mp4").exists() else m.group(0), out)
             out = re.sub(r"/assets/(og-[a-z]+)\.png", lambda m: f"/assets/{m.group(1)}-{lang}.png" if (SITE / "assets" / f"{m.group(1)}-{lang}.png").exists() else m.group(0), out)
@@ -5020,7 +5032,7 @@ def translate_site() -> None:
     urls = []
     for m in re.finditer(r"  <url><loc>([^<]*)</loc>(<lastmod>[^<]*</lastmod>)?</url>\n", text):
         path, mod = m.group(1)[len(SITE_URL) + 1:], m.group(2) or ""
-        at = {"en": f"{SITE_URL}/{path}", **{l: f"{SITE_URL}/{l}/{path}" for l in I18N.LANGS}}
+        at = {"en": f"{SITE_URL}/{path}", **{l: f"{SITE_URL}/{l}/{path}" for l in I18N.LANGS if l not in I18N.ASIA or (path + ("index.html" if not path or path.endswith("/") else "")) in have[l]}}
         alts = "".join(f'<xhtml:link rel="alternate" hreflang="{hl[l]}" href="{u}"/>' for l, u in at.items()) \
             + f'<xhtml:link rel="alternate" hreflang="x-default" href="{at["en"]}"/>'
         for l, u in at.items():

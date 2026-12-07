@@ -22,6 +22,7 @@
   .web-log { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; overflow-wrap: anywhere; }
   /* The expert working in the Busy browser: the browser in the middle, the conversation on the right (Mac and Windows app). */
   body.expert-web { overflow: hidden; }
+  body.expert-web .ad-band { display: none; }
   /* With the browser beside the conversation, the page gets the whole screen: the room steps aside. */
   body.expert-web .expert-room { display: none; }
   /* ...and the rail shrinks to its icons, without the page bar above. */
@@ -57,7 +58,10 @@
   .plan-steps li.done .pn { background: var(--mint); color: #1E1B2E; }
   .plan-steps li.now { color: var(--ink); font-weight: 700; }
   .plan-steps li.now .pn { background: var(--app); color: var(--on-app); }
-  .done-card { border-color: var(--mint); }
+  .done-card { border-color: var(--mint); position: relative; }
+  .card-x { flex: none; border: 0; background: none; cursor: pointer; color: var(--ink-3); font: inherit; font-size: .95rem; line-height: 1; padding: 4px 7px; border-radius: 8px; }
+  .card-x:hover { background: var(--hair); color: var(--ink); }
+  .done-card > .card-x { position: absolute; top: 8px; right: 8px; }
   .done-card .dl { margin-top: 8px; font-size: .88rem; }
   .done-card .dl span { display: block; font-size: .72rem; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-3); }
   .done-card .btn { margin-top: 8px; }
@@ -95,6 +99,7 @@
   .ask-card .ask-typed { margin: 0 0 8px; padding: 8px 10px; border-left: 3px solid var(--app); background: var(--surface); border-radius: 6px; font-size: .92em; max-height: 220px; overflow: auto; white-space: normal; }
   .ask-card.yes { background: color-mix(in srgb, var(--sun) 28%, var(--surface)); }
   .ask-btns { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0 6px; }
+  .ask-card .ask-model { margin: 0 0 8px; padding: 8px 10px; border-radius: 8px; background: var(--surface); font-size: .92em; }
   @media (max-width: 1180px) { .ow { grid-template-columns: minmax(0, 1fr) 340px; } }
 `;
   document.head.append(css);
@@ -112,7 +117,21 @@
   }
   // The browser and the conversation fill the window below Busy's own top bar, so the reply box stays in sight.
   function fit(root) { if (root && document.body.classList.contains('expert-web')) root.style.height = Math.max(420, innerHeight - root.getBoundingClientRect().top) + 'px'; }
-  function place() { if (!current) return; fit(current); const d = dock(), r = frameRect(current); if (d && r && !hidden) d.bounds(r); }
+  let last = '', follower = 0;
+  function place() { if (!current) return; if (scrollY || scrollX) scrollTo(0, 0); fit(current); const d = dock(), r = frameRect(current); if (d && r && !hidden) { last = JSON.stringify(r); d.bounds(r); } }
+  // The frame also moves without the window changing size (the layout settles after the page opens, a card or the
+  // plan appears, the menu folds): the browser follows it, checked a few times a second and moved only when it moved.
+  function follow() {
+    if (follower) return;
+    follower = setInterval(() => {
+      if (!current) { clearInterval(follower); follower = 0; return; }
+      if (hidden) return;
+      // The page itself never scrolls beside the browser (a card brought into view could move it, the browser stayed).
+      if (scrollY || scrollX) scrollTo(0, 0);
+      const r = frameRect(current); if (!r) return;
+      const k = JSON.stringify(r); if (k !== last) place();
+    }, 300);
+  }
   function cover() {
     const d = dock(); if (!d || !current || !frameRect(current)) return;
     const c = !!$(COVERS);
@@ -121,13 +140,70 @@
 
   const W = (BW.expertWeb = {
     available: () => !!(dock() && web()),
-    // Where the expert thinks, in the owner's words.
-    whereNow() {
-      const sup = BW.ai.supplier.id, id = String(BW.ai.model.id || '');
+    // Where the expert thinks, in the owner's words: for model m (a conversation's own), else the default.
+    whereNow(m) {
+      m = m || BW.ai.model;
+      const sup = m.supplier || 'anthropic', id = String(m.id || '');
       if (sup === 'local') return /(^|[-:])cloud$/.test(id) ? 'On your Ollama account' : 'Free, on this computer';
       return 'On your Claude account';
     },
     MODES: [['guide', '👉 Show me where'], ['do', '🤝 Do it with me'], ['no', '⏸️ Not now']],
+    // The models a browser job can be handed to (owner, 6 December 2026): Claude Haiku (cheap, enough for most jobs), then for
+    // tougher ones Qwen 3.6 35B on this computer (free), Claude Sonnet and Kimi K3 (paid).
+    BIGGER: ['claude-haiku-5-5', 'qwen3.6:35b', 'claude-sonnet-5-5', 'kimi-k3:cloud'],
+    // Ours first, then the bigger models the owner chose themselves (on their Claude or Ollama account): at most five, never the one at work.
+    bigger(cur) {
+      const ours = W.BIGGER.map((id) => BW.ai.MODELS.find((x) => x.id === id)).filter(Boolean);
+      const own = BW.ai.MODELS.filter((x) => x.custom && (x.supplier === 'anthropic' || x.cloud));
+      return ours.concat(own).filter((x) => BW.ai.ready(x) && (!cur || x.id !== cur.id)).slice(0, 5);
+    },
+    // Our picks that run on this computer count as set up once Ollama has them (an account model needs its own setup).
+    checkPicks() {
+      const P = BW.ai.PICKS; if (!P) return Promise.resolve();
+      return Promise.all(P.everyday.concat(P.tougher).map((id) => BW.ai.MODELS.find((x) => x.id === id)).filter((m) => m && m.supplier === 'local' && !m.cloud).map((m) => BW.ai.checkLocal(m.id).catch(() => false)));
+    },
+    // The model a conversation works with: its own (chosen for it), else the default.
+    modelOf(s) { return (s && BW.ai.MODELS.find((x) => x.id === s.model)) || BW.ai.model; },
+    // The chat box's status: the conversation's model and where it runs.
+    status(s) { const m = W.modelOf(s); return `${m.model} · ${BW.t(W.whereNow(m))}`; },
+    /* "Change model" in the chat box (owner, 6 December 2026): our picks for everyday and tougher jobs, the owner's own models,
+       and the AI settings. The choice is for this conversation (from the expert's next step); new ones start on the default.
+       onChange(m) runs after a choice, so the screen can say so and the conversation is saved. */
+    async changeModel({ s, who = 'your expert', onChange } = {}) {
+      const ai = BW.ai, P = ai.PICKS || { everyday: [], tougher: [] };
+      const find = (id) => ai.MODELS.find((x) => x.id === id);
+      // A model Ollama already has counts as set up: checked before the cards are drawn.
+      await W.checkPicks();
+      const cur = W.modelOf(s);
+      const own = ai.MODELS.filter((x) => x.custom && ai.ready(x));
+      const card = (m) => `<button type="button" data-use="${esc(m.id)}" aria-pressed="${m.id === cur.id}"><b>${esc(BW.t(m.name))}</b><small>${esc(m.model)}</small><small>${esc(BW.t(W.whereNow(m)))}${m.supplier === 'anthropic' && !m.custom ? ` · ${esc(BW.t('paid per use'))}` : ''}</small>${ai.ready(m) ? '' : `<small class="faint">${esc(BW.t('Set it up →'))}</small>`}</button>`;
+      const group = (title, ids) => { const ms = ids.map(find).filter(Boolean); return ms.length ? `<div class="field" style="margin-top:12px"><span>${esc(BW.t(title))}</span></div><div class="model-cards">${ms.map(card).join('')}</div>` : ''; };
+      const box = document.createElement('div');
+      box.innerHTML = `<p class="faint">${esc(BW.t('Now: {0}.').replace('{0}', `${cur.model} · ${BW.t(W.whereNow(cur))}`))} ${esc(BW.t('Your choice counts for this conversation, from the next step. New conversations start with your default in ⚙️ AI settings.'))}</p>
+        ${group('Everyday jobs', P.everyday)}${group('Tougher jobs', P.tougher)}${own.length ? group('Your own models', own.map((x) => x.id)) : ''}
+        <p class="faint" style="margin-top:12px">${esc(BW.t('Free models are at their best on short jobs. On a long one, such as filling in a form, they can guide you step by step, or a paid model can do it all for you.'))}</p>
+        ${BW.expertHandoff && BW.expertHandoff.remembered() ? `<p style="margin-top:10px"><button type="button" class="link" data-askagain>🔁 ${esc(BW.t('Ask me again who does heavier jobs'))}</button></p>` : ''}
+        <p style="margin-top:10px"><button type="button" class="link" data-more>⚙️ ${esc(BW.t('All AI settings'))}</button></p>`;
+      const win = BW.modal({ title: `🔀 ${BW.t('Change model')}`, body: box, wide: true });
+      const again = () => W.changeModel({ s, who, onChange });
+      box.querySelectorAll('[data-use]').forEach((b) => { b.onclick = () => {
+        const m = find(b.dataset.use);
+        win.close();
+        if (!m) return;
+        if (!ai.ready(m)) {
+          if (m.supplier === 'anthropic') return ai.setup({ who, at: 'paste', onDone: again });
+          if (m.cloud) return ai.setupLocal({ who, cloud: true, onDone: again });
+          return ai.settings({ onSave: again });
+        }
+        if (s) { s.model = m.id; delete s.handBack; } else ai.model = m.id;
+        BW.toast(`${m.model} · ${BW.t(W.whereNow(m))}`, '🔀');
+        if (onChange) onChange(m);
+      }; });
+      const aa = box.querySelector('[data-askagain]'); if (aa) aa.onclick = () => { BW.expertHandoff.askAgain(); aa.parentNode.remove(); BW.toast(BW.t('Busy asks you again'), '🔁'); };
+      box.querySelector('[data-more]').onclick = () => { win.close(); ai.settings({ onSave: again }); };
+    },
+    // The card's "Set up a bigger model": the way-to-think chooser; the card is drawn again when one is set up.
+    bindBigger(box, who, repaint) { box.querySelectorAll('[data-bigger]').forEach((b) => (b.onclick = () => BW.ai.switcher({ who, onChange: repaint }))); },
     /* The screen: x = { title, cost, thread, extra, composer, frameNote }. The browser bar, the frame, the modes; the
        conversation with its head, the plan, the thread and the composer. */
     layout(x) {
@@ -165,7 +241,9 @@
       if (!watching) { watching = true; new MutationObserver(cover).observe(document.body, { childList: true }); window.addEventListener('resize', place); }
       hidden = !!$(COVERS);
       const st = await d.attach(suite || BW.suite || 'business', r, '');
+      last = JSON.stringify(r);
       if (hidden) d.visible(false);
+      follow(); place();
       return st;
     },
     place,
@@ -173,7 +251,15 @@
       document.body.classList.remove('expert-web');
       if (root) root.style.height = '';
       const d = dock(); if (d && watching && current) d.detach();
-      current = null;
+      current = null; last = '';
+      if (follower) { clearInterval(follower); follower = 0; }
+    },
+    // Brings a question card into view, above the reply box that sits on the bottom of the window.
+    showCard(root, card) {
+      if (!card) return;
+      const c = $('.composer', root), h = c ? c.offsetHeight : 0;
+      card.style.scrollMarginBottom = (h + 28) + 'px'; card.style.scrollMarginTop = '16px';
+      card.scrollIntoView({ block: card.offsetHeight + h + 60 > window.innerHeight ? 'start' : 'nearest', behavior: 'smooth' });
     },
     scroll(root) { const box = $('[data-scroll]', root); if (box) box.scrollTop = box.scrollHeight; },
 
@@ -182,11 +268,22 @@
     askHtml(a, who) {
       const i = a.info || {}, n = esc(who.name);
       if (a.kind === 'mode') {
-        return `<div class="bubble ask-card" data-ask><p><b>${who.mark} ${n} ${esc(BW.t('would like to work in the Busy browser'))}</b></p>
+        // A small model on this computer is quick, free and private, and best at short jobs: the card says so, and offers
+        // the bigger models the owner has set up (Kimi K3 on the Ollama account, Claude Sonnet or Opus) for this job.
+        const cur = (BW.ai.MODELS || []).find((x) => x.id === i.model) || BW.ai.model;
+        const small = cur && cur.supplier === 'local' && !cur.cloud && !i.handed;
+        const bigger = small ? W.bigger(cur) : [];
+        const head = `<div class="bubble ask-card" data-ask><p><b>${who.mark} ${n} ${esc(BW.t('would like to work in the Busy browser'))}</b></p>
           ${i.why ? `<p>${esc(i.why)}</p>` : ''}
-          <p class="faint">${esc(BW.t('Opens'))} <b>${esc(host(i.url))}</b> ${esc(BW.t('beside this conversation. You sign in yourself: never a password, code or card number from'))} ${n}.</p>
-          <div class="ask-btns"><button class="btn btn-primary" data-answer="do">🤝 Do it with me</button><button class="btn" data-answer="guide">👉 Show me where</button><button class="btn btn-ghost" data-answer="no">Not now</button></div>
-          <small class="faint">${esc(BW.t('Do it with me: clicks and types for you, and asks you first for anything public, paid or final. Show me where: points at each click, and you click.'))}</small></div>`;
+          <p class="faint">${esc(BW.t('Opens'))} <b>${esc(host(i.url))}</b> ${esc(BW.t('beside this conversation. You sign in yourself: never a password, code or card number from'))} ${n}.</p>`;
+        const explain = esc(BW.t('Do it with me: clicks and types for you, and asks you first for anything public, paid or final. Show me where: points at each click, and you click.'));
+        if (!small) {
+          return `${head}<div class="ask-btns"><button class="btn btn-primary" data-answer="do">🤝 Do it with me</button><button class="btn" data-answer="guide">👉 Show me where</button><button class="btn btn-ghost" data-answer="no">Not now</button></div>
+          <small class="faint">${explain}</small></div>`;
+        }
+        return `${head}<p class="ask-model">🖥️ ${esc(BW.t('{0} on this computer is quick, free and private, and best at short jobs. A longer job in the browser, like filling in a form, goes best with a bigger model.').replace('{0}', cur.model))}</p>
+          <div class="ask-btns"><button class="btn btn-primary" data-answer="guide">👉 Show me where</button><button class="btn" data-answer="do">🤝 Do it with me</button>${bigger.map((m) => `<button class="btn" data-answer="switch:${esc(m.id)}" title="${esc(BW.t(m.cloud ? 'On your Ollama account' : 'On your Claude account'))}">✨ ${esc(BW.t('Let {0} do it').replace('{0}', m.model))}</button>`).join('')}${bigger.length ? '' : `<button class="btn" data-bigger>✨ ${esc(BW.t('Set up a bigger model'))}</button>`}<button class="btn btn-ghost" data-answer="no">Not now</button></div>
+          <small class="faint">${explain} ${esc(BW.t('A bigger model does the whole job for you, in this conversation: Claude Haiku is cheap and enough for most jobs; for tougher ones, Qwen 3.6 35B on this computer (free), or Claude Sonnet or Kimi K3 (paid).'))}</small></div>`;
       }
       if (a.kind === 'turn') {
         return `<div class="bubble ask-card turn" data-ask><p><b>🙋 ${esc(BW.t(i.what === 'sign-in' ? 'Your turn: sign in' : i.what === 'code' ? 'Your turn: the code' : 'Your turn'))}</b></p>
@@ -199,6 +296,18 @@
         <p>${n} ${esc(BW.t('wants to'))} ${esc(i.label || '')}.${i.why ? ' ' + esc(i.why) : ''}</p>
         <p class="faint">${esc(BW.t('This changes your books. You can undo it in the tool itself.'))}</p>
         <div class="ask-btns"><button class="btn btn-primary" data-answer="yes">${esc(BW.t('Yes, go ahead'))}</button><button class="btn btn-ghost" data-answer="no">No</button></div></div>`;
+      }
+      if (i.plan) {
+        return `<div class="bubble ask-card yes" data-ask><p><b>✋ ${esc(BW.t('Your yes, please'))}</b></p>
+        <p>${n} ${esc(BW.t('wants to'))} ${esc(i.label || '')}.</p>${i.lines ? `<blockquote class="ask-typed">${i.lines.map((l) => esc(l)).join('<br>')}</blockquote>` : ''}
+        <div class="ask-btns"><button class="btn btn-primary" data-answer="yes">${esc(BW.t('Yes, go ahead'))}</button><button class="btn" data-answer="no">${esc(BW.t('Keep it as it is'))}</button></div></div>`;
+      }
+      if (i.drop) {
+        return `<div class="bubble ask-card yes" data-ask><p><b>✋ ${esc(BW.t('Your yes, please'))}</b></p>
+        <p>${n} ${esc(BW.t('wants to'))} ${esc(i.label || '')}:</p>
+        <blockquote class="ask-typed">${i.drop.slice(0, 12).map((l) => esc(l)).join('<br>')}${i.drop.length > 12 ? '<br>…' : ''}</blockquote>
+        <p class="faint">${esc(BW.t('The file as it is now is kept, with its earlier versions.'))}</p>
+        <div class="ask-btns"><button class="btn btn-primary" data-answer="yes">${esc(BW.t('Yes, go ahead'))}</button><button class="btn" data-answer="no">${esc(BW.t('Keep the lines'))}</button></div></div>`;
       }
       if (i.file) {
         return `<div class="bubble ask-card yes" data-ask><p><b>✋ ${esc(BW.t('Your yes, please'))}</b></p>
@@ -215,19 +324,28 @@
 
     // The plan of the job, ticked off as the expert goes, and what changed at the end (s.plan, s.result; s.files).
     planHtml(s) {
-      const p = s.plan, r = s.result;
+      // Either card can be hidden with its ✕ (s.planHidden, s.resultHidden); a new plan or a new result shows again.
+      const p = s.planHidden ? null : s.plan, r = s.resultHidden ? null : s.result;
       if (!p && !r) return '';
+      const x = (k) => `<button type="button" class="card-x" data-hidecard="${k}" title="${esc(BW.t('Hide'))}" aria-label="${esc(BW.t('Hide'))}">✕</button>`;
       const n = p ? p.steps.filter((x) => x.done).length : 0, all = p ? p.steps.length : 0, now = p ? p.steps.findIndex((x) => !x.done) : -1;
       const last = (s.files || [])[(s.files || []).length - 1];
-      return `${p ? `<div class="card plan-card"><div class="plan-top"><b>📋 ${esc(p.title || BW.t('The plan'))}</b><small class="faint">${n === all ? `✅ ${BW.t('done')}` : `${n} ${BW.t('of')} ${all}`}</small></div>
+      return `${p ? `<div class="card plan-card"><div class="plan-top"><b>📋 ${esc(p.title || BW.t('The plan'))}</b><small class="faint">${n === all ? `✅ ${BW.t('done')}` : `${n} ${BW.t('of')} ${all}`}</small>${x('plan')}</div>
           ${all > 1 ? `<div class="plan-bar"><i style="width:${Math.round(100 * n / all)}%"></i></div>` : ''}
           <ol class="plan-steps">${p.steps.map((x, i) => `<li class="${x.done ? 'done' : i === now ? 'now' : ''}"><span class="pn">${x.done ? '✓' : i + 1}</span><span>${esc(x.t)}${x.done && x.check ? `<small>${esc(x.check)}</small>` : ''}</span></li>`).join('')}</ol></div>` : ''}
-        ${r ? `<div class="card done-card"><b>🎉 ${esc(BW.t('Done'))}</b>
+        ${r ? `<div class="card done-card">${x('done')}<b>🎉 ${esc(BW.t('Done'))}</b>
           <div class="dl"><span>${esc(BW.t('What changed'))}</span><p>${esc(r.changed || '')}</p></div>
           ${r.check ? `<div class="dl"><span>${esc(BW.t('How to check it'))}</span><p>${esc(r.check)}</p></div>` : ''}
           ${r.undo ? `<div class="dl"><span>${esc(BW.t('How to undo it'))}</span><p>${esc(r.undo)}</p></div>` : ''}
           ${r.followUp ? `<div class="dl"><span>${esc(BW.t(r.followUp.where || 'On your board'))}</span><p>🗂️ ${esc(r.followUp.title)} · ${esc(BW.fmtDate(r.followUp.due, { weekday: 'long', day: 'numeric', month: 'long' }))}</p></div>` : ''}
           ${last ? `<button class="btn btn-ghost" data-open="${esc(last)}">📄 ${esc(last)}</button>` : ''}</div>` : ''}`;
+    },
+    // The ✕ on the plan and Done cards: hides the card in this conversation and keeps that. save(s), then repaint().
+    bindPlanX(box, s, save, repaint) {
+      box.querySelectorAll('[data-hidecard]').forEach((b) => (b.onclick = async () => {
+        if (b.dataset.hidecard === 'plan') s.planHidden = true; else s.resultHidden = true;
+        repaint(); try { await save(s); } catch (e) { /* shown again next time */ }
+      }));
     },
   });
 
@@ -248,6 +366,7 @@
     if (btn && window.BusyRoom) BusyRoom.say(`${li.querySelector('b').textContent.replace(/^\S+\s/, '')}. ${li.querySelector('small').textContent}`, btn.textContent.replace(/\s*→$/, ''), () => btn.click());
   };
   // The button at the top of an expert's home: where the expert thinks, or the way to choose.
+  setTimeout(() => W.checkPicks(), 1500);
   W.aiButton = (who) => (BW.ai.ready() ? `<button class="btn" data-ai title="⚙️ AI settings">${BW.ai.supplier.id === 'local' ? '🖥️' : '✳️'} ${esc(BW.t(W.whereNow()))}</button>`
     : `<button class="btn btn-primary" data-ai>🔌 ${esc(BW.t('Choose how {0} thinks').replace('{0}', who.name))}</button>`);
 
@@ -295,21 +414,24 @@
       const a = pending; if (!a) return;
       pending = null;
       const card = $('[data-ask]', main); if (card) card.remove();
-      a.res(a.kind === 'mode' ? value : value === 'yes');
+      a.res(a.kind === 'mode' || a.kind === 'handoff' ? value : value === 'yes');
     }
     function paintAsk() {
       const t = $('[data-thread]', main), old = $('[data-ask]', main);
       if (old) old.remove();
       if (!pending || !t) return;
-      t.insertAdjacentHTML('beforeend', W.askHtml(pending, who));
+      const hand = pending.kind === 'handoff';
+      t.insertAdjacentHTML('beforeend', hand ? BW.expertHandoff.html(pending.info, who) : W.askHtml(pending, who));
       $$('[data-answer]', main).forEach((b) => b.onclick = () => answer(b.dataset.answer));
+      if (hand) BW.expertHandoff.bind(main, who, answer, paintAsk); else W.bindBigger(main, who.name, paintAsk);
       const card = $('[data-ask]', main);
-      if (on(cfg.session())) W.scroll(main); else if (card) card.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      if (on(cfg.session())) W.scroll(main); else W.showCard(main, card);
     }
     function paintPlan(s) {
       const box = $('[data-plan]', main);
       if (!box || cfg.session() !== s) return;
       box.innerHTML = W.planHtml(s);
+      W.bindPlanX(box, s, (x) => cfg.save(x), () => paintPlan(s));
       box.classList.toggle('busy', !!cfg.busy() && !s.result);
     }
     function card() {
@@ -390,7 +512,7 @@
          browser screen, so the page's own buttons keep working. The answer being written is left out (turn() draws it). */
       wrap(s) {
         const t = $('[data-thread]', main);
-        if (cfg.busy() && t && t.lastElementChild && !t.lastElementChild.classList.contains('me')) t.lastElementChild.remove();
+        if (cfg.busy() && t && t.lastElementChild && !t.lastElementChild.classList.contains('me') && !t.lastElementChild.hasAttribute('data-live')) t.lastElementChild.remove();
         if (!on(s)) {
           if (t && !$('[data-plan]', main)) t.insertAdjacentHTML('beforebegin', '<div class="ow-plan" data-plan></div>');
           const aside = $('aside.side-info', main), c = card();
@@ -412,12 +534,15 @@
         if (on(s)) { W.scroll(main); requestAnimationFrame(() => attachDock()); } else W.leave(main);
       },
       // For the conversation's turn: questions come inside the conversation, and the browser comes beside it when needed.
-      hooks(s, signal) {
+      // say(text): the working line, which says who is waited for while the person chooses a model.
+      hooks(s, signal, say) {
         if (signal) signal.addEventListener('abort', () => { if (pending) answer('no'); });
         return {
           ask: dock() ? (kind, info) => (cfg.session() === s ? askInline(kind, info) : Promise.resolve(kind === 'mode' ? 'no' : false)) : undefined,
           web: dock() ? () => showWeb(s) : undefined,
           plan: () => paintPlan(s),
+          // Who does a heavier job (experts/handoff.js).
+          handoff: BW.expertHandoff ? async (info) => { if (cfg.session() !== s) return ''; if (say) say(BW.t('Waiting for you')); const a = await askInline('handoff', info); if (say) say(BW.t('Working')); return a; } : undefined,
         };
       },
       // Where the answer being written goes: above a question that waits, so the question stays last.

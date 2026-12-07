@@ -261,7 +261,11 @@
     const ro = new ResizeObserver(frame);
     ro.observe(el);
     let visible = true;
-    const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; });
+    // Hidden and shown again in one go gives two entries: the last one counts, or the room stays black.
+    const io = new IntersectionObserver((es) => { visible = es[es.length - 1].isIntersecting; });
+    // The graphics card let go of the room (a web page beside it took the memory): its picture shows until it is back.
+    canvas.addEventListener('webglcontextlost', () => el.classList.remove('scene-plate'));
+    canvas.addEventListener('webglcontextrestored', frame);
     io.observe(el);
     // A page that redraws (the apps' home screen) moves the same stage into its new room element.
     function attach(next) {
@@ -271,7 +275,6 @@
       el.append(canvas);
       ro.observe(el); io.observe(el);
       el.classList.add('scene-live');
-      if (plate.ready) el.classList.add('scene-plate');
       frame();
     }
     const clock = new THREE.Clock();
@@ -300,11 +303,12 @@
       renderer.clear();
       plate.render(renderer);
       renderer.render(world, cam);
+      // The still picture goes only once the room is drawn over it, so it is never black.
+      if (f && plate.ready && !renderer.getContext().isContextLost() && !el.classList.contains('scene-plate')) el.classList.add('scene-plate');
       // Things the page draws on the room (a sign) move with it: shift(z) is the parallax at z metres, in pixels.
       if (opts.onFrame && f) { const fpx = f.fw / (2 * Math.tan(C.hfov * Math.PI / 360)); opts.onFrame(headAt(), (z) => ({ x: fpx * tx * (1 / pivot - 1 / z), y: fpx * ty * (1 / z - 1 / pivot) })); }
     });
     el.classList.add('scene-live');
-    if (plate.ready) el.classList.add('scene-plate');
     if (opts.hello) who.play(opts.hello);
     return { play: who.play, has: who.has, head: headAt, attach, get el() { return el; }, get playing() { return who.playing; } };
   };

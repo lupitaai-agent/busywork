@@ -6,11 +6,28 @@
   'use strict';
   const LIB = BW.olafLibrary;
   const COLL = 'olaf-files';
+  // The brand profile's own words that Olaf may change, and what the owner sees them called.
+  const PROFILE_SAYS = { category: 'What you are, in buyers’ words', offer: 'What you sell', area: 'Where you sell', buyers: 'Who buys', words: 'Words your customers use', useWords: 'Words to use', avoidWords: 'Words to avoid', proof: 'Your proof', barrierNotes: 'What holds people back', goals: 'Your goals', budget: 'Budget a month', hours: 'Hours a week' };
+  const PROFILE = Object.keys(PROFILE_SAYS);
   const WRITABLE = ['brand-documents/', 'memory/', 'output/', 'content-inbox/'];
   const READABLE = WRITABLE.concat(['skills/']);
   const MAX_FILE = 400000; // characters; bigger files are cut when read, refused when written
 
   let files = new Map(); // path → record
+  let profile = null; // the brand profile of Brand Strategy
+
+  /* Olaf's files the safe way (experts/files.js): he adds and changes lines without rewriting the file, and the file as
+     it was is kept. Every line of the brand documents and the memory counts; the hot cache is meant to be rewritten. */
+  const REWRITTEN = ['memory/hot-cache.md', 'memory/browser-log.md'];
+  const badPath = (path) => (!WRITABLE.some((d) => path.startsWith(d)) || path.endsWith('/') ? `Olaf can only write files inside ${WRITABLE.join(', ')}` : /\.\.|[\\:*?"<>|]/.test(path) ? 'That file name is not allowed.' : '');
+  const safe = BW.expertFiles({
+    clean: (p) => norm(p),
+    writable: badPath,
+    guarded: (p) => /^(brand-documents|memory)\//.test(p) && !REWRITTEN.includes(p),
+    read: (p) => (files.get(p) ? files.get(p).content : null),
+    prev: (p) => (files.get(p) || {}).prev || [],
+    write: (p, content, more) => ws.write(p, content, more),
+  });
 
   // The daily operations as Olaf reads them: who owes what, what is ready to go out, where the hours went.
   async function operations() {
@@ -40,8 +57,11 @@
 
   const ws = (BW.olafWs = {
     WRITABLE,
+    // What every conversation starts with (agent.js, brandContext).
+    ALWAYS: ['brand-documents/brand-growth-profile.md', 'brand-documents/product-marketing-context.md', 'brand-documents/brand-voice.md', 'brand-documents/icps.md', 'memory/hot-cache.md', 'memory/notes.md', 'memory/marketing-journey.md'],
     async load() {
       files = new Map((await BW.store.all(COLL)).map((r) => [r.path, r]));
+      profile = (await BW.store.all('mktprofile'))[0] || null;
       return files;
     },
     // A new workspace starts from the blank templates. An owner who already filled in the Marketing
@@ -82,12 +102,12 @@
       const r = files.get(path);
       return r ? r.content : null;
     },
-    async write(path, content) {
+    // more: what else goes on the record (prev: the versions before this one, experts/files.js).
+    async write(path, content, more) {
       path = norm(path);
-      if (!WRITABLE.some((d) => path.startsWith(d)) || path.endsWith('/')) throw new Error(`Olaf can only write files inside ${WRITABLE.join(', ')}`);
-      if (/\.\.|[\\:*?"<>|]/.test(path)) throw new Error('That file name is not allowed.');
+      const bad = badPath(path); if (bad) throw new Error(bad);
       if (String(content).length > MAX_FILE) throw new Error('That file is too big to save.');
-      const r = Object.assign(files.get(path) || {}, { id: idFor(path), path, content: String(content) });
+      const r = Object.assign(files.get(path) || {}, { id: idFor(path), path, content: String(content) }, more || {});
       // Anything Olaf writes for the owner waits for them: a changed deliverable is a draft again.
       if (path.startsWith('output/')) r.status = 'draft';
       await BW.store.put(COLL, r);
@@ -100,6 +120,14 @@
       if (r) { await BW.store.remove(COLL, r.id); files.delete(path); }
     },
     all: () => [...files.values()].sort((a, b) => a.path.localeCompare(b.path)),
+    // The versions of a file from before Olaf's last changes, newest first: [{ at, content }].
+    versions: (path) => (files.get(norm(path)) || {}).prev || [],
+    // The files a text names, loaded for the model (experts/files.js). skip: what it already has.
+    named: (said, skip, spoken) => BW.expertNamedFiles(said, { spoken: spoken ? /^(?:brand-documents|memory)\// : null, skipSpoken: ws.ALWAYS, paths: () => [...files.keys()], read: (p) => ws.read(p), skip, blank: (p) => (String(ws.read(p) || '').match(/\[FILL/g) || []).length >= 8 }),
+    // i18n: skip
+    // The brand profile as the owner keeps it under Brand Strategy, for a conversation.
+    profileText: () => (profile ? PROFILE.filter((k) => String(profile[k] || '').trim()).map((k) => `**${PROFILE_SAYS[k]}:** ${String(profile[k]).trim().slice(0, 900)}`).join('\n') : ''),
+    // i18n: end
     isFilled(path) { const c = ws.read(path); return !!c && (c.match(/\[FILL/g) || []).length < 8; },
 
     /* ---------- the tools Claude can call ---------- */
@@ -110,10 +138,15 @@
         input_schema: { type: 'object', properties: { path: { type: 'string' } }, required: ['path'] } },
       { name: 'use_skill', description: 'Read the full instructions of one of your skills. Call it before you do a job that one of your skills covers, unless that skill is already in your instructions: the skill holds the steps, the tools to use and the limits. The answer also lists the skill\'s reference files, which you read with read_file when the skill points at them.',
         input_schema: { type: 'object', properties: { skill: { type: 'string', description: 'The skill id, from the list in your instructions' } }, required: ['skill'] } },
-      { name: 'write_file', description: 'Create or replace a file in brand-documents/, memory/, output/ or content-inbox/. Replaces the whole file, so read it first when you are extending it. Deliverables go in output/ with a descriptive name ending in .md.',
+      { name: 'write_file', description: 'Make a new file in brand-documents/, memory/, output/ or content-inbox/. Deliverables go in output/ with a descriptive name ending in .md. It replaces the whole file when there is one, so for a file that exists use append_file or edit_file.',
         input_schema: { type: 'object', properties: { path: { type: 'string' }, content: { type: 'string' } }, required: ['path', 'content'] } },
+      ...safe.TOOLS,
       { name: 'business_numbers', description: 'The owner\'s marketing numbers in one go, the same as their Insights page: new customers, active customers, revenue and spend per month from invoices and the plan; where new customers came from; cost per new customer; repeat share; the monthly numbers recorded on the dashboard; and the observations the dashboard shows. Use for check-ins and monthly reviews.',
         input_schema: { type: 'object', properties: {} } },
+      { name: 'brand_profile', description: 'The owner\'s brand profile, as shown on the Brand Strategy page and used by the Marketing Studio: the category in buyers\' words, what they sell, the area, the buyers, words to use and avoid, proof, goals, budget and hours.',
+        input_schema: { type: 'object', properties: {} } },
+      { name: 'brand_profile_update', description: 'Change the brand profile when something in it is out of date or differs from the brand documents. Give only the fields that change, each as the whole new text. Busy shows the owner the change and asks first.',
+        input_schema: { type: 'object', properties: Object.fromEntries(PROFILE.map((k) => [k, { type: 'string' }])) } },
       { name: 'plan_list', description: 'The owner\'s marketing plan: every activity on the shared dashboard (also shown in the Marketing Studio), with id, month, title, channel, cost, buying moment and status (planned, live, done).',
         input_schema: { type: 'object', properties: {} } },
       { name: 'plan_add', description: 'Add activities to the owner\'s marketing plan on the dashboard. Use it for every plan you make, so the owner sees it month by month. Check plan_list first so you do not add duplicates.',
@@ -121,7 +154,9 @@
           month: { type: 'string', description: 'YYYY-MM' }, title: { type: 'string' }, channel: { type: 'string' }, cost: { type: 'number', description: 'Planned cost in the business currency' },
           cep: { type: 'string', description: 'The buying moment it links to, in the words of the growth profile' } }, required: ['month', 'title'] } } }, required: ['activities'] } },
       { name: 'plan_update', description: 'Change one activity in the plan: its status (planned, live, done), month, title, channel, cost, or notes on how it went.',
-        input_schema: { type: 'object', properties: { id: { type: 'string' }, status: { type: 'string', enum: ['planned', 'live', 'done'] }, month: { type: 'string' }, title: { type: 'string' }, channel: { type: 'string' }, cost: { type: 'number' }, notes: { type: 'string' } }, required: ['id'] } },
+        input_schema: { type: 'object', properties: { id: { type: 'string' }, status: { type: 'string', enum: ['planned', 'live', 'done'] }, month: { type: 'string' }, title: { type: 'string' }, channel: { type: 'string' }, cost: { type: 'number' }, notes: { type: 'string' }, cep: { type: 'string', description: 'The buying moment it links to' } }, required: ['id'] } },
+      { name: 'plan_remove', description: 'Take one activity off the plan that will not happen. Busy asks the owner first. What is done stays on the plan.',
+        input_schema: { type: 'object', properties: { id: { type: 'string' } }, required: ['id'] } },
       { name: 'log_numbers', description: 'Record the owner\'s marketing numbers for a month on the dashboard: total Google reviews, average rating, website visits, followers, and a note. Only numbers the owner gave you or you read from a real source; never estimates. The first month recorded is the starting point everything is measured against.',
         input_schema: { type: 'object', properties: { month: { type: 'string', description: 'YYYY-MM' }, reviews: { type: 'number' }, rating: { type: 'number' }, visits: { type: 'number' }, followers: { type: 'number' }, note: { type: 'string' } }, required: ['month'] } },
       { name: 'content_list', description: 'The owner\'s content calendar (shared with the Marketing Studio): posts and pieces with id, date, channel, title, text, status (idea, draft, ready, posted) and buying moment.',
@@ -171,15 +206,17 @@
       { name: 'check_voice', description: 'Check text before it goes to the owner as final copy: reports em dashes and stock AI words and phrases that make writing read as machine-made. Fix everything it reports.',
         input_schema: { type: 'object', properties: { text: { type: 'string' } }, required: ['text'] } },
     ],
-    async dispatch(name, input) {
+    // ctx: { session, ask(kind, info) }, for what needs the owner's yes.
+    async dispatch(name, input, ctx = {}) {
       input = input || {};
       try {
+        if (safe.handles(name)) return await safe.dispatch(name, input, ctx);
         if (name === 'list_dir') { const l = ws.list(input.path || ''); return l.length ? l.join('\n') : '(empty)'; }
         if (name === 'use_skill') {
           const sk = LIB.skills.find((x) => x.id === input.skill);
           if (!sk) return err(`There is no skill called ${input.skill}. Pick an id from the list in your instructions.`);
           const refs = Object.keys(LIB.refs).filter((k) => k.startsWith('skills/' + sk.id + '/'));
-          return `## The skill: ${sk.id}\n\n${sk.description}\n\nFollow these instructions:\n\n${sk.body}` + (refs.length ? `\n\n## Reference files for this skill (read_file)\n\n${refs.join('\n')}` : '');
+          return `## The skill: ${sk.id}\n\n${sk.description}\n\nFollow these instructions:\n\n${sk.body}` + namedIn(sk.body) + (refs.length ? `\n\n## Reference files for this skill (read_file)\n\n${refs.join('\n')}` : '');
         }
         if (name === 'read_file') {
           if (!READABLE.some((d) => norm(input.path || '').startsWith(d))) return err(`You can read ${READABLE.join(', ')}`);
@@ -187,7 +224,6 @@
           if (c == null) return err(`There is no file at ${input.path}. Use list_dir to see what exists.`);
           return c.length > MAX_FILE ? c.slice(0, MAX_FILE) + '\n\n[... cut: the file is longer ...]' : c;
         }
-        if (name === 'write_file') { const r = await ws.write(input.path || '', input.content == null ? '' : input.content); return `Saved ${r.path} (${r.content.length} characters).`; }
         if (name === 'business_numbers') {
           const d = await BW.mktInsights.load(), c = BW.mktInsights.compute(d);
           return JSON.stringify(Object.assign(BW.mktInsights.facts(c, d), { totalCustomersEver: c.customersEver, observations: BW.mktInsights.observations(d, c).map((o) => o.text),
@@ -228,31 +264,78 @@
         }
         if (name === 'check_voice') return voiceCheck(String(input.text || ''));
         if (name === 'content_list') { const l = (await BW.store.all('mktcontent')).filter((x) => !input.from || x.date >= input.from).sort((a, b) => a.date.localeCompare(b.date)); return l.length ? JSON.stringify(l.map(({ id, date, channel, title, text, status, cep, by }) => ({ id, date, channel, title, text, status, cep, by })), null, 1) : 'The content calendar is empty.'; }
-        if (name === 'content_add') { const n = await BW.mktContent.addMany(Array.isArray(input.items) ? input.items : [], 'olaf'); return n ? `Added ${n} items to the content calendar.` : err('Nothing added: each item needs a date (YYYY-MM-DD) and a title, and it must not already be on the calendar.'); }
+        if (name === 'content_add') {
+          const list = Array.isArray(input.items) ? input.items : [], past = list.filter((x) => x && isDate(x.date) && x.date < BW.today());
+          if (past.length) return err(`Nothing added. Today is ${BW.today()}, and these dates have passed: ${past.map((x) => `"${x.title}" on ${x.date}`).join(', ')}. Check the year, and add them all again.`);
+          const n = await BW.mktContent.addMany(list, 'olaf');
+          return n ? `Added ${n} items to the content calendar.${voiceNote(list.map((x) => x && x.text))}` : err('Nothing added: each item needs a date (YYYY-MM-DD) and a title, and it must not already be on the calendar.');
+        }
         if (name === 'content_update') {
           const x = await BW.store.get('mktcontent', input.id);
           if (!x) return err('No item with that id. Use content_list.');
           ['text', 'date', 'channel', 'title', 'status'].forEach((k) => { if (input[k] != null) x[k] = String(input[k]); });
           if (input.text && !input.status && (x.status || 'idea') === 'idea') x.status = 'draft';
           await BW.store.put('mktcontent', x);
-          return `Updated "${x.title}".`;
+          return `Updated "${x.title}".${input.text ? voiceNote([input.text]) : ''}`;
+        }
+        if (name === 'brand_profile' || name === 'brand_profile_update') {
+          const p = (await BW.store.all('mktprofile'))[0];
+          if (name === 'brand_profile') return p ? JSON.stringify(Object.fromEntries(PROFILE.concat('ceps', 'assets', 'tone', 'barriers', 'competitors', 'channels').filter((k) => p[k] != null && p[k] !== '').map((k) => [k, p[k]])), null, 1) : 'There is no brand profile yet.';
+          if (!p) return err('There is no brand profile yet. The owner makes it on the Brand Strategy page.');
+          const change = PROFILE.filter((k) => typeof input[k] === 'string' && input[k].trim() && input[k].trim() !== String(p[k] || '').trim());
+          if (!change.length) return err('Nothing to change: give at least one field with a new text.');
+          const cut = (x) => { x = String(x || '').replace(/\s+/g, ' ').trim(); return x.length > 260 ? x.slice(0, 258) + '…' : x; };
+          const info = { label: BW.t('change your brand profile'), plan: true, lines: change.map((k) => `${BW.t(PROFILE_SAYS[k])}: ${cut(input[k])}`) };
+          const ask = (ctx && ctx.ask) || ((kind, i) => BW.confirm(i.lines.map((l) => BW.esc(l)).join('<br>'), { title: '✋ Your yes, please', ok: 'Yes, go ahead' }));
+          if (!(await ask('final', info))) return err('The owner wants to keep the brand profile as it is.');
+          change.forEach((k) => { p[k] = input[k].trim(); });
+          p.changelog = (p.changelog || []).concat({ date: BW.today(), text: `Olaf: ${change.join(', ')}` });
+          await BW.store.put('mktprofile', p);
+          return `Changed in the brand profile: ${change.join(', ')}.`;
         }
         if (name === 'plan_list') { const l = await BW.store.all('mktplan'); return l.length ? JSON.stringify(l.map((a) => ({ id: a.id, month: a.month, title: a.title, channel: a.channel, cost: a.cost, cep: a.cep, status: a.status || 'planned', notes: a.notes })), null, 1) : 'The plan is empty.'; }
         if (name === 'plan_add') {
           const acts = (Array.isArray(input.activities) ? input.activities : []).filter((a) => a && a.title && /^\d{4}-\d{2}$/.test(String(a.month || '').slice(0, 7)))
             .map((a) => ({ month: String(a.month).slice(0, 7), title: String(a.title).slice(0, 140), channel: String(a.channel || ''), cost: BW.num(a.cost), cep: String(a.cep || ''), status: 'planned', fromAI: true, by: 'olaf' }));
           if (!acts.length) return err('No valid activities: each needs a month (YYYY-MM) and a title.');
-          await BW.store.putMany('mktplan', acts);
-          return `Added ${acts.length} activities to the plan.`;
+          // Not twice: what is on the plan already, or said twice in one go, under (nearly) the same title.
+          let there = await BW.store.all('mktplan'), swapped = '';
+          const fresh = [], twice = [], s = ctx && ctx.session;
+          // The owner asked for the plan again: what is still planned makes way, and is kept so it can be put back.
+          if (s && s.replan === true) {
+            const out = there.filter((a) => (a.status || 'planned') === 'planned' && (a.by === 'olaf' || a.fromAI));
+            const rec = (await BW.store.all('olaf-setup'))[0] || { id: 'setup', skipped: [] };
+            rec.oldPlan = { at: new Date().toISOString(), items: out };
+            await BW.store.put('olaf-setup', rec);
+            await BW.store.removeWhere('mktplan', (a) => out.some((x) => x.id === a.id));
+            there = there.filter((a) => !out.includes(a)); s.replan = 'done';
+            swapped = ` The ${out.length} activities that were still planned made way for the new plan.`;
+          }
+          acts.forEach((a) => { const d = there.concat(fresh).find((x) => alike(x.title, a.title)); if (d) twice.push(`"${a.title}" (the plan has "${d.title}", ${d.month})`); else fresh.push(a); });
+          if (fresh.length) await BW.store.putMany('mktplan', fresh);
+          const skipped = twice.length ? ` Already on the plan, so not added: ${twice.join(', ')}. Use plan_update to change those.` : '';
+          return `Added ${fresh.length} activit${fresh.length === 1 ? 'y' : 'ies'} to the plan.${swapped}${skipped}`;
         }
         if (name === 'plan_update') {
           const a = await BW.store.get('mktplan', input.id);
           if (!a) return err('No activity with that id. Use plan_list.');
-          ['status', 'title', 'channel', 'notes'].forEach((k) => { if (input[k] != null) a[k] = String(input[k]); });
+          // Done is the owner's to say: one press, so a small model cannot tick off what never happened.
+          if (input.status === 'done' && a.status !== 'done' && ctx && ctx.ask && !(await ctx.ask('final', { label: BW.t('mark “{0}” as done').replace('{0}', a.title), plan: true }))) return err(`The owner says "${a.title}" is not done yet. Leave it on the plan.`);
+          ['status', 'title', 'channel', 'notes', 'cep'].forEach((k) => { if (input[k] != null) a[k] = String(input[k]); });
           if (input.month) a.month = String(input.month).slice(0, 7);
           if (input.cost != null) a.cost = BW.num(input.cost);
           await BW.store.put('mktplan', a);
           return `Updated "${a.title}".`;
+        }
+        if (name === 'plan_remove') {
+          const a = await BW.store.get('mktplan', input.id);
+          if (!a) return err('No activity with that id. Use plan_list.');
+          if (a.status === 'done') return err('That one is done: it stays on the plan as a record.');
+          const label = BW.t('take “{0}” off your plan').replace('{0}', a.title);
+          const ask = (ctx && ctx.ask) || ((kind, info) => BW.confirm(`${BW.esc(info.label)}?`, { title: '✋ Your yes, please', ok: 'Yes, go ahead' }));
+          if (!(await ask('final', { label, plan: true }))) return err(`The owner wants to keep "${a.title}" on the plan.`);
+          await BW.store.remove('mktplan', a.id);
+          return `Took "${a.title}" off the plan.`;
         }
         if (name === 'log_numbers') {
           const m = String(input.month || '').slice(0, 7);
@@ -273,8 +356,15 @@
   });
 
   const err = (m) => ({ error: m });
+  // The files a skill names come with the skill; those every conversation starts with are left out (agent.js).
+  const namedIn = (body) => { const f = ws.named(body, ws.ALWAYS); return f ? `\n\n## The files this skill names, as they are now\n\n${f}` : ''; };
+  // Text that goes out under the owner's name is checked here, not left to the model.
+  const voiceNote = (texts) => { const bad = texts.map((t) => voiceCheck(String(t || ''))).filter((r) => !r.startsWith('Clean')); return bad.length ? ' ' + bad.join('\n') + '\nCorrect it with content_update.' : ''; };
   /* ---------- project tools ---------- */
   const isDate = (v) => /^\d{4}-\d{2}-\d{2}$/.test(String(v || ''));
+  // Two titles for the same thing: nearly all the words of the shorter one are in the other.
+  const titleWords = (t) => new Set(String(t || '').toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 2));
+  const alike = (a, b) => { const x = titleWords(a), y = titleWords(b); if (!x.size || !y.size) return false; const [s, l] = x.size <= y.size ? [x, y] : [y, x]; let n = 0; s.forEach((w) => { if (l.has(w)) n++; }); return s.size < 3 ? n === s.size && x.size === y.size : n / s.size >= 0.8; };
   const same = (a, b) => String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();
   async function projectTool(name, input) {
     const P = BW.pm;

@@ -19,7 +19,7 @@
   const TOOLS = [
     { name: 'client_add', description: 'Add a client to the Client Book. Only with details the owner gave or that are on a document they showed you: never invent an address or a VAT number.',
       input_schema: { type: 'object', properties: { name: { type: 'string' }, contact: { type: 'string' }, email: { type: 'string' }, phone: { type: 'string' }, address: { type: 'string' }, postcode: { type: 'string' },
-        city: { type: 'string' }, country: { type: 'string' }, vat: { type: 'string', description: 'VAT number' }, paymentDays: { type: 'integer', enum: [7, 14, 30, 60] }, lang: { type: 'string', description: 'Language for their documents: nl, en, de, es, it, pt-br, fr' },
+        city: { type: 'string' }, country: { type: 'string' }, vat: { type: 'string', description: 'VAT number' }, paymentDays: { type: 'integer', enum: [7, 14, 30, 60] }, lang: { type: 'string', description: 'Language for their documents: nl, en, de, es, it, pt-br, fr, ja, ko' },
         rate: { type: 'number', description: 'Their hourly rate, when it differs from the usual one' }, source: { type: 'string', description: 'How they found the business' }, notes: { type: 'string' } }, required: ['name'] } },
     { name: 'client_update', description: 'Change details of a client in the Client Book (only the fields you give).',
       input_schema: { type: 'object', properties: { client, contact: { type: 'string' }, email: { type: 'string' }, phone: { type: 'string' }, address: { type: 'string' }, postcode: { type: 'string' }, city: { type: 'string' },

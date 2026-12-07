@@ -26,7 +26,7 @@
     dots: (done, total, half) => `<div class="dots">${Array.from({ length: total }, (_, i) => `<i class="${i < done ? 'f' : i === done && half ? 'h' : ''}"></i>`).join('')}</div>`,
     /* The year as twelve cells. months: [{ m: 'YYYY-MM', state: 'done' | 'planned' | 'empty', note }] */
     year(months, big) {
-      return `<div class="year${big ? ' big' : ''}">${months.map((x, i) => `<div class="${x.state === 'done' ? 'd' : x.state === 'planned' ? 'f' : 'e'}${!big && i === 0 ? ' now' : ''}"${x.title ? ` title="${esc(x.title)}"` : ''}>${BW.fmtDate(x.m + '-01', { month: big || i === 0 ? 'short' : 'narrow' })}${big ? `<em>${esc(x.note || '')}</em>` : x.state === 'done' ? '<span>✓</span>' : ''}</div>`).join('')}</div>`;
+      return `<div class="year${big ? ' big' : ''}">${months.map((x, i) => `<div class="${x.state === 'done' ? 'd' : x.state === 'planned' ? 'f' : 'e'}${!big && i === 0 ? ' now' : ''}"${x.title ? ` title="${esc(x.title)}"` : ''}>${BW.fmtDate(x.m + '-01', { month: big || i === 0 ? 'short' : 'narrow' }).replace(/^(\d+)[月월]$/, big || i === 0 ? '$&' : '$1')}${big ? `<em>${esc(x.note || '')}</em>` : x.state === 'done' ? '<span>✓</span>' : ''}</div>`).join('')}</div>`;
     },
     // The guide of this suite's place, for an empty or an all-done screen.
     guide(pose) { const p = BW.PLACES[BW.suite]; return p && p.guide ? `<img class="guide-pic" src="${BW.root}shared/places/${p.dir}/${p.guide.name.toLowerCase()}-${pose || 'happy'}.png" alt="">` : ''; },

@@ -27,36 +27,43 @@
      that need an id. never: tools that make no sense on a card. Every other tool may be used on a card. */
   const CFG = {
     olaf: { plugin: 'busy-business', app: 'Busy Business', hello: 'Set up Busy Business with me', coll: 'olaf-files', lib: 'olafLibrary', tools: () => BW.olafWs, dirs: ['brand-documents', 'memory', 'output', 'content-inbox'],
-      scripts: ['shared/ai.js', 'apps/marketing/profile.js', 'shared/mkt-dash.js', 'shared/mkt-insights.js', 'shared/qr.js', 'shared/mkt-content.js', 'shared/projects.js', 'apps/olaf/workspace.js'],
-      read: ['operations_overview', 'business_numbers', 'plan_list', 'content_list', 'project_list'],
-      never: ['list_dir', 'read_file', 'write_file', 'use_skill', 'check_voice', 'invoice_get', 'project_get'],
+      scripts: ['shared/ai.js', 'apps/marketing/profile.js', 'shared/mkt-dash.js', 'shared/mkt-insights.js', 'shared/qr.js', 'shared/mkt-content.js', 'shared/projects.js', 'apps/olaf/room/files.js', 'apps/olaf/workspace.js'],
+      read: ['operations_overview', 'business_numbers', 'brand_profile', 'plan_list', 'content_list', 'project_list'],
+      never: ['list_dir', 'read_file', 'write_file', 'append_file', 'edit_file', 'use_skill', 'check_voice', 'invoice_get', 'project_get'],
       detail: [['invoices', 'invoice_get', 'operations_overview', (o) => [].concat(o.waitingForPayment || [], o.draftsNotSent || [], o.quotesOut || []).map((i) => ({ number: i.number }))],
         ['projects', 'project_get', 'project_list', (o) => (o.projects || []).filter((p) => p.status !== 'done').map((p) => ({ id: p.id }))]],
-      ask: ['What needs me today?', 'Put my brand on one page', 'Write this week’s post'] },
+      ask: ['What needs me today?', 'Put my brand on one page', 'Write this week’s post'],
+      // The ⚡ Skills button: [emoji, name, what it opens on Olaf's page].
+      jobs: [
+        ['This week', [['⏰', 'Weekly check-in', 'skill/marketing-journey/Weekly check-in'], ['✍️', 'This week’s posts', 'skill/social-media'], ['📰', 'Write a newsletter', 'skill/newsletter'], ['⭐', 'Get more reviews', 'skill/word-of-mouth']]],
+        ['Your website and your numbers', [['🧭', 'Does my website say who we are?', 'job/site'], ['🔎', 'Check the basics for Google', 'job/basics'], ['📈', 'What do my numbers say?', 'job/numbers'], ['📍', 'Easy to find', 'skill/local-presence']]],
+        ['Your brand', [['🪧', 'Brand on one page', 'skill/brand-session'], ['🔑', 'Buying moments', 'skill/category-entry-points'], ['🎨', 'Brand assets', 'skill/distinctive-assets'], ['⚔️', 'Battle cards', 'skill/competitive-battlecards']]],
+        ['Every month', [['📊', 'Monthly review', 'skill/marketing-journey/Monthly review'], ['🗓️', 'Make the plan again', 'replan'], ['💛', 'Brand health', 'skill/brand-health'], ['🗞️', 'Press and partners', 'skill/pr-local-press']]],
+      ] },
     ivy: { plugin: 'busy-growth', app: 'Busy Growth', hello: 'Set up Busy Growth with me', coll: 'ivy-files', lib: 'ivyLibrary', tools: () => BW.ivyTools, dirs: ['', 'output'],
-      scripts: ['shared/growth.js', 'shared/ai.js', 'apps/ivy/tools.js'],
+      scripts: ['shared/growth.js', 'shared/ai.js', 'apps/ivy/room/files.js', 'apps/ivy/tools.js'],
       read: ['growth_overview', 'skills_list', 'wins_list', 'learning_list', 'applications_list', 'career_list', 'cv_list', 'stories_list', 'contacts_list', 'reviews_list', 'library_search'],
-      never: ['list_files', 'read_file', 'write_file', 'use_skill', 'check_voice', 'suggest_next', 'library_read', 'application_get'],
+      never: ['list_files', 'read_file', 'write_file', 'append_file', 'edit_file', 'use_skill', 'check_voice', 'suggest_next', 'library_read', 'application_get'],
       detail: [['applications', 'application_get', 'applications_list', (o) => (Array.isArray(o) ? o : []).map((a) => ({ id: a.id }))]],
       ask: ['What am I worth?', 'Get me ready for my review', 'Help me find what I achieved this year'] },
     juno: { plugin: 'busy-home', app: 'Busy Home', hello: 'Set up Busy Home with me', coll: 'juno-files', lib: 'junoLibrary', tools: () => BW.junoTools, dirs: ['', 'output'],
-      scripts: ['shared/house.js', 'shared/filetext.js', 'shared/ai.js', 'apps/juno/tools.js'],
+      scripts: ['shared/house.js', 'shared/filetext.js', 'shared/ai.js', 'apps/juno/room/files.js', 'apps/juno/tools.js'],
       read: ['home_overview', 'papers_list', 'contracts_list', 'upkeep_list', 'inventory_list', 'letters_list', 'binder_list', 'move_get', 'household_list', 'costs_overview', 'tax_overview', 'drop_list'],
-      never: ['list_files', 'read_file', 'write_file', 'use_skill', 'check_voice', 'suggest_next', 'papers_search', 'paper_read', 'open_document'],
+      never: ['list_files', 'read_file', 'write_file', 'append_file', 'edit_file', 'use_skill', 'check_voice', 'suggest_next', 'papers_search', 'paper_read', 'open_document'],
       detail: [],
       ask: ['What do I need to do this week?', 'I have a letter I do not understand', 'What do we pay for every month?'] },
     wren: { plugin: 'busy-rentals', app: 'Busy Rentals', hello: 'Set up Busy Rentals with me', coll: 'wren-files', lib: 'wrenLibrary', tools: () => BW.wrenTools, dirs: ['', 'output'],
-      scripts: ['shared/rentals.js', 'shared/filetext.js', 'shared/ai.js', 'apps/wren/tools.js'],
+      scripts: ['shared/rentals.js', 'shared/filetext.js', 'shared/ai.js', 'apps/wren/room/files.js', 'apps/wren/tools.js'],
       read: ['rentals_overview', 'homes_list', 'country_pack', 'letters_list', 'costs_list', 'tax_year', 'inbox_list'],
-      never: ['list_files', 'read_file', 'write_file', 'use_skill', 'check_voice', 'suggest_next', 'home_get', 'rent_ledger', 'reports_get', 'deposit_state', 'rent_review', 'open_document', 'read_tenancy'],
+      never: ['list_files', 'read_file', 'write_file', 'append_file', 'edit_file', 'use_skill', 'check_voice', 'suggest_next', 'home_get', 'rent_ledger', 'reports_get', 'deposit_state', 'rent_review', 'open_document', 'read_tenancy'],
       detail: [['homes', 'home_get', 'homes_list', (o) => (Array.isArray(o) ? o : []).map((h) => ({ id: h.id }))],
         ['rent', 'rent_ledger', 'homes_list', (o) => (Array.isArray(o) ? o : []).filter((h) => h.tenancy && h.tenancy.id).map((h) => ({ tenancy_id: h.tenancy.id }))],
         ['reports', 'reports_get', 'homes_list', (o) => (Array.isArray(o) ? o : []).filter((h) => h.tenancy && h.tenancy.id).map((h) => ({ tenancy_id: h.tenancy.id }))]],
       ask: ['What is due at my rentals this month?', 'Read my tenancy agreement', 'The tenant reported a repair'] },
     sal: { plugin: 'busy-kitchen', app: 'Busy Kitchen', hello: 'Plan my week with me', coll: 'sal-files', lib: 'salLibrary', tools: () => BW.salTools, dirs: ['', 'output'],
-      scripts: ['shared/kitchen-data.js', 'shared/kitchen-words.js', 'shared/kitchen-swaps.js', 'shared/kitchen.js', 'shared/filetext.js', 'shared/ai.js', 'apps/sal/tools.js'],
+      scripts: ['shared/kitchen-data.js', 'shared/kitchen-words.js', 'shared/kitchen-swaps.js', 'shared/kitchen.js', 'shared/filetext.js', 'shared/ai.js', 'apps/sal/room/files.js', 'apps/sal/tools.js'],
       read: ['kitchen_overview', 'pantry_list', 'find_dishes', 'recipes_list', 'plan_list', 'shopping_list', 'cooked_list', 'food_calendar', 'inbox_list'],
-      never: ['list_files', 'read_file', 'write_file', 'use_skill', 'check_voice', 'suggest_next', 'recipe_get', 'dish_get', 'dishes_search', 'kitchen_get', 'convert', 'open_document'],
+      never: ['list_files', 'read_file', 'write_file', 'append_file', 'edit_file', 'use_skill', 'check_voice', 'suggest_next', 'recipe_get', 'dish_get', 'dishes_search', 'kitchen_get', 'convert', 'open_document'],
       detail: [['recipes', 'recipe_get', 'recipes_list', (o) => (Array.isArray(o) ? o : []).map((r) => ({ id: r.id }))],
         ['dishes', 'dish_get', 'plan_list', (o) => [...new Set((Array.isArray(o) ? o : []).map((p) => p.dishId).filter(Boolean))].map((id) => ({ id }))]],
       ask: ['What can I cook tonight?', 'Plan our dinners for this week', 'Read my grandmother’s recipe'] },
@@ -170,7 +177,7 @@ The skill "${x.id}" of the ${CFG.plugin} plugin explains the rest.
     if (!fresh.length) return [];
     const t = await tools(), took = [];
     for (const [path, text] of fresh) {
-      const out = await t.dispatch('write_file', { path, content: text });
+      const out = await t.dispatch('write_file', { path, content: text }, { ask: async () => true }); // the person's own Claude changed it; the version before is kept
       seen[path] = hash(text);
       if (out && typeof out === 'object') console.info('Not taken from Claude:', path, out.error); else took.push(path);
     }
@@ -182,7 +189,7 @@ The skill "${x.id}" of the ${CFG.plugin} plugin explains the rest.
   // ---------- cards ----------
   const allowed = async (tool) => { const t = await tools(); return t.TOOLS.some((d) => d.name === tool) && !CFG.never.includes(tool) && !CFG.read.includes(tool); };
   // What a step on a card does, in plain words (for "Look").
-  const WHAT = { plan_add: 'Add to your marketing plan', plan_update: 'Change your marketing plan', log_numbers: 'Record the numbers of the month', content_add: 'Put posts on your calendar', content_update: 'Change a post on your calendar',
+  const WHAT = { plan_add: 'Add to your marketing plan', plan_update: 'Change your marketing plan', plan_remove: 'Change your marketing plan', brand_profile_update: 'Change your brand profile', log_numbers: 'Record the numbers of the month', content_add: 'Put posts on your calendar', content_update: 'Change a post on your calendar',
     project_create: 'Start a project', project_update: 'Change a project', people_add: 'Add people to the team', plan_items_add: 'Add tasks to a project', task_update: 'Change a task', milestone_update: 'Change a milestone',
     project_log_add: 'Write in the project log', invoice_draft: 'Prepare a draft in Invoices & Quotes', document_add: 'Save a letter in the Document Maker',
     library_add: 'Save in your Library', skills_update: 'Update your Skills Map', learning_add: 'Add to your Learning Planner', learning_update: 'Update your Learning Planner', wins_add: 'Add to your Wins Log',
@@ -446,6 +453,7 @@ The skill "${x.id}" of the ${CFG.plugin} plugin explains the rest.
     paint();
   }
   BW.expertLink = { mode, brief, check, connect, paint, live, pickUp, viaClaude, askSkill, met: () => !!ls.get(K('met')), read: CFG.read, never: CFG.never, detail: CFG.detail.map((d) => d[1]) };
+  if (window.addEventListener) window.addEventListener('busy:model', () => paint());
   paint();
   // "Chat with Olaf" second in the rail, on every page of the paid app: the chat is always one click away.
   if (!DEMO) {
@@ -457,6 +465,28 @@ The skill "${x.id}" of the ${CFG.plugin} plugin explains the rest.
       if (here) { parts.querySelectorAll('[aria-current]').forEach((o) => o.removeAttribute('aria-current')); a.setAttribute('aria-current', 'page'); }
       a.innerHTML = `<span class="pe" aria-hidden="true">💬</span><span class="pn">${esc(BW.t(`Chat with ${x.name}`))}</span>`;
       parts.insertBefore(a, parts.children[1] || null);
+      // "⚡ Skills", third: what the expert does best, one click each, and in Find anything.
+      if (CFG.jobs) {
+        const goTo = (to) => {
+          const [kind, id, ...more] = to.split('/');
+          if (kind === 'skill' && viaClaude()) return askSkill(id, more.join('/'));
+          location.href = `${BW.root}apps/${x.id}/index.html#${kind}${id ? '/' + [id, ...more].map(encodeURIComponent).join('/') : ''}`;
+        };
+        const menu = () => {
+          const body = document.createElement('div');
+          body.className = 'sk-menu';
+          body.innerHTML = `<style>.sk-menu h3{margin:14px 0 8px;font-size:1rem}.sk-menu h3:first-of-type{margin-top:0}.sk-menu div{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}@media(max-width:760px){.sk-menu div{grid-template-columns:repeat(2,1fr)}}.sk-menu button.sk{display:flex;gap:10px;align-items:center;text-align:left;font:inherit;font-weight:700;color:inherit;padding:10px 12px;border:2px solid var(--border);border-radius:var(--r-sm);background:var(--app-soft);cursor:pointer}.sk-menu button.sk:hover{box-shadow:var(--shadow-sm)}.sk-menu .e{font-size:1.2rem}</style>`
+            + CFG.jobs.map(([head, list]) => `<h3>${esc(BW.t(head))}</h3><div>${list.map(([e, l, to]) => `<button type="button" class="sk" data-go="${esc(to)}"><span class="e" aria-hidden="true">${e}</span><span>${esc(BW.t(l))}</span></button>`).join('')}</div>`).join('');
+          const m = BW.modal({ title: `⚡ ${esc(BW.t('What {0} can do for you').replace('{0}', x.name))}`, body, wide: true, actions: [{ label: BW.t('All skills'), kind: 'ghost', onClick: () => goTo('tab/skills') }, { label: 'Close', kind: 'primary' }] });
+          body.querySelectorAll('[data-go]').forEach((b) => (b.onclick = () => { m.close(); goTo(b.dataset.go); }));
+        };
+        const s = document.createElement('a');
+        s.className = 'part'; s.dataset.part = 'expert-skills'; s.href = '#'; s.setAttribute('role', 'button');
+        s.onclick = (e) => { e.preventDefault(); menu(); };
+        s.innerHTML = `<span class="pe" aria-hidden="true">⚡</span><span class="pn">${esc(BW.t('Skills'))}</span>`;
+        parts.insertBefore(s, parts.children[2] || null);
+        if (!BW.paletteExtra || !BW.paletteExtra.jobs) { BW.paletteExtra = CFG.jobs.flatMap(([head, list]) => list.map(([e, l, to]) => ({ group: x.name, emoji: e, label: BW.t(l), sub: BW.t(head), run: () => goTo(to) }))).concat(BW.paletteExtra || []); BW.paletteExtra.jobs = true; }
+      }
     }
   }
   if (DEMO) return;

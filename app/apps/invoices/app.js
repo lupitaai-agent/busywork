@@ -378,7 +378,7 @@
     $('[data-totals]', main).innerHTML = `
       <div class="t"><span>${Lb.subtotal}</span><span>${BW.money(t.lines, cy)}</span></div>
       <div class="t disc"><span>${cur.discount != null && cur.discount !== '' ? `${Lb.discount.replace(/\s*\{p\}%/, '')}<input data-disc inputmode="decimal" value="${esc(cur.discount)}" aria-label="Discount percentage">%` : '<button class="link" data-adddisc>＋ Add a discount</button>'}</span><span>${t.discount ? '- ' + BW.money(t.discount, cy) : ''}</span></div>
-      ${t.vat.map((v) => `<div class="t"><span>${Lb.vatLine.replace('{r}', v.rate)}</span><span>${BW.money(v.amount, cy)}</span></div>`).join('')}
+      ${t.vat.map((v) => `<div class="t"><span>${Lb.vatLine.replace('{r}', v.rate).replace('{b}', BW.money(v.base, cy))}</span><span>${BW.money(v.amount, cy)}</span></div>`).join('')}
       ${cur.reverseCharge ? `<div class="t"><span>${Lb.reverse}</span><span>${BW.money(0, cy)}</span></div>` : ''}
       <div class="grand"><span>${Lb.total}</span><span>${BW.money(t.total, cy)}</span></div>
       ${paid && cur.kind === 'invoice' && BW.balanceOf(cur) > 0 ? `<div class="t"><span>${Lb.paid}</span><span>- ${BW.money(paid, cy)}</span></div><div class="t" style="font-weight:850;color:#1E1B2E"><span>${Lb.due2}</span><span>${BW.money(BW.balanceOf(cur), cy)}</span></div>` : ''}`;
@@ -587,6 +587,24 @@
       firm: (o) => ['Lembrete: fatura vencida', `${o.hi}\n\nA fatura ${o.no} no valor de ${o.amount} está vencida há ${o.late} dias. Você consegue quitá-la esta semana?${o.p2}\n\nSe houver algo errado, é só me avisar.\n\n${o.sign}`],
       final: (o) => ['Último aviso', `${o.hi}\n\nApesar dos lembretes anteriores, a fatura ${o.no} no valor de ${o.amount} continua em aberto (${o.late} dias de atraso). Peço que o pagamento seja feito em até 7 dias; depois disso, terei que tomar outras providências.${o.p2}\n\n${o.sign}`],
     },
+    ja: {
+      hi: (f) => (f ? `${f} 様` : 'ご担当者様'),
+      pay: (o) => `お振込先：${o.iban}（名義：${o.name}）。お振込みの際は、請求書番号 ${o.no} をお書き添えください。`,
+      quote: (o) => `${o.hi}\n\nいつもお世話になっております。\n見積書 ${o.no}（${o.amount}）をお送りします。有効期限は${o.valid}です。ご不明な点がございましたら、このメールにご返信ください。\n\nどうぞよろしくお願いいたします。\n\n${o.sign}`,
+      invoice: (o) => `${o.hi}\n\nいつもお世話になっております。\n請求書 ${o.no}（${o.amount}）をお送りします。お支払期限は${o.due}です。${o.p1}\n\nどうぞよろしくお願いいたします。\n\n${o.sign}`,
+      friendly: (o) => ['お支払いのご確認', `${o.hi}\n\nいつもお世話になっております。\n${o.dueShort}がお支払期限の請求書 ${o.no}（${o.amount}）について、まだご入金を確認できておりません。お手数ですが、ご確認をお願いいたします。${o.p2}\n\n行き違いですでにお支払いいただいておりましたら、どうかご容赦ください。\n\n${o.sign}`],
+      firm: (o) => ['お支払いのお願い（期限を過ぎた請求書）', `${o.hi}\n\nいつもお世話になっております。\n請求書 ${o.no}（${o.amount}）は、お支払期限を${o.late}日過ぎております。今週中にお支払いいただけますでしょうか。${o.p2}\n\n内容に誤りなどございましたら、お知らせください。\n\n${o.sign}`],
+      final: (o) => ['最終のお願い（未払いの請求書）', `${o.hi}\n\n先日よりお願いしております請求書 ${o.no}（${o.amount}）は、お支払期限を${o.late}日過ぎた現在も、ご入金を確認できておりません。恐れ入りますが、7日以内にお支払いください。お支払いがない場合は、次の手続きに進まざるを得ません。${o.p2}\n\n${o.sign}`],
+    },
+    ko: {
+      hi: (f) => (f ? `${f}님, 안녕하세요.` : '안녕하세요.'),
+      pay: (o) => `입금 계좌: ${o.iban} (예금주: ${o.name}). 입금하실 때 청구서 번호 ${o.no}를 적어 주세요.`,
+      quote: (o) => `${o.hi}\n\n견적서 ${o.no}(${o.amount})를 첨부해 드립니다. ${o.valid}까지 유효합니다. 궁금한 점이 있으시면 이 메일로 답장해 주세요.\n\n감사합니다.\n${o.sign}`,
+      invoice: (o) => `${o.hi}\n\n청구서 ${o.no}(${o.amount})를 첨부해 드립니다. 납부 기한은 ${o.due}입니다.${o.p1}\n\n감사합니다.\n\n${o.sign}`,
+      friendly: (o) => ['입금 확인 부탁드립니다', `${o.hi}\n\n${o.dueShort}이 납부 기한이었던 청구서 ${o.no}(${o.amount})의 입금이 아직 확인되지 않아 연락드립니다. 한번 확인해 주시면 감사하겠습니다.${o.p2}\n\n이미 입금하셨다면 이 메일은 무시하셔도 됩니다. 감사합니다.\n\n${o.sign}`],
+      firm: (o) => ['입금 요청: 기한이 지난 청구서', `${o.hi}\n\n청구서 ${o.no}(${o.amount})의 납부 기한이 ${o.late}일 지났습니다. 이번 주 안에 입금해 주실 수 있을까요?${o.p2}\n\n내용에 잘못된 점이 있으면 알려 주세요.\n\n${o.sign}`],
+      final: (o) => ['최종 안내: 미납 청구서', `${o.hi}\n\n여러 차례 안내해 드렸으나 청구서 ${o.no}(${o.amount})가 아직 미납 상태입니다(${o.late}일 경과). 7일 이내에 입금해 주시기 바랍니다. 입금되지 않으면 다음 절차를 진행할 수밖에 없습니다.${o.p2}\n\n${o.sign}`],
+    },
   };
   // i18n: end
   // The facts of the current invoice, ready for the texts above.
@@ -595,7 +613,7 @@
     const date = (iso, o) => BW.fmtDate(iso, o || { day: 'numeric', month: 'long', year: 'numeric' }, lang);
     const o = { no: cur.number, amount, iban: s.iban, name: s.businessName, valid: date(cur.validUntil), due: date(cur.dueDate), dueShort: date(cur.dueDate, { day: 'numeric', month: 'long' }),
       late: Math.max(0, Math.round((Date.parse(BW.today()) - Date.parse(cur.dueDate)) / 864e5)),
-      sign: [s.ownerName, s.businessName].filter((x, i, a) => x && a.indexOf(x) === i).join('\n'), hi: M.hi((c.contact || '').trim().split(/\s+/)[0]) };
+      sign: [s.ownerName, s.businessName].filter((x, i, a) => x && a.indexOf(x) === i).join('\n'), hi: M.hi(lang === 'ja' || lang === 'ko' ? (c.contact || '').trim() : (c.contact || '').trim().split(/\s+/)[0]) };
     const pay = s.iban ? M.pay(o) : '';
     return Object.assign(o, { p1: pay ? '\n' + pay : '', p2: pay ? '\n\n' + pay : '', M });
   }

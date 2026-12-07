@@ -48,6 +48,13 @@
     if (!toldOlaf && (!profile || !profile.onboarded)) add(profile ? 70 : 96, { c: 'sun', e: '🪧', t: 'Put your brand on one page', s: 'Brand · what you sell, when people need you, what makes you recognisable. Ten minutes.', b: 'Start', href: olaf ? 'apps/olaf/index.html#skill/onboarding' : 'brand.html' });
     else if (profile && profile.onboarded && pct < 100) add(60, { c: 'sun', e: '🪧', t: `Your brand page is ${pct}% filled in`, s: 'Brand · a few answers are still missing', b: 'Finish it', href: 'brand.html' });
     if (profile && !inMonth(year[0]).length) add(65, { c: 'pink', e: '🗓️', t: `Nothing is planned for ${BW.fmtDate(year[0] + '-01', { month: 'long' })}`, s: 'Marketing · buyers look every month', b: 'Plan something', href: 'apps/marketing/index.html#tab/plan' });
+    // With Olaf: the check-in when its day has come (or was never set), and the month's numbers.
+    const path = (files.find((f) => f.path === 'memory/marketing-journey.md') || {}).content || '';
+    if (olaf && path) {
+      const next = (path.match(/\*\*Next check-in:\*\*\s*(\d{4}-\d{2}-\d{2})/) || [])[1] || '';
+      if (!next || next <= today) add(85, { c: 'grape', e: '⏰', t: 'Weekly check-in with Olaf', s: 'Marketing · ten minutes: what you did, and what comes next', b: 'Start', href: 'apps/olaf/index.html#skill/marketing-journey/Weekly check-in' });
+      if (!(await BW.store.all('mktnumbers')).some((x) => x.month === today.slice(0, 7))) add(45, { c: 'sky', e: '📊', t: 'Add this month’s numbers', s: 'Marketing · reviews, visits and followers: what you know', b: 'Add them', href: 'apps/olaf/index.html#numbers' });
+    }
     const drafts = invoices.filter((i) => i.kind === 'invoice' && i.status === 'draft');
     if (drafts.length) add(55, { c: 'mint', e: '✉️', t: drafts.length === 1 ? `An invoice for ${nameOf(drafts[0])} is ready to send` : `${drafts.length} invoices are ready to send`, s: 'Operations · a draft earns nothing', b: 'Send it', href: drafts.length === 1 ? `apps/invoices/index.html#edit/${drafts[0].id}` : 'apps/invoices/index.html' });
     const soon = open.filter((t) => t.due > today && t.due <= BW.addDays(today, 2));

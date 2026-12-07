@@ -46,9 +46,9 @@
     const date = /^\d{4}-\d{2}-\d{2}$/.test(fm.date || '') ? fm.date : (name.match(/\d{4}-\d{2}-\d{2}/) || [])[0] || String(f.updatedAt || f.createdAt || '').slice(0, 10);
     const title = ((body.match(/^#\s+(.+)$/m) || [])[1] || name.replace(/-\d{4}-\d{2}-\d{2}$/, '').replace(/-/g, ' ')).trim();
     const first = body.replace(/^#.*$/gm, '').split(/\n\s*\n/).map((x) => x.replace(/[*_>#`-]/g, '').trim()).find((x) => x.length > 20) || '';
-    return { path: f.path, skill, date, title, headline: fm.headline || '', summary: fm.headline || short(first, 160), score: fm.score || '', next: fm.next || '', body };
+    return { path: f.path, skill, date, title, headline: fm.headline || '', summary: fm.headline || short(first, 160), score: /^\D{0,2}\d/.test(fm.score || '') ? fm.score : '', at: f.updatedAt || f.createdAt || '', next: fm.next || '', body };
   }
-  const reportsOf = (files) => files.filter((f) => /^output\/[^/]+\.md$/i.test(f.path || '') && !/README\.md$/i.test(f.path) && f.content && !f.example).map(parse).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+  const reportsOf = (files) => files.filter((f) => /^output\/[^/]+\.md$/i.test(f.path || '') && !/README\.md$/i.test(f.path) && f.content && !f.example).map(parse).sort((a, b) => (b.date || '').localeCompare(a.date || '') || b.at.localeCompare(a.at));
   const ago = (d) => (d ? Math.round((new Date(BW.today()) - new Date(d)) / 864e5) : null);
   const when = (d) => (d ? BW.fmtDate(d, { day: 'numeric', month: 'short' }) : '');
   const state = (sk, r) => (!r ? 'none' : ago(r.date) >= sk.redo ? 'aging' : 'done');

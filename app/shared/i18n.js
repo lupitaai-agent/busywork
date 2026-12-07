@@ -4,7 +4,7 @@
    A word list entry with {0} is a pattern: "{0} open invoices" also translates "3 open invoices".
 
    The language: the one chosen in Busy (kept in the browser as busy.lang), else the browser's or computer's
-   own language when Busy has it (Dutch, German, Spanish, Italian, Brazilian Portuguese), else English. A page
+   own language when Busy has it (Dutch, German, Spanish, Italian, Brazilian Portuguese, Japanese, Korean), else English. A page
    of the website in another language says its language itself (data-lang). Loaded before core.js; a plain
    script, so it also works from files on disk and in the desktop apps. Nothing is sent anywhere.
 
@@ -13,8 +13,13 @@
 (function () {
   'use strict';
   var me = document.currentScript;
-  var SUPPORTED = ['nl', 'de', 'es', 'it', 'pt-br'];
-  var HTML_LANG = { nl: 'nl', de: 'de', es: 'es', it: 'it', 'pt-br': 'pt-BR', en: 'en' };
+  var SUPPORTED = ['nl', 'de', 'es', 'it', 'pt-br', 'ja', 'ko'];
+  var HTML_LANG = { nl: 'nl', de: 'de', es: 'es', it: 'it', 'pt-br': 'pt-BR', ja: 'ja', ko: 'ko', en: 'en' };
+
+  // Japanese and Korean are in the apps that have the words; these pages are still in the other six languages.
+  var NOT_YET = /(^|\/)((growth|rentals|home|kitchen)(-[\w]+)?\.html|apps\/(library|learning|skills|wins|jobs|cv|stories|contacts|review|homes|rent|rentcosts|rentletters|papers|contracts|upkeep|inventory|letters|moving|binder|costs|kitchens|recipes|plan|pantry|ivy|wren|juno|sal)\/[^\/]*)$/;
+  var NO_ASIA = !(me && me.dataset.lang) && NOT_YET.test(location.pathname);
+  if (NO_ASIA) SUPPORTED = SUPPORTED.filter(function (l) { return l !== 'ja' && l !== 'ko'; });
 
   function choose() {
     if (me && me.dataset.lang) return me.dataset.lang;
@@ -25,7 +30,7 @@
   }
   var lang = choose();
   window.BusyLang = lang;
-  window.BusyLanguages = [['en', 'English'], ['nl', 'Nederlands'], ['de', 'Deutsch'], ['es', 'Español'], ['it', 'Italiano'], ['pt-br', 'Português (Brasil)']];
+  window.BusyLanguages = [['en', 'English'], ['nl', 'Nederlands'], ['de', 'Deutsch'], ['es', 'Español'], ['it', 'Italiano'], ['pt-br', 'Português (Brasil)'], ['ja', '日本語'], ['ko', '한국어']].filter(function (l) { return l[0] === 'en' || SUPPORTED.indexOf(l[0]) >= 0; });
   // Choosing a language: kept in this browser (or this app) and the page starts again in it.
   window.BusySetLanguage = function (l) { try { localStorage.setItem('busy.lang', l); } catch (e) { /* ignore */ } location.reload(); };
   window.BusyI18n = { lang: lang, t: function (s) { return s; } };
@@ -134,10 +139,20 @@
   function text(node) {
     if (mine.get(node) === node.data || !node.parentNode || skipped(node.parentNode)) return;
     var t = tr(node.data);
+    // Japanese has no spaces between words, and its own full stop: what English needs around a bold word or a link goes
+    if (lang === 'ja') {
+      if (/^\s*[.,]\s*$/.test(t) && node.previousSibling && node.previousSibling.nodeType === 1) t = t.trim() === '.' ? '。' : '、';
+      else if (t !== node.data) {
+        if (beside(node.previousSibling)) t = t.replace(/^\s+(?=[\u3000-\u9fff\uff00-\uff60])/, '');
+        if (beside(node.nextSibling)) t = t.replace(/([\u3000-\u9fff\uff00-\uff60])\s+$/, '$1');
+      }
+    }
     if (t !== node.data) { node.data = t; mine.set(node, t); }
   }
+  function beside(s) { return s && s.nodeType === 1 && /^(B|A|STRONG|EM|I)$/.test(s.tagName) && /[A-Za-z0-9\u3040-\u9fff」』）”"]/.test(s.textContent); }
+  // The hint in a big text box is ours; what is typed in it is not.
   function attrs(el) {
-    if (skipped(el)) return;
+    if (el.tagName === 'TEXTAREA' ? el.getAttribute('translate') === 'no' || skipped(el.parentNode) : skipped(el)) return;
     var done = mine.get(el) || {};
     for (var i = 0; i < ATTRS.length; i++) {
       var a = el.getAttribute(ATTRS[i]);
@@ -147,7 +162,7 @@
   function walk(root) {
     if (root.nodeType === 3) return text(root);
     if (root.nodeType !== 1 && root.nodeType !== 11) return;
-    if (root.nodeType === 1) { if (skipped(root)) return; attrs(root); }
+    if (root.nodeType === 1) { if (root.tagName === 'TEXTAREA') return attrs(root); if (skipped(root)) return; attrs(root); }
     var w = document.createTreeWalker(root, 5 /* elements and text */, null), n;
     while ((n = w.nextNode())) { if (n.nodeType === 3) text(n); else attrs(n); }
   }

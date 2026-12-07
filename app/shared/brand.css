@@ -550,3 +550,9 @@ body.has-rail { padding-left: var(--rail); }
 .rail-helper .go-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: 6px; max-width: none; }
 .rail-helper .go-row .go { margin-top: 0; }
 .rail-helper .room-go { font-size: .78rem; font-weight: 750; color: var(--ink-2); }
+
+/* Japanese: headings break between words and are not squeezed */
+:lang(ja) h1, :lang(ja) h2, :lang(ja) h3 { word-break: auto-phrase; letter-spacing: 0; line-height: 1.25; text-wrap: balance; }
+/* Korean: lines break between words */
+:lang(ko) { word-break: keep-all; overflow-wrap: break-word; }
+:lang(ko) h1, :lang(ko) h2, :lang(ko) h3 { letter-spacing: -.02em; line-height: 1.25; text-wrap: balance; }

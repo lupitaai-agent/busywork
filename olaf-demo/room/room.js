@@ -90,6 +90,8 @@
     fig.setAttribute('aria-hidden', 'true');
     fig.innerHTML = `<div class="place-frame"><img src="${BASE}${NAME}${sea ? '-' + sea : ''}${tod}.jpg" alt=""></div><img class="pose" src="${BASE}${NAME}-hello.png" alt=""><p class="expert-say" hidden></p><div class="expert-tip" hidden></div>`;
     main.before(fig);
+    // Where the expert stands until the moving room says so (or always, on a computer that draws it still).
+    fig.style.setProperty('--head-x', Math.round(fig.clientWidth * 0.62) + 'px'); fig.style.setProperty('--head-y', Math.round((fig.clientHeight || 280) * 0.4) + 'px');
     const still = fig.querySelector('.place-frame > img');  // a room without this season's picture: the summer one
     still.addEventListener('error', () => { if (sea) still.src = `${BASE}${NAME}${tod}.jpg`; }, { once: true });
     wrapAi();

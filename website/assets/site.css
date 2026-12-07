@@ -988,3 +988,7 @@ ol.facts.steps{list-style:decimal;padding-left:22px}
 :root { --ink-3: #6E6987; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --ink-3: #9A95B4; } }
 :root[data-theme="dark"], .dark-band { --ink-3: #9A95B4; }
+/* Japanese and Korean: lines break between words, and headings are not squeezed */
+:lang(ko) { word-break: keep-all; overflow-wrap: break-word; }
+:lang(ja) h1, :lang(ja) h2, :lang(ja) h3 { word-break: auto-phrase; letter-spacing: 0; line-height: 1.25; text-wrap: balance; }
+:lang(ko) h1, :lang(ko) h2, :lang(ko) h3 { letter-spacing: -.02em; line-height: 1.25; text-wrap: balance; }
