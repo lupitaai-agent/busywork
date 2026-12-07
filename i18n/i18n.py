@@ -295,7 +295,7 @@ EXTRA_KEYS += [k for k in json.loads((HERE / "extra-keys.json").read_text()) if 
 
 
 # Pages whose words are not in Japanese and Korean yet: there they stay in English.
-NO_ASIA_PAGES = re.compile(r"^growth/(?!your-review)|^home/(?!index)")
+NO_ASIA_PAGES = re.compile(r"^growth/(?!your-review)")
 
 
 def has_page(text: str, lang: str, rel: str = "") -> bool:
