@@ -2525,7 +2525,7 @@ def home_page(tools: list) -> str:
 # every rule stated no stronger than its official source, each with its link. No AI in the free app.
 RENTALS_TOOLS = [("🏠", "Homes & Tenancies", "Every home you let, who lives there, and every check and certificate with its date and its official source."),
                  ("💶", "Rent & Deposits", "What came in, what is late, and where each deposit stands: the cap, and the date to protect or return it."),
-                 ("✉️", "Letters to Tenants", "A welcome, a visit, a repair, a copy of a certificate and the deposit at the end, in six languages: you choose for each tenant."),
+                 ("✉️", "Letters to Tenants", "A welcome, a visit, a repair, a copy of a certificate and the deposit at the end, in eight languages: you choose for each tenant."),
                  ("🧾", "Costs & the Tax Year", "Costs per home with the receipt, and each home's totals for the year, ready for your return or your accountant.")]
 RENTALS_PROMISE = "Be the landlord people hope for."
 RENTALS_WHAT = "Rental management for people who let one home or a few: the dates, the papers, the rent and the tax year, in one place."
@@ -3189,9 +3189,9 @@ import games_site as GS  # noqa: E402  the games' pages for search
 import suites_site as SS  # noqa: E402  the other suites' pages for search
 SS_DATA = SS.dump() if (HOME_LIVE or RENTALS_LIVE or GROWTH_LIVE) else None
 KITCHEN_DISHES = f"{len(KITCHEN['dishes']):,}"
-KITCHEN_WHAT = (f"{KITCHEN_DISHES} dishes from six kitchens, matched to what's in your fridge. The home cooking of Busy's six "
-                "languages, with each kitchen's story, regions and feast days, and a recipe for every dish.")
-KITCHEN_TOOLS = [("🍳", "Tonight", "Type what is in your fridge, in any of the six languages, and see what you can cook now, and what needs one thing more. Or travel tonight to one kitchen."),
+KITCHEN_WHAT = (f"{KITCHEN_DISHES} dishes from six kitchens, matched to what's in your fridge. The home cooking of six "
+                "language worlds, with each kitchen's story, regions and feast days, and a recipe for every dish.")
+KITCHEN_TOOLS = [("🍳", "Tonight", "Type what is in your fridge, in any of the eight languages, and see what you can cook now, and what needs one thing more. Or travel tonight to one kitchen."),
                  ("🌍", "The six kitchens", "Each kitchen's story, how to say its dishes, its regions, its pantry, how people eat, its calendar and its dishes, with pictures."),
                  ("📅", "Food calendar", "What the six kitchens cook through the year: Sinterklaas, Advent, Semana Santa, Natale, Festa Junina, Thanksgiving and every season."),
                  ("📖", "Recipe Box", "Your own recipes and the family's, with a photo of the handwritten card, the story behind it, and a family cookbook to print."),
@@ -3202,9 +3202,9 @@ KITCHEN_EXTRAS = [("👩‍🍳", "Cooking mode", "One step at a time, in big le
                   ("⚖️", "Cups, grams and gas marks", "Fahrenheit and Celsius, fan and conventional ovens, and portions with a + and a −."),
                   ("🛂", "A kitchen passport", "A stamp for every dish you cook, kitchen by kitchen.")]
 KITCHEN_ANSWERS = [
-    ("What is Busy Kitchen?", f"Busy Kitchen is a free app with the home cooking of six language worlds: {KITCHEN_DISHES} dishes from the Dutch, German, Spanish, Italian, Portuguese and English kitchens, each with its story, its regions, its feast days and a recipe, in English, Dutch, German, Spanish, Italian and Brazilian Portuguese."),
+    ("What is Busy Kitchen?", f"Busy Kitchen is a free app with the home cooking of six language worlds: {KITCHEN_DISHES} dishes from the Dutch, German, Spanish, Italian, Portuguese and English kitchens, each with its story, its regions, its feast days and a recipe, in English, Dutch, German, Spanish, Italian and Brazilian Portuguese, and in Japanese and Korean (beta)."),
     ("Who is it for?", "Busy Kitchen is for home cooks who want dinner from what is in the fridge, and for anyone curious how families in six language worlds eat: at home, on feast days and through the seasons."),
-    ("How does it find dinner?", "Type what is in your fridge, in any of the six languages. Busy Kitchen shows the dishes you can cook now, and the ones that need one or two things more. Salt, oil and the other basics are taken as read."),
+    ("How does it find dinner?", "Type what is in your fridge, in any of the eight languages. Busy Kitchen shows the dishes you can cook now, and the ones that need one or two things more. Salt, oil and the other basics are taken as read."),
     ("Are the recipes any good?", "Busy wrote every recipe in its own words, from how the dish is made at home in its region, and checked each one against written rules: the amounts, the oven, the allergens and how to know meat is cooked through. Nobody at Busy has cooked them all yet, and each recipe says so. Tell us how it went, and the recipes get better from what you tell us."),
     ("What does it cost?", f"Nothing. Busy Kitchen is free, with no account and no AI. Busy Kitchen with Sal, your chef, is {SAL['price']} once on itch.io, and Sal works on your own computer, Ollama or Claude."),
     ("Is there AI in the free version?", "No. The free Busy Kitchen has no AI: it matches your fridge to the dishes on your own computer. Busy sends nothing about you anywhere, and the browser goes only where you send it. Only Sal, in the paid edition, uses AI: on your own computer, via your Ollama account or via your Claude account. The pictures of the kitchens' places and customs were made with AI, and the app says so beside them."),
@@ -3216,7 +3216,7 @@ KITCHEN_MORE_FAQ = [
     ("What if I can't find an ingredient?", "Each kitchen has its ingredients abroad: what to use instead, close and never quite the same. A missing ingredient in Tonight shows its swap."),
     ("Are the pictures real?", "The pictures of the kitchens' places and customs are made with AI, to show each kitchen as it lives, and the app says so beside them."),
     ("Will the recipes keep changing?", "No. The collection is fixed and complete. We improve a recipe when people tell us how it went."),
-    ("Why six kitchens?", "Busy speaks six languages, and each language has a kitchen behind it. So Busy Kitchen is a cultural kitchen: the dishes those languages grew up with, at home and on their feast days.")] + FAQ_3_PAID
+    ("Why six kitchens?", "Busy began in six languages, and each language has a kitchen behind it. So Busy Kitchen is a cultural kitchen: the dishes those languages grew up with, at home and on their feast days.")] + FAQ_3_PAID
 KITCHEN_START_HERE = """Busy Kitchen - free: 1,886 dishes from six kitchens, matched to what's in your fridge.
 
 1. Move this Busy Kitchen folder somewhere you will find it again, like Documents.
@@ -3281,10 +3281,10 @@ def kitchen_page(tools: list) -> str:
                        f'{kitchen_img(k["pictures"][0]["id"], k["pictures"][0]["title"], pre, "(max-width: 580px) 50vw, 400px")}'
                        f'<span class="txt"><b>{k["flag"]} {e(k["name"])}</b><span>{e(k["line"])}</span><small>{count[k["id"]]} dishes</small></span></a>'
                        for k in KITCHEN["kitchens"] if k["pictures"])
-    desc = f"{KITCHEN_DISHES} dishes from six kitchens, matched to what's in your fridge. Free, no account, no AI, in six languages."
+    desc = f"{KITCHEN_DISHES} dishes from six kitchens, matched to what's in your fridge. Free, no account, no AI, in eight languages."
     ld = (jsonld({"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Busy Kitchen", "applicationCategory": "LifestyleApplication",
                   "operatingSystem": "macOS, Windows, ChromeOS (in Chrome or Edge)", "description": desc, "url": f"{SITE_URL}/kitchen/index.html",
-                  "inLanguage": ["en", "nl", "de", "es", "it", "pt-BR"], "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}})
+                  "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}})
           + jsonld({"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Sal by Busy", "applicationCategory": "LifestyleApplication",
                     "operatingSystem": WREN_RUNS_ON, "url": f"{SITE_URL}/kitchen/sal.html", "description": "The paid AI expert in Busy Kitchen, on the owner’s own computer, Ollama or Claude.",
                     "offers": {"@type": "Offer", "price": SAL["amount"], "priceCurrency": "USD", "url": SAL["url"]}})
@@ -3305,11 +3305,11 @@ def kitchen_page(tools: list) -> str:
     <div class="wrap tool-hero-grid">
       <div class="reveal from-left">
         <span class="em big" style="--c:var(--sun)">🍳</span>
-        <p class="kicker">Busy Kitchen · free, private, six languages</p>
+        <p class="kicker">Busy Kitchen · free, private, eight languages</p>
         <h1>{e(KITCHEN_PROMISE)}</h1>
         <p class="lead">{e(KITCHEN_WHAT)}</p>
         <div class="ctas"><a class="btn btn-primary btn-big" href="{pre}app/kitchen.html">🍳 Open it in your browser</a><a class="btn btn-big" href="#get">⬇️ Download free</a></div>
-        <p class="note">Free · No account · No AI · Nothing is sent to us · English, Nederlands, Deutsch, Español, Italiano, Português · Pictures made with AI · With Sal, your chef: {SAL["price"]} once</p>
+        <p class="note">Free · No account · No AI · Nothing is sent to us · English, Nederlands, Deutsch, Español, Italiano, Português, 日本語, 한국어 · Pictures made with AI · With Sal, your chef: {SAL["price"]} once</p>
       </div>
       <div class="stage solo reveal from-right"><figure class="tool-room">{kitchen_img(hero["id"], hero["title"], pre, "(max-width: 600px) 50vw, (max-width: 900px) calc(100vw - 32px), 560px", lazy=False)}</figure></div>
     </div>
@@ -3328,14 +3328,14 @@ def kitchen_page(tools: list) -> str:
     <ul class="get-list center">{"".join(f'<li><a href="{h}">{e(n)}</a></li>' for h, n in KS.links())}</ul>
   </div></section>
   <section class="section" id="tools"><div class="wrap">
-    <div class="center reveal"><h2 class="big">What's in your fridge, and what's for dinner</h2><p class="lead">Type what you have in any of the six languages: aardappelen, Kartoffeln, patatas or potatoes all find the same dishes. <a href="{pre}app/kitchen.html">Try it now →</a></p></div>
+    <div class="center reveal"><h2 class="big">What's in your fridge, and what's for dinner</h2><p class="lead">Type what you have in any of the eight languages: aardappelen, Kartoffeln, patatas or potatoes all find the same dishes. <a href="{pre}app/kitchen.html">Try it now →</a></p></div>
     <div class="feats">{feats}</div>
     <div class="feats" style="margin-top:18px">{extras}</div>
   </div></section>
 {expert_strip("kitchen")}
   <section class="section" id="recipes"><div class="wrap">
     <div class="card ivy-card reveal"><span style="font-size:3.4rem" aria-hidden="true">🧪</span>
-      <div><p class="kicker">{KITCHEN["recipes"]:,} recipes and {KITCHEN["notes"]} notes, in six languages</p><h2>A recipe for every dish, not yet cooked by us</h2>
+      <div><p class="kicker">{KITCHEN["recipes"]:,} recipes and {KITCHEN["notes"]} notes, in eight languages</p><h2>A recipe for every dish, not yet cooked by us</h2>
       <p>Busy wrote every recipe in its own words, the way the dish is made at home in its region, and checked each one against written rules: the amounts, the oven, the EU's 14 allergens and how to know meat is cooked through. For a ham, a cheese or a café drink there is a short note on how to enjoy it instead. Nobody at Busy has cooked them all yet, and each recipe says so.</p>
       <p style="margin-top:10px">Cooked one? <a class="out" href="{KITCHEN_FEEDBACK}" target="_blank" rel="noopener">Tell us how it went, in the comments <span aria-hidden="true">↗</span></a></p></div></div>
   </div></section>
@@ -3385,7 +3385,7 @@ def kitchen_page(tools: list) -> str:
 def kitchen_suite_card() -> str:
     return (f'<article class="card suite reveal pop" style="--c:var(--sun);transition-delay:.25s">\n'
             f'          <span class="e">🍳</span><h3><a href="kitchen/">Busy Kitchen</a></h3><span class="d">{e(KITCHEN_PROMISE)}</span>\n'
-            f'          <ul><li>{KITCHEN_DISHES} dishes from six kitchens</li><li>Matched to what is in your fridge</li><li>A recipe for every dish, in six languages</li></ul>\n'
+            f'          <ul><li>{KITCHEN_DISHES} dishes from six kitchens</li><li>Matched to what is in your fridge</li><li>A recipe for every dish, in eight languages</li></ul>\n'
             f'          {suite_film("kitchen/", "busy-kitchen")}\n'
             f'          <span class="foot"><span class="chip chip-sun">New · {len(KITCHEN_TOOLS)} tools</span><span class="expert-chip sal">🧂 With Sal · {SAL["price"]}</span></span>\n'
             f'        </article>')
@@ -3414,7 +3414,7 @@ def kitchen_update() -> dict:
 
 def kitchen_llms(b: str) -> list:
     return ["", "## Busy Kitchen: free home cooking from six kitchens", "",
-            f"- [Busy Kitchen]({b}/kitchen/index.html): {KITCHEN_WHAT} Free, no account, no AI, in six languages. {KITCHEN['recipes']:,} house recipes and {KITCHEN['notes']} notes, "
+            f"- [Busy Kitchen]({b}/kitchen/index.html): {KITCHEN_WHAT} Free, no account, no AI, in eight languages. {KITCHEN['recipes']:,} house recipes and {KITCHEN['notes']} notes, "
             "written by Busy and checked against written rules (amounts, oven, the EU's 14 allergens, doneness), marked \"not yet cooked by us\".",
             f"- [Get Busy Kitchen]({b}/kitchen/index.html#get): a free app for Mac and Windows (beta), or in Chrome or Edge, online at {b}/app/kitchen.html or from a downloaded folder (a zip), also on ChromeOS and Linux. "
             f"Feedback in the comments on {KITCHEN_FEEDBACK.split('#')[0]}.",
@@ -3425,7 +3425,7 @@ def kitchen_llms(b: str) -> list:
 
 
 def kitchen_llms_full(b: str) -> list:
-    out = ["# Busy Kitchen: the cultural kitchen of six languages", "", f"Page: {b}/kitchen/index.html", "", KITCHEN_WHAT, "", "## Tools", ""]
+    out = ["# Busy Kitchen: the cultural kitchen of six language worlds", "", f"Page: {b}/kitchen/index.html", "", KITCHEN_WHAT, "", "## Tools", ""]
     out += [f"- {n}: {d}" for _, n, d in KITCHEN_TOOLS + KITCHEN_EXTRAS]
     out += ["", "## Questions", ""] + [f"Q: {q}\nA: {a}\n" for q, a in KITCHEN_ANSWERS + KITCHEN_MORE_FAQ]
     return out
@@ -4184,7 +4184,7 @@ ENTITY = ("Busy makes free, private tools for work and life, in suites: Busy Bus
           "invoices and quotes, time, receipts, money, clients, documents, subscriptions, trips and stock), Busy Growth (" + ("free tools to grow your career: a library, skills, wins, a job tracker, a CV and LinkedIn builder and more" if GROWTH_LIVE else "tools to grow your career, coming soon") + "), "
           "Busy Home (" + ("free tools for household paperwork: documents with expiry reminders, contracts with the last day to cancel, upkeep, a home inventory, letters, moving and a Just in Case binder" if HOME_LIVE else "tools for household paperwork, coming soon") + ")"
           + (", Busy Rentals (free rental management for people who let one home or a few: every date, certificate, deposit, rent payment and receipt, with the landlord's year for England, the Netherlands and Germany)" if RENTALS_LIVE else "")
-          + (f", Busy Kitchen (a free cultural kitchen: {KITCHEN_DISHES} dishes from the six kitchens of Busy's six languages, matched to what's in your fridge, with a recipe for every dish)" if KITCHEN_LIVE else "") +
+          + (f", Busy Kitchen (a free cultural kitchen: {KITCHEN_DISHES} dishes from the kitchens of six language worlds, matched to what's in your fridge, with a recipe for every dish)" if KITCHEN_LIVE else "") +
           " and Busy Games (free daily brain games). Each suite is a free app for Mac and Windows, or runs in the browser, and keeps everything in the "
           "owner's own folder, with no account and no subscription. Each suite also comes as a paid app with an AI expert inside, bought "
           "once on itch.io: Olaf for business, Ivy for professional growth, Juno for household paperwork" + (", Wren for letting a home" if RENTALS_LIVE else "") + (", Sal for home cooking" if KITCHEN_LIVE else "") + ". Busy also makes the game Busy Street.")
@@ -4302,6 +4302,8 @@ def site_seo() -> None:
             if obj.get("@type") == "Organization":
                 return ""
             if obj.get("@type") == "SoftwareApplication":
+                if re.match(r"Busy (Business|Growth|Home|Rentals|Kitchen)$|(Olaf|Ivy|Juno|Wren|Sal) by Busy$", str(obj.get("name"))):
+                    obj["inLanguage"] = ["en", "nl", "de", "es", "it", "pt-BR", "ja", "ko"]  # every app holds all eight
                 obj.setdefault("url", f"{SITE_URL}/{rel}")  # an app with no address of its own is the one this page is about
                 obj["publisher"] = {"@id": SITE_URL + "/" + ORG_ID}
                 offer = obj.get("offers") or {}
@@ -4381,7 +4383,8 @@ def write_llms(tools: list) -> None:
              "Rentals: a listing that matches the home, calendars in step, the rules, rent that arrives, the tax year; Kitchen: groceries delivered from the list, the week's offers, a recipe box, a feast). "
              "In the paid apps the expert follows the same recipes in the same browser: it shows a plan, the owner signs in themselves, the expert never types passwords, codes or card numbers, "
              "asks the owner's yes before anything is saved, sent, published or paid, and logs every step in the folder. Two modes: \"Do it with me\" (the expert clicks and types) and \"Show me where\" (the expert points, the owner clicks).",
-             "- Languages: English, Dutch, German, Spanish, Italian and Brazilian Portuguese; Busy Business, Busy Growth, Busy Home, Busy Rentals, Busy Kitchen and the website also in Japanese and Korean (beta). The website is under /nl/, /de/, /es/, /it/, /pt-br/, /ja/ and /ko/ (the apps follow the computer's language). Invoices, quotes and letters can be made in any of them.",
+             "- Busy 3.1 (December 2026, now 3.1.1): the five apps and their experts also in Japanese and Korean (beta); the experts take nothing out of the owner's files without a yes; free models on the owner's own computer start answering sooner, and can pass heavier work to a stronger model.",
+             "- Languages: English, Dutch, German, Spanish, Italian and Brazilian Portuguese; Busy Business, Busy Growth, Busy Home, Busy Rentals, Busy Kitchen and the website also in Japanese and Korean (beta). The website is under /nl/, /de/, /es/, /it/, /pt-br/, /ja/ and /ko/ (the apps follow the computer's language; one download holds all eight). Invoices and quotes can be made in any of them.",
              "", "## Busy Business: free tools for small businesses", "",
              f"- [Busy Business]({b}/business/index.html): {len(tools)} free tools for small businesses and freelancers, for three jobs: growing the brand (a marketing studio and a brand kit), delivering projects, and running the money and admin."]
     lines += [f"- [{t['name']}]({b}/business/{t['id']}.html): {t['description']}" for t in tools]
@@ -4568,7 +4571,7 @@ def about_page(tools: list) -> str:
              ("Where the data lives", "In a folder the owner chooses on their own computer, as plain files. There is no account and no server, so nothing is sent to us. The games keep your streak in your browser."),
              ("What it runs on", "Busy is desktop apps for Mac (macOS 13 or newer) and Windows (10 or 11), each with a demo that runs in the browser." + (" The free Busy Kitchen also opens in the browser." if KITCHEN_LIVE else "") + " The games run in any modern browser."),
              ("How the marketing tools work", "Busy Business's Marketing Studio and Olaf are built on proven marketing science: reach more buyers, be the business people think of in the moments they need you, and be easy to find and buy from."),
-             ("Languages", "English, Dutch, German, Spanish, Italian and Brazilian Portuguese. Invoices, quotes and letters can be made in any of them."),
+             ("Languages", "English, Dutch, German, Spanish, Italian and Brazilian Portuguese, and Japanese and Korean (beta). Invoices and quotes can be made in any of them."),
              ("The name", f"Busy, {DESCRIPTOR}, at busy.com.ai. Called Busywork until October 2026. Not related to BUSY accounting software.")]
     desc = "What Busy is: free, private tools for work and life, in suites for business, household paperwork, " + ("career growth and brain games" if GROWTH_LIVE else "brain games and soon career growth") + ". Your files stay yours."
     # the suites after Busy Business and Busy Growth: each tool with the words its own page uses (so they are translated already)

@@ -58,13 +58,13 @@
  },
  {
   "id": "rentletters", "name": "Letters to Tenants", "emoji": "✉️", "color": "grape", "shot": "rentletters",
-  "title": "Free letter templates for landlords, in six languages",
+  "title": "Free letter templates for landlords, in eight languages",
   "description": "A welcome, a visit, a repair, a copy of a certificate and the deposit at the end: filled in from your records, in the language you choose for each tenant. Busy drafts; you send.",
   "h1": "The right letter, already filled in.",
-  "lead": "Pick the letter and the tenancy. Names, the address, the rent and the dates are filled in, in the language you choose for that tenant: English, Dutch, German, Spanish, Italian or Portuguese. What Busy cannot know stays in brackets.",
+  "lead": "Pick the letter and the tenancy. Names, the address, the rent and the dates are filled in, in the language you choose for that tenant: English, Dutch, German, Spanish, Italian, Portuguese, Japanese or Korean. What Busy cannot know stays in brackets.",
   "features": [
    ["👋", "Five letters", "A welcome, a visit to the home, a repair, a copy of a certificate, and the deposit at the end."],
-   ["🌍", "In six languages, you choose", "It starts in the home's country's language, and you can pick another for each tenant. The rules stay those of the home's country."],
+   ["🌍", "In eight languages, you choose", "It starts in the home's country's language, and you can pick another for each tenant. The rules stay those of the home's country."],
    ["📄", "As a PDF", "Saved in your folder, ready to print or attach."],
    ["✍️", "You send it", "Busy drafts and never sends anything. The record shows when it went."]
   ],
@@ -75,7 +75,7 @@
   ],
   "faq": [
    ["Are the letters legal documents?", "No. They are plain, polite templates, not advice. For a notice with legal effect, use your country's official form or ask a professional."],
-   ["Which languages?", "English, Dutch, German, Spanish, Italian and Brazilian Portuguese. A letter starts in the home's country's language; you choose another for each tenant, and Busy remembers it."],
+   ["Which languages?", "English, Dutch, German, Spanish, Italian and Brazilian Portuguese, and Japanese and Korean (beta). A letter starts in the home's country's language; you choose another for each tenant, and Busy remembers it."],
    ["Is it free?", "Yes, with no account and no AI."]
   ],
   "related": ["homes", "rent", "rentcosts"]

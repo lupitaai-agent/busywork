@@ -436,7 +436,7 @@ def translate_html(text: str, lang: str, rel: str, pages: set, site_url: str) ->
                 elif k in ("url", "@id", "item") and isinstance(v, str):
                     out[k] = new_url(v)
                 elif k == "inLanguage":
-                    out[k] = HTML_LANG[lang]
+                    out[k] = HTML_LANG[lang] if isinstance(v, str) else v  # an app lists every language it speaks
                 else:
                     out[k] = ld(v)
             return out
