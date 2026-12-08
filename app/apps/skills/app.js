@@ -44,7 +44,7 @@
         <div class="card stat" style="--tint:var(--sky)"><div class="k">📎 Need proof</div><div class="v">${unproven}</div><div class="s">${unproven ? 'Link a win, a course or something you saved' : 'Every skill has proof'}</div></div>
       </div>
       ${gaps.length ? `<div class="section-h"><h2>🎯 Biggest gaps</h2><small class="faint">Where a little learning goes furthest</small></div>
-        <div class="gaps">${gaps.map((s) => `<div class="card gap-row"><b>🧠 ${esc(s.name)}</b><span class="lvl">${levelName(s.level)} → ${levelName(s.target)}</span><span class="spacer"></span>
+        <div class="gaps">${gaps.map((s) => `<div class="card gap-row"><b>🧠 ${esc(s.name)}</b><span class="lvl">${BW.t(levelName(s.level))} → ${BW.t(levelName(s.target))}</span><span class="spacer"></span>
           <a class="btn" href="../learning/index.html#new/${encodeURIComponent(s.id)}">🎓 Plan learning</a><a class="btn" href="../library/index.html#new/link">🔗 Save a resource</a></div>`).join('')}</div>` : ''}
       ${Object.entries(cats).map(([cat, list]) => `<div class="section-h"><h2>${esc(cat)}</h2></div><div class="skill-grid rise">${list.map(card).join('')}</div>`).join('')}
       <div style="height:40px"></div>`
@@ -83,7 +83,7 @@
       <b>${esc(s.name)}</b>
       <div class="dots5">${dots}</div>
       <span class="lvl">${levelName(s.level)}${BW.num(s.target) > BW.num(s.level) ? ` · ${BW.t('aiming for')} ${levelName(s.target)}` : BW.num(s.target) ? ` · ${BW.t('on target ✓')}` : ''}</span>
-      <small class="faint">${n ? `📎 ${[ev.wins.length && `${ev.wins.length} win${ev.wins.length === 1 ? '' : 's'}`, ev.learning.length && `${ev.learning.length} learned`, ev.library.length && `${ev.library.length} saved`].filter(Boolean).join(' · ')}` : 'No proof linked yet'}</small>
+      <small class="faint">${n ? `📎 ${[ev.wins.length && BW.t(`${ev.wins.length} win${ev.wins.length === 1 ? '' : 's'}`), ev.learning.length && BW.t(`${ev.learning.length} learned`), ev.library.length && BW.t(`${ev.library.length} saved`)].filter(Boolean).join(' · ')}` : 'No proof linked yet'}</small>
     </div>`;
   }
 

@@ -66,7 +66,7 @@
     return `<div class="card win-card" data-id="${s.id}" tabindex="0">
       <b>${esc(s.title || 'A story')}</b>
       ${s.result ? `<span class="result">📈 ${esc(s.result)}</span>` : ''}
-      <small class="faint">${parts === 4 ? '✅ Situation, task, action and result' : `✏️ ${4 - parts} part${4 - parts === 1 ? '' : 's'} to fill in`}${BW.num(s.practised) ? ` · practised ${BW.num(s.practised)}×` : ''}</small>
+      <small class="faint">${parts === 4 ? '✅ Situation, task, action and result' : `✏️ ${4 - parts} part${4 - parts === 1 ? '' : 's'} to fill in`}${BW.num(s.practised) ? ` · ${BW.t(`practised ${BW.num(s.practised)}×`)}` : ''}</small>
       <span class="meta">${G.skillChips(G.skillIds(s), skills)}</span>
     </div>`;
   }

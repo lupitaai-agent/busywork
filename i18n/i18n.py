@@ -294,13 +294,9 @@ DEMO_KEYS = ["Add prices, six photos and the booking link to your Google Busines
 EXTRA_KEYS += [k for k in json.loads((HERE / "extra-keys.json").read_text()) if k not in EXTRA_KEYS]
 
 
-# Pages whose words are not in Japanese and Korean yet: there they stay in English.
-NO_ASIA_PAGES = re.compile(r"^growth/(?!your-review)")
-
-
 def has_page(text: str, lang: str, rel: str = "") -> bool:
     """Does this page exist in this language? The pages made from data (busy-words) have no Japanese or Korean."""
-    return lang not in ASIA or ('<meta name="busy-words" content="data">' not in text and not (rel and NO_ASIA_PAGES.match(rel)))
+    return lang not in ASIA or '<meta name="busy-words" content="data">' not in text
 
 
 def asian_spacing(text: str, lang: str) -> str:

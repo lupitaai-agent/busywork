@@ -40,7 +40,8 @@ def languages():
         gen = ROOT / "i18n" / "data" / f"{lang}.json"  # words made from data at build time (kitchen_site.py)
         if gen.exists():
             words = {**json.loads(gen.read_text()), **{k: v for k, v in words.items() if v}}
-        missing = [k for k in english if not words.get(k)]
+        tagged = {re.sub(r"^@\w+:", "", k) for k in words if re.match(r"@\w+:", k)}  # a word for one app only
+        missing = [k for k in english if not words.get(k) and k not in tagged]
         broken = [k for k, v in words.items() if v and not gaps(v) <= gaps(k)]
         if broken:
             raise SystemExit(f"check: {lang} has gaps that are not in the English: " + " | ".join(broken[:5]))

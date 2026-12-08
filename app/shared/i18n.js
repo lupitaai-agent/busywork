@@ -16,11 +16,6 @@
   var SUPPORTED = ['nl', 'de', 'es', 'it', 'pt-br', 'ja', 'ko'];
   var HTML_LANG = { nl: 'nl', de: 'de', es: 'es', it: 'it', 'pt-br': 'pt-BR', ja: 'ja', ko: 'ko', en: 'en' };
 
-  // Japanese and Korean are in the apps that have the words; these pages are still in the other six languages.
-  var NOT_YET = /(^|\/)((growth|rentals)(-[\w]+)?\.html|apps\/(library|learning|skills|wins|jobs|cv|stories|contacts|review|homes|rent|rentcosts|rentletters|ivy|wren)\/[^\/]*)$/;
-  var NO_ASIA = !(me && me.dataset.lang) && NOT_YET.test(location.pathname);
-  if (NO_ASIA) SUPPORTED = SUPPORTED.filter(function (l) { return l !== 'ja' && l !== 'ko'; });
-
   function choose() {
     if (me && me.dataset.lang) return me.dataset.lang;
     try { var c = localStorage.getItem('busy.lang'); if (c && (c === 'en' || SUPPORTED.indexOf(c) >= 0)) return c; } catch (e) { /* private window */ }
@@ -42,7 +37,7 @@
     if (src) document.write('<script src="' + src + '"><\/script>');
   }
 
-  var exact = null, buckets = null, any = [];
+  var exact = null, buckets = null, any = [], labels = false;
   function prepare() {
     if (exact) return true;
     var W = (window.BUSY_I18N && window.BUSY_I18N.lang === lang && window.BUSY_I18N.words) || null;
@@ -53,6 +48,8 @@
     // "@house:Overdue" counts in Busy Home only, "@costs:Paid" in that one tool: the same English, another word.
     var tool = /(?:^|\/)apps\/([\w-]+)\/[^\/]*$/.exec(location.pathname), tags = tool ? [tool[1]] : [];
     if (/(?:^|\/)(?:home(?:-\w+)?\.html|apps\/(?:papers|contracts|upkeep|inventory|letters|moving|binder|costs|juno)\/[^\/]*)$/.test(location.pathname)) tags.unshift('house');
+    if (/(?:^|\/)(?:growth(?:-\w+)?\.html|apps\/(?:library|learning|skills|wins|jobs|cv|stories|contacts|review|ivy)\/[^\/]*)$/.test(location.pathname)) tags.unshift('growth');
+    if (/(?:^|\/)(?:rentals(?:-\w+)?\.html|apps\/(?:homes|rent|rentcosts|rentletters|wren)\/[^\/]*)$/.test(location.pathname)) tags.unshift('rentals');
     var own = {}; W = Object.assign({}, W);
     Object.keys(W).forEach(function (k) { var m = /^@(\w+):([\s\S]+)$/.exec(k); if (!m) return; if (tags.indexOf(m[1]) >= 0) own[m[2]] = W[k]; delete W[k]; });
     Object.assign(W, own);
@@ -64,9 +61,12 @@
       if (vend && !/\{\d+\}/.test(vend[1]) && exact[end[1]] === undefined) exact[end[1]] = vend[1];
       var lit = k.replace(/\{\d+\}/g, '').trim();
       if (!lit) return;
+      // Short ones ("{0} of {1}", "{0} new") need a number, or people's own words would fit too ("Bank of England")
+      var counts = /^\{0\} (?:of \{1\}(?: hours| GB| done)?|new(?: in \{1\})?|open|late|paid|planned|overdue|rows|tools|days|wins?|learned|saved|learning|finished|applied|read|offers?|h a week|a day|a week|a month|a year|weeks|months|expenses?|invoices?|receipts?)$|^(?:until|next) \{0\}$/.test(k);
       var order = [];
       var src = k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\\\{(\d+)\\\}/g, function (m, n, at, str) {
         order.push(+n);
+        if (counts && n === '0') return '((?:[A-Z]{3}\\s)?[^A-Za-z]*\\d[^·]*?)';
         // right after a letter it may be an English plural ending: empty, or just "s" when another gap follows;
         // right after another gap it may be empty too
         if (str.charAt(at - 1) === '}') return '(.*?)';
@@ -75,7 +75,7 @@
       });
       // a gap at the very end after a space is often a button of its own, so it may be missing
       var rx = new RegExp('^' + src.replace(/ \((\.[*+])\?\)$/, '(?: (.*?))?') + '$');
-      var p = { rx: rx, v: W[k], order: order, len: k.length };
+      var p = { rx: rx, v: W[k], order: order, len: k.length, k: k, label: /^(?:Edit|Copy|Remove|Colour|Set) \{0\}(?: to \{1\})?$/.test(k) }; // label: for hover texts and screen readers only
       var first = k.charAt(0);
       if (first === '{') any.push(p); else (buckets[first] = buckets[first] || []).push(p);
     });
@@ -90,9 +90,13 @@
     if (v !== undefined || depth > 2) return v;
     // the exact text after an emoji in front wins over a loose pattern ("📈 Waiting times down 18% in a month")
     var lead = /^([^A-Za-z\u00C0-\u024F"“‘'(¿¡]+)(\S[\s\S]*)$/.exec(key);
-    if (lead && lead[1].trim() && exact[lead[2]] !== undefined) return lead[1] + exact[lead[2]];
+    if (lead && lead[1].trim() && !/\d/.test(lead[1]) && exact[lead[2]] !== undefined) return lead[1] + exact[lead[2]];
     var list = (buckets[key.charAt(0)] || []).concat(any);
+    // an emoji in front of a number stays in front, wherever the number goes ("🎯 3 h a week")
+    var em = /^([\u2190-\u2bff\ud83c-\ud83e\udc00-\udfff\ufe0f]+\s+)(\d[\s\S]*)$/.exec(key);
+    if (em && !list.some(function (p) { return p.rx.exec(key) && !/^\{0\}/.test(p.k); })) { var bare = look(em[2], depth + 1); if (bare !== undefined) return em[1] + bare; }
     for (var i = 0; i < list.length; i++) {
+      if (list[i].label && !labels) continue;
       var hit = list[i].rx.exec(key);
       if (!hit) continue;
       v = list[i].v;
@@ -162,7 +166,7 @@
     var done = mine.get(el) || {};
     for (var i = 0; i < ATTRS.length; i++) {
       var a = el.getAttribute(ATTRS[i]);
-      if (a && done[ATTRS[i]] !== a) { var t = tr(a); if (t !== a) { el.setAttribute(ATTRS[i], t); done[ATTRS[i]] = t; mine.set(el, done); } }
+      if (a && done[ATTRS[i]] !== a) { labels = true; var t = tr(a); labels = false; if (t !== a) { el.setAttribute(ATTRS[i], t); done[ATTRS[i]] = t; mine.set(el, done); } }
     }
   }
   function walk(root) {

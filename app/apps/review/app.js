@@ -25,7 +25,7 @@
     reviews = rv.sort((a, b) => String(b.week).localeCompare(String(a.week)));
     data = { learning, wins, applications, library }; skills = sk;
   }
-  const weekName = (w) => `Week of ${BW.fmtDate(w, { day: 'numeric', month: 'long' })}`;
+  const weekName = (w) => BW.t(`Week of ${BW.fmtDate(w, { day: 'numeric', month: 'long' })}`);
   const numbers = (s) => [
     ['🎓', `${G.hours(s.minutes)} learning`], ['✅', `${s.finished} finished`], ['🏆', `${s.wins} win${s.wins === 1 ? '' : 's'}`],
     ['📨', `${s.applied} applied`], ['📖', `${s.read} read`],

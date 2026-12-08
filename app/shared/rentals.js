@@ -462,6 +462,20 @@
       copy: ['Uma cópia para os seus arquivos', '{{me.name}}\n{{me.address}}\n\n{{t.tenants}}\n{{home.address}}\n\n{{today}}\n\n# Uma cópia para os seus arquivos\n\nPrezado(a) {{t.tenants}},\n\nCom esta carta, você recebe uma cópia de [o documento: o certificado de segurança do gás, o laudo de segurança elétrica, o certificado energético] referente ao imóvel em {{home.address}}, com data de [data].\n\nPor favor, guarde-a com os seus documentos.\n\nAtenciosamente,\n\n{{me.name}}'],
       deposit: ['Sua caução', '{{me.name}}\n{{me.address}}\n\n{{t.tenants}}\n[Novo endereço do inquilino]\n\n{{today}}\n\n# Sua caução\n\nPrezado(a) {{t.tenants}},\n\nAgradeço pelo período em que você morou em {{home.address}}. A sua caução era de {{t.deposit}}.\n\n- Devolvido a você: [valor]\n- Retido: [valor], por [o quê, com o motivo e o custo]\n\nO valor será depositado na sua conta até [data]. Se não concordar com algum ponto, por favor, avise-me, para resolvermos juntos.\n\nAtenciosamente,\n\n{{me.name}}'],
     },
+    ja: {
+      welcome: ['ご入居のご案内：{{home.name}}', '{{today}}\n\n{{t.tenants}} 様\n{{home.address}}\n\n{{me.name}}\n{{me.address}}\n\n# ご入居のご案内\n\n{{t.tenants}} 様\n\nこのたびは、{{home.address}}にご入居いただき、誠にありがとうございます。お住まいにあたってのご案内を、下記のとおりお知らせいたします。\n\n- 家賃は月額{{t.rent}}です。毎月{{t.payDay}}日までにお支払いください。\n- 修理が必要なときは、お早めにご連絡ください（電話：{{me.phone}}、メール：{{me.email}}）。ガスのにおい、水漏れ、冬の暖房の故障など、緊急の場合はすぐにお電話ください。\n- メーターの場所：{{home.meters}}\n- [そのほかのご案内：ごみの出し方、給湯器、駐車場など]\n\n新しいお住まいで、快適にお過ごしいただけますよう願っております。今後ともどうぞよろしくお願いいたします。\n\n{{me.name}}'],
+      access: ['ご訪問のお願い：{{home.name}}', '{{today}}\n\n{{t.tenants}} 様\n{{home.address}}\n\n{{me.name}}\n{{me.address}}\n\n# ご訪問のお願い\n\n{{t.tenants}} 様\n\n平素よりお世話になっております。\n\n[理由：年1回のガス安全点検、修理、室内の確認など]のため、[日付と曜日]の[時刻]に{{home.address}}へお伺いしたく、ご連絡いたしました。所要時間は[時間]ほどの予定です。\n\nご都合が合わない場合は、ご希望の日時をお知らせください。改めて調整いたします。\n\nお手数をおかけしますが、どうぞよろしくお願いいたします。\n\n{{me.name}}\n{{me.phone}}'],
+      repair: ['修理について：{{home.name}}', '{{today}}\n\n{{t.tenants}} 様\n{{home.address}}\n\n{{me.name}}\n{{me.address}}\n\n# 修理について\n\n{{t.tenants}} 様\n\n平素よりお世話になっております。\n\nこのたびは、[不具合の内容]についてお知らせいただき、ありがとうございます。[日付と曜日]に[訪問する人]が状況の確認にお伺いし、[日付]までに修理を終える予定です。\n\nご不便をおかけして申し訳ございません。状況が変わったり、悪化したりした場合は、すぐにご連絡ください。\n\nどうぞよろしくお願いいたします。\n\n{{me.name}}\n{{me.phone}}'],
+      copy: ['控えの送付について', '{{today}}\n\n{{t.tenants}} 様\n{{home.address}}\n\n{{me.name}}\n{{me.address}}\n\n# 控えの送付について\n\n{{t.tenants}} 様\n\n平素よりお世話になっております。\n\n{{home.address}}に関する[書類名：ガス安全点検の記録、電気安全点検の報告書、エネルギー証明書など]（[日付]付）の控えをお送りいたします。\n\nお手元で大切に保管してくださいますよう、お願いいたします。\n\n{{me.name}}'],
+      deposit: ['敷金の精算について', '{{today}}\n\n{{t.tenants}} 様\n[転居先のご住所]\n\n{{me.name}}\n{{me.address}}\n\n# 敷金の精算について\n\n{{t.tenants}} 様\n\nこれまで{{home.address}}にお住まいいただき、誠にありがとうございました。お預かりしていた敷金{{t.deposit}}の精算について、下記のとおりご案内いたします。\n\n- ご返金額：[金額]\n- 差し引き額：[金額]（[内容、理由、費用]）\n\nご返金は、[日付]までにご指定の口座へお振り込みいたします。ご不明な点やご納得いただけない点がございましたら、ご遠慮なくお知らせください。ご一緒に解決してまいります。\n\nどうぞよろしくお願いいたします。\n\n{{me.name}}'],
+    },
+    ko: {
+      welcome: ['{{home.name}} 입주 환영 인사', '{{me.name}}\n{{me.address}}\n\n{{t.tenants}} 귀하\n{{home.address}}\n\n{{today}}\n\n# 입주를 환영합니다\n\n{{t.tenants}} 님, 안녕하십니까.\n\n{{home.address}} 입주를 진심으로 환영합니다. 알아 두시면 좋은 내용을 안내해 드립니다.\n\n- 월세: {{t.rent}} (매월 {{t.payDay}}일 납부)\n- 수리가 필요하시면 되도록 빨리 알려 주시기 바랍니다. 전화: {{me.phone}}, 이메일: {{me.email}}. 긴급한 경우(가스 냄새, 누수, 겨울철 난방 고장)에는 바로 전화해 주시기 바랍니다.\n- 계량기 위치: {{home.meters}}\n- [그 밖에 알려 드릴 내용: 쓰레기 배출, 보일러, 주차]\n\n새집에서 편안하고 즐겁게 지내시기 바랍니다.\n\n감사합니다.\n\n{{me.name}} 드림'],
+      access: ['{{home.name}} 방문 안내', '{{me.name}}\n{{me.address}}\n\n{{t.tenants}} 귀하\n{{home.address}}\n\n{{today}}\n\n# 방문 안내\n\n{{t.tenants}} 님, 안녕하십니까.\n\n아래와 같이 {{home.address}} 방문을 부탁드리고자 합니다.\n\n- 일시: [날짜와 요일] [시간]\n- 목적: [방문 이유: 연간 가스 안전 점검, 수리, 점검]\n- 예상 소요 시간: 약 [소요 시간]\n\n이 시간이 어려우시면 가능한 시간을 알려 주시기 바랍니다. 그에 맞춰 일정을 조정하겠습니다.\n\n감사합니다.\n\n{{me.name}} 드림\n{{me.phone}}'],
+      repair: ['{{home.name}} 수리 안내', '{{me.name}}\n{{me.address}}\n\n{{t.tenants}} 귀하\n{{home.address}}\n\n{{today}}\n\n# 수리 안내\n\n{{t.tenants}} 님, 안녕하십니까.\n\n[고장 난 곳] 건을 알려 주셔서 감사합니다. 아래와 같이 진행할 예정입니다.\n\n- 확인하러 가는 사람: [담당자 또는 업체]\n- 방문일: [날짜와 요일]\n- 수리 완료 예정일: [날짜]\n\n그사이 상황이 달라지거나 더 나빠지면 바로 알려 주시기 바랍니다.\n\n감사합니다.\n\n{{me.name}} 드림\n{{me.phone}}'],
+      copy: ['보관용 사본 전달', '{{me.name}}\n{{me.address}}\n\n{{t.tenants}} 귀하\n{{home.address}}\n\n{{today}}\n\n# 보관용 사본을 보내 드립니다\n\n{{t.tenants}} 님, 안녕하십니까.\n\n{{home.address}} 관련 서류의 사본을 이 편지와 함께 보내 드립니다.\n\n- 서류: [서류 이름: 가스 안전 점검 기록, 전기 안전 점검 보고서, 에너지 증명서]\n- 발급일: [날짜]\n\n다른 서류와 함께 보관해 주시기 바랍니다.\n\n감사합니다.\n\n{{me.name}} 드림'],
+      deposit: ['보증금 정산 안내', '{{me.name}}\n{{me.address}}\n\n{{t.tenants}} 귀하\n[세입자의 새 주소]\n\n{{today}}\n\n# 보증금 정산 안내\n\n{{t.tenants}} 님, 안녕하십니까.\n\n그동안 {{home.address}} 주택에서 지내 주셔서 감사합니다. 보증금을 아래와 같이 정산해 드립니다.\n\n- 맡기신 보증금: {{t.deposit}}\n- 돌려드리는 금액: [금액]\n- 공제 금액: [금액] ([내용, 사유, 비용])\n\n돌려드리는 금액은 [날짜]까지 계좌로 입금해 드리겠습니다. 동의하기 어려운 부분이 있으시면 알려 주시기 바랍니다. 함께 상의하여 해결하겠습니다.\n\n감사합니다.\n\n{{me.name}} 드림'],
+    },
   };
   /* A rent paid by the week: the welcome letter's line about the rent, per language, as [the monthly line as it
      stands in the letter above, the weekly line that takes its place]. {{t.rent}} is then the weekly amount and
@@ -473,13 +487,21 @@
     es: ['El alquiler es de {{t.rent}} al mes y se paga el día {{t.payDay}} de cada mes.', 'El alquiler es de {{t.rent}} a la semana y se paga cada {{t.payWeekday}}.'],
     it: ['L’affitto è di {{t.rent}} al mese, da pagare il giorno {{t.payDay}} di ogni mese.', 'L’affitto è di {{t.rent}} alla settimana, da pagare ogni {{t.payWeekday}}.'],
     'pt-br': ['O aluguel é de {{t.rent}} por mês, com vencimento no dia {{t.payDay}} de cada mês.', 'O aluguel é de {{t.rent}} por semana, com vencimento semanal ({{t.payWeekday}}).'],
+    ja: ['家賃は月額{{t.rent}}です。毎月{{t.payDay}}日までにお支払いください。', '家賃は週額{{t.rent}}です。毎週{{t.payWeekday}}までにお支払いください。'],
+    ko: ['월세: {{t.rent}} (매월 {{t.payDay}}일 납부)', '주 단위 임대료: {{t.rent}} (매주 {{t.payWeekday}} 납부)'],
   };
-  // The six languages a letter can be in. The rules in it stay the home's country's; only the words change.
-  R.LETTER_LANGS = [['en', 'English'], ['nl', 'Nederlands'], ['de', 'Deutsch'], ['es', 'Español'], ['it', 'Italiano'], ['pt-br', 'Português (Brasil)']];
+  // The eight languages a letter can be in (Japanese and Korean in beta). The rules in it stay the home's country's; only the words change.
+  R.LETTER_LANGS = [['en', 'English'], ['nl', 'Nederlands'], ['de', 'Deutsch'], ['es', 'Español'], ['it', 'Italiano'], ['pt-br', 'Português (Brasil)'], ['ja', '日本語'], ['ko', '한국어']];
   // The language a letter starts in: the home's country (England, the Netherlands, Germany), else the app's language.
   R.letterLang = (code, uiLang) => ({ england: 'en', nl: 'nl', de: 'de' })[code] || (R.LETTER_TEXT[uiLang] ? uiLang : 'en');
   // A tenancy's own choice wins: a tenant may prefer another language than the landlord's.
   R.letterLangFor = (code, t, uiLang) => (t && R.LETTER_TEXT[t.letterLang] ? t.letterLang : R.letterLang(code, uiLang));
+  // What a gap is called in a Japanese or Korean letter, and an address the way it is written there.
+  const GAP_NAMES = {
+    ja: { name: 'お名前', address: '住所', phone: '電話番号', email: 'メールアドレス', tenants: '入居者のお名前', rent: '家賃', payDay: '支払日', payWeekday: '支払いの曜日', meters: 'メーターの場所', deposit: '敷金' },
+    ko: { name: '이름', address: '주소', phone: '전화번호', email: '이메일', tenants: '세입자 이름', rent: '월세', payDay: '납부일', payWeekday: '납부 요일', meters: '계량기 위치', deposit: '보증금' },
+  };
+  const asianAddress = (x, lang) => [x.postcode && lang === 'ja' ? '〒' + String(x.postcode).replace(/^〒\s*/, '') : x.postcode, [x.city, x.address].filter(Boolean).join(lang === 'ja' ? '' : ' ')].filter(Boolean).join(' ');
   R.fillLetter = (id, code, { s = {}, home = {}, t = {}, today, lang: asked, uiLang }) => {
     const lang = R.LETTER_TEXT[asked] ? asked : R.letterLangFor(code, t, uiLang);
     const L = R.LETTER_TEXT[lang], tpl = (L[id] || R.LETTER_TEXT.en[id]).slice();
@@ -493,7 +515,8 @@
       t: { tenants: t.tenants || '', rent: money(rent.amount), payDay: String(R.payDay(t)), payWeekday: weekly && isDate(t.start) ? BW.fmtDate(t.start, { weekday: 'long' }, lang) : '', deposit: money(t.deposit) },
       today: BW.fmtDate(day, { day: 'numeric', month: 'long', year: 'numeric' }, lang),
     };
-    const fill = (str) => str.replace(/\{\{(\w+)(?:\.(\w+))?\}\}/g, (m, a, b) => { const x = b ? (v[a] || {})[b] : v[a]; return x ? String(x) : `[${b || a}]`; });
+    if (!code && GAP_NAMES[lang]) { v.me.address = asianAddress(s, lang); v.home.address = asianAddress(home, lang) || home.name || ''; }
+    const fill = (str) => str.replace(/\{\{(\w+)(?:\.(\w+))?\}\}/g, (m, a, b) => { const x = b ? (v[a] || {})[b] : v[a]; return x ? String(x) : `[${(GAP_NAMES[lang] || {})[b || a] || b || a}]`; });
     return { title: fill(tpl[0]), body: fill(tpl[1]), lang };
   };
 

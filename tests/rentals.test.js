@@ -170,9 +170,9 @@ test('a one-off deadline: German heat meters by 31 December 2026, only where cho
   assert.equal(R.dutiesFor(home, 'de', [], [], '2027-01-05').find((x) => x.duty.id === 'heatmeters').state, 'overdue');
 });
 
-test('every letter in six languages: the same fields filled in, the same number of [brackets], no long dashes', async () => {
+test('every letter in eight languages: the same fields filled in, the same number of [brackets], no long dashes', async () => {
   const R = (await rentals()).rentals;
-  assert.deepEqual(plain(R.LETTER_LANGS.map((l) => l[0])), ['en', 'nl', 'de', 'es', 'it', 'pt-br']);
+  assert.deepEqual(plain(R.LETTER_LANGS.map((l) => l[0])), ['en', 'nl', 'de', 'es', 'it', 'pt-br', 'ja', 'ko']);
   const fields = (x) => (x.match(/\{\{[\w.]+\}\}/g) || []).sort().join(' ');
   const brackets = (x) => (x.match(/\[[^\]]+\]/g) || []).length;
   for (const t of R.LETTERS) {

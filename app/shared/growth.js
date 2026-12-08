@@ -133,22 +133,28 @@
   };
   G.hours = (min) => { const h = min / 60; return (Math.round(h * 10) / 10).toLocaleString(BW.locale()) + ' h'; };
 
+  // What Busy Growth writes for you to edit (a letter, a message, the wins of a year) in Japanese and Korean: whole texts,
+  // because their word order differs. The other languages start from the English below.
+  const asia = () => (window.BusyLang === 'ja' || window.BusyLang === 'ko' ? window.BusyLang : '');
+  const CJK = /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7a3]/;
+
   // The brag document: a year of wins in Markdown, grouped by month, with the skills each one proves.
   // For a performance review, a raise conversation or the next CV.
   G.bragDoc = (wins, skills, year, name) => {
     const skillName = Object.fromEntries(skills.map((s) => [s.id, s.name]));
     const mine = wins.filter((w) => String(w.date || '').startsWith(String(year))).sort((a, b) => String(a.date).localeCompare(String(b.date)));
-    const lines = [`# ${name ? name + ': ' : ''}wins in ${year}`, '', `${mine.length} win${mine.length === 1 ? '' : 's'}, from the Busy Growth Wins Log.`, ''];
+    const T = { ja: ['の実績', '件の実績（Busy Growthの記録から）', '実績', '結果：', 'スキル：', '証拠：'], ko: [' 성과', '건의 성과 (Busy Growth 기록)', '성과', '결과:', '역량:', '증거:'] }[asia()];
+    const lines = [T ? `# ${name ? name + (asia() === 'ja' ? '：' : ': ') : ''}${year}${asia() === 'ja' ? '年' : '년'}${T[0]}` : `# ${name ? name + ': ' : ''}wins in ${year}`, '', T ? `${mine.length}${T[1]}` : `${mine.length} win${mine.length === 1 ? '' : 's'}, from the Busy Growth Wins Log.`, ''];
     let month = '';
     for (const w of mine) {
       const m = String(w.date).slice(0, 7);
-      if (m !== month) { month = m; lines.push(`## ${new Date(m + '-15T12:00:00').toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}`, ''); }
-      lines.push(`### ${w.title || 'A win'}`);
+      if (m !== month) { month = m; lines.push(`## ${new Date(m + '-15T12:00:00').toLocaleDateString(T ? BW.locale() : 'en-GB', { month: 'long', year: 'numeric' })}`, ''); }
+      lines.push(`### ${w.title || (T ? T[2] : 'A win')}`);
       if (w.what) lines.push('', w.what);
-      if (w.result) lines.push('', `**Result:** ${w.result}`);
+      if (w.result) lines.push('', `**${T ? T[3] : 'Result:'}** ${w.result}`);
       const sk = G.skillIds(w).map((id) => skillName[id]).filter(Boolean);
-      if (sk.length) lines.push('', `**Skills:** ${sk.join(', ')}`);
-      if (w.proof) lines.push('', `**Proof:** ${w.proof}`);
+      if (sk.length) lines.push('', `**${T ? T[4] : 'Skills:'}** ${sk.join(asia() === 'ja' ? '、' : ', ')}`);
+      if (w.proof) lines.push('', `**${T ? T[5] : 'Proof:'}** ${w.proof}`);
       lines.push('');
     }
     return lines.join('\n');
@@ -162,7 +168,7 @@
   // Which of your skills a job ad mentions (by name, as whole words), and which it doesn't.
   G.matchSkills = (ad, skills) => {
     const text = ' ' + String(ad || '').toLowerCase().replace(/[^\p{L}\p{N}+#]+/gu, ' ') + ' ';
-    return skills.filter((s) => { const n = String(s.name || '').toLowerCase().replace(/[^\p{L}\p{N}+#]+/gu, ' ').trim(); return n && text.includes(' ' + n + ' '); });
+    return skills.filter((s) => { const n = String(s.name || '').toLowerCase().replace(/[^\p{L}\p{N}+#]+/gu, ' ').trim(); return n && text.includes(CJK.test(n) ? n : ' ' + n + ' ') || n && CJK.test(text) && !CJK.test(n) && new RegExp('(^|[^a-z0-9])' + n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '($|[^a-z0-9])').test(text); });
   };
   G.followUpsDue = (apps, today) => apps.filter((a) => ACTIVE.includes(a.status) && a.nextDate && a.nextDate <= today)
     .sort((a, b) => String(a.nextDate).localeCompare(String(b.nextDate)));
@@ -217,6 +223,16 @@
     const matched = G.matchSkills(app.adText, skills);
     const proof = wins.filter((w) => G.skillIds(w).some((id) => matched.some((s) => s.id === id))).slice(0, 2);
     const best = proof.length ? proof : wins.slice().sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 2);
+    if (asia() === 'ja') {
+      return [`${app.company || '[会社名]'}`, app.contact ? `${app.contact.replace(/様$/, '')} 様` : '採用ご担当者様', '', `${settings.ownerName || '[お名前]'}と申します。${app.role ? `このたび、「${app.role}」の求人に応募いたします。` : 'このたび、貴社の求人に応募いたします。'}${settings.headline ? `（現在：${settings.headline}）` : ''}`, '[この会社を選んだ理由を、自分の言葉で一行。]', '',
+        matched.length ? `求人で挙げられている「${matched.slice(0, 3).map((s) => s.name).join('」「')}」について、私の実績をご紹介します。` : '私の実績をご紹介します。', ...best.map((w) => `・${w.title}${w.result ? `（${w.result}）` : ''}`), '',
+        '[この仕事でやりたいことを一行。]', '', 'ぜひ一度、面接の機会をいただけますと幸いです。', 'どうぞよろしくお願いいたします。', '', settings.ownerName || ''].join('\n');
+    }
+    if (asia() === 'ko') {
+      return [app.contact ? `${app.contact.replace(/님$/, '')}님께` : '채용 담당자님께', '', `안녕하세요. ${settings.ownerName ? `${settings.ownerName}입니다.` : '[이름]입니다.'}`, `${app.company ? `${app.company}의 ` : ''}${app.role ? `‘${app.role}’ 채용에` : '채용에'} 지원합니다.${settings.headline ? ` (현재: ${settings.headline})` : ''}`, '[이 회사를 선택한 이유를 내 말로 한 줄.]', '',
+        matched.length ? `공고에서 찾으시는 역량(${matched.slice(0, 3).map((s) => s.name).join(', ')})과 관련된 제 성과를 소개합니다.` : '제 성과를 소개합니다.', ...best.map((w) => `- ${w.title}${w.result ? ` (${w.result})` : ''}`), '',
+        '[이 자리에서 하고 싶은 일을 한 줄.]', '', '직접 뵙고 말씀드릴 기회를 주시면 감사하겠습니다.', '', `${settings.ownerName || ''}${settings.ownerName ? ' 드림' : ''}`].join('\n');
+    }
     return [`Dear ${app.contact || 'hiring team'},`, '',
       `I’d like to apply for the ${app.role ? `${app.role} role` : 'role'} at ${app.company || 'your company'}.${settings.headline ? ` I’m currently ${settings.headline.replace(/^(a|an|the)\s+/i, (m) => m.toLowerCase())}.` : ''} [One line on why this company, in your own words.]`, '',
       matched.length ? `You’re looking for ${andList(matched.slice(0, 3).map((s) => (/[A-Z]{2}/.test(s.name) ? s.name : s.name.toLowerCase())))}. Two examples of what I bring:` : 'Two examples of what I bring:',
@@ -230,20 +246,20 @@
   G.QUESTIONS = [
     ['Tell me about yourself.', []],
     ['Tell me about your biggest achievement.', []],
-    ['Tell me about a time you solved a difficult problem.', ['problem', 'solve', 'fix', 'analysis', 'analys']],
-    ['Describe a time you led a team or a project.', ['lead', 'leadership', 'project', 'team', 'manage']],
-    ['Tell me about a conflict at work and how you handled it.', ['conflict', 'disagree', 'communication', 'team']],
-    ['Tell me about a mistake you made, and what you learned.', ['mistake', 'failed', 'went wrong', 'error', 'my fault']],
-    ['Describe a time you had to learn something quickly.', ['learn', 'course', 'new', 'quick']],
-    ['Tell me about a time you used data to make a decision.', ['data', 'sql', 'excel', 'analys', 'numbers', 'report']],
-    ['Describe a time you persuaded someone.', ['persuad', 'convinc', 'negotiat', 'sales', 'pitch', 'influence']],
-    ['Tell me about working to a tight deadline.', ['deadline', 'time', 'urgent', 'project', 'deliver']],
-    ['Describe a time you went the extra mile for a customer.', ['customer', 'client', 'service', 'user']],
-    ['Tell me about a time you improved a process.', ['process', 'improv', 'faster', 'automat', 'efficien', 'rebuilt', 'streamlin']],
-    ['Describe a time you had to prioritise.', ['priorit', 'busy', 'juggl', 'planning', 'deadline']],
-    ['Tell me about a presentation you gave.', ['present', 'talk', 'speak', 'pitch', 'workshop']],
-    ['Describe a time you took the initiative.', ['initiative', 'started', 'proposed', 'own', 'idea']],
-    ['Tell me about a time you got difficult feedback.', ['feedback', 'criticism', 'critique', 'review']],
+    ['Tell me about a time you solved a difficult problem.', ['problem', 'solve', 'fix', 'analysis', 'analys', '問題', '解決', '課題', '分析', '문제', '해결', '분석']],
+    ['Describe a time you led a team or a project.', ['lead', 'leadership', 'project', 'team', 'manage', 'リーダー', 'チーム', 'プロジェクト', '率い', '管理', '팀', '리더', '프로젝트', '이끌', '관리']],
+    ['Tell me about a conflict at work and how you handled it.', ['conflict', 'disagree', 'communication', 'team', '対立', '衝突', '意見の違い', 'チーム', '갈등', '의견 차', '소통', '팀']],
+    ['Tell me about a mistake you made, and what you learned.', ['mistake', 'failed', 'went wrong', 'error', 'my fault', 'ミス', '失敗', '間違', '誤り', '실수', '실패', '잘못']],
+    ['Describe a time you had to learn something quickly.', ['learn', 'course', 'new', 'quick', '学', '習得', '講座', '短期間', '배우', '배웠', '학습', '강의', '익혔']],
+    ['Tell me about a time you used data to make a decision.', ['data', 'sql', 'excel', 'analys', 'numbers', 'report', 'データ', '数字', '分析', 'レポート', '데이터', '숫자', '분석', '보고서']],
+    ['Describe a time you persuaded someone.', ['persuad', 'convinc', 'negotiat', 'sales', 'pitch', 'influence', '説得', '交渉', '営業', '提案', '설득', '협상', '영업', '제안']],
+    ['Tell me about working to a tight deadline.', ['deadline', 'time', 'urgent', 'project', 'deliver', '締め切り', '締切', '期限', '納期', '急', '마감', '기한', '납기', '급한']],
+    ['Describe a time you went the extra mile for a customer.', ['customer', 'client', 'service', 'user', 'お客様', '顧客', 'サービス', 'ユーザー', '고객', '손님', '서비스', '사용자']],
+    ['Tell me about a time you improved a process.', ['process', 'improv', 'faster', 'automat', 'efficien', 'rebuilt', 'streamlin', '改善', '効率', '自動化', '短縮', '개선', '효율', '자동화', '단축']],
+    ['Describe a time you had to prioritise.', ['priorit', 'busy', 'juggl', 'planning', 'deadline', '優先', '計画', '並行', '忙し', '우선순위', '우선', '계획', '바쁘', '바빴']],
+    ['Tell me about a presentation you gave.', ['present', 'talk', 'speak', 'pitch', 'workshop', '発表', 'プレゼン', '講演', '登壇', '발표', '프레젠테이션', '강연']],
+    ['Describe a time you took the initiative.', ['initiative', 'started', 'proposed', 'own', 'idea', '自ら', '自分から', '提案', '立ち上げ', 'アイデア', '먼저', '제안', '아이디어', '주도']],
+    ['Tell me about a time you got difficult feedback.', ['feedback', 'criticism', 'critique', 'review', 'フィードバック', '指摘', '批判', '評価', '피드백', '지적', '비판', '평가']],
   ];
   const storyText = (s, skills) => [s.title, s.situation, s.task, s.action, s.result, s.tags, G.skillIds(s).map((id) => (skills.find((k) => k.id === id) || {}).name).join(' ')].join(' ').toLowerCase();
   // Your stories that answer a question: for the open questions, any story with a result.
@@ -280,6 +296,22 @@
   G.MESSAGES = [['catchup', '☕ Catch up'], ['referral', '🙏 Ask for a referral'], ['advice', '💡 Ask for advice'], ['thanks', '💐 Say thank you']];
   G.message = (kind, c, s = {}) => {
     const first = String(c.name || '').split(' ')[0] || 'there', me = String(s.ownerName || '').split(' ')[0];
+    if (asia()) {
+      const n = String(c.name || '').trim(), ja = asia() === 'ja', mine = String(s.ownerName || '').trim();
+      const hi = ja ? (n ? `${n.replace(/(さん|様)$/, '')}さん` : 'こんにちは。') : (n ? `${n.replace(/님$/, '')}님, 안녕하세요.` : '안녕하세요.');
+      const out = ja ? {
+        catchup: `お久しぶりです。お元気ですか。${c.org ? `${c.org}でのお仕事はいかがですか。` : ''}近いうちに、お茶か短い通話でもいかがでしょうか。\n\n[近況を一行。]`,
+        referral: `[会社名]の[職種]に応募しようと思っています。ご紹介いただくか、どなたに話を聞けばよいか教えていただけないでしょうか。\n\n自分に合っていると思う理由：[実績をひとつ、一行で]`,
+        advice: `${s.targetRole ? `「${s.targetRole}」の仕事を目指しています。` : '[なりたい職種]を目指しています。'}[具体的な質問をひとつ]について、ご意見を伺えるとうれしいです。20分ほどお時間をいただけないでしょうか。`,
+        thanks: `[してもらったこと]をありがとうございました。おかげで[変わったこと]に、とても助かりました。`,
+      } : {
+        catchup: `오랜만이에요. ${c.org ? `${c.org}에서는 어떻게 지내세요? ` : '어떻게 지내세요? '}가까운 시일에 커피 한잔하거나 잠깐 통화할 수 있을까요?\n\n[요즘 내 소식 한 줄.]`,
+        referral: `[회사]의 [직무]에 지원하려고 해요. 저를 추천해 주시거나, 누구와 이야기하면 좋을지 알려 주실 수 있을까요?\n\n제가 잘 맞는다고 생각하는 이유: [성과 하나를 한 줄로]`,
+        advice: `${s.targetRole ? `‘${s.targetRole}’ 일을 목표로 준비하고 있어요.` : '[하고 싶은 일]을 목표로 준비하고 있어요.'} [구체적인 질문 하나]에 대해 의견을 듣고 싶어요. 20분만 시간을 내주실 수 있을까요?`,
+        thanks: `[도와주신 일], 정말 감사합니다. 덕분에 [달라진 점]에 큰 도움이 됐어요.`,
+      };
+      return `${hi}\n\n${out[kind] || ''}\n\n${mine}`.trim();
+    }
     const body = {
       catchup: `Hi ${first},\n\nIt’s been a while! I’d love to hear how things are going${c.org ? ` at ${c.org}` : ''}. Coffee or a quick call in the next few weeks?\n\n[One line on what you’re up to.]`,
       referral: `Hi ${first},\n\nI’m applying for [role] at [company]. Would you be open to referring me, or telling me who to talk to?\n\nHere’s why I think I’m a fit: [one line, with a win].`,
@@ -324,12 +356,12 @@
     // A first line like "Data Analyst - Greenline" is a title and a company.
     const first = lines[0] && lines[0].length <= 90 && !/[.!?]$/.test(lines[0]) ? lines[0] : '';
     const split = /^(.{2,60}?)\s+[-–|·@]\s+(.{2,50})$/.exec(first) || /^(.{2,60}?)\s+at\s+([A-Z].{1,50})$/.exec(first);
-    out.company = find(/^(?:company|employer|organi[sz]ation|bedrijf|werkgever)\s*[:\-–]\s*(.{2,60})$/i) || (split ? split[2].trim() : '')
+    out.company = find(/^(?:company|employer|organi[sz]ation|bedrijf|werkgever|会社名?|企業名?|社名|회사명?|기업명?)\s*[:：\-–]\s*(.{2,60})$/i) || (split ? split[2].trim() : '')
       || find(/\b(?:[Aa]t|[Jj]oin|[Bb]ij)\s+([A-Z][\w&.'-]*(?:\s+[A-Z][\w&.'-]*){0,3})\b/);
-    out.role = find(/^(?:job title|role|position|title|functie|vacature)\s*[:\-–]\s*(.{2,80})$/i) || (split ? split[1].trim() : first);
-    out.location = find(/^(?:location|place|where|locatie|standplaats)\s*[:\-–]\s*(.{2,60})$/i) || find(/\b((?:remote|hybrid|on-?site)(?:\s*[-–,(]\s*[A-Z][\w\s,]{1,40})?)/i);
+    out.role = find(/^(?:job title|role|position|title|functie|vacature|募集職種|職種|仕事内容|ポジション|모집 ?직무|모집 ?부문|직무|포지션)\s*[:：\-–]\s*(.{2,80})$/i) || (split ? split[1].trim() : first);
+    out.location = find(/^(?:location|place|where|locatie|standplaats|勤務地|勤務場所|就業場所|근무지|근무 ?지역|근무 ?장소)\s*[:：\-–]\s*(.{2,60})$/i) || find(/\b((?:remote|hybrid|on-?site)(?:\s*[-–,(]\s*[A-Z][\w\s,]{1,40})?)/i);
     const sal = /((?:€|£|\$|EUR|USD|GBP)\s?\d[\d.,]*\s?[kK]?(?:\s?(?:-|–|to|tot)\s?(?:€|£|\$)?\s?\d[\d.,]*\s?[kK]?)?(?:\s?(?:per|a|\/)\s?(?:year|month|hour|jaar|maand|uur|yr|mo|hr))?)/i.exec(s);
-    out.salary = sal ? sal[1].trim() : '';
+    out.salary = sal ? sal[1].trim() : find(/^(?:給与|給料|年収|月給|時給|연봉|급여|월급|시급)\s*[:：]\s*(.{2,60})$/) || (/((?:年収|月給|時給|연봉|월급|시급)\s*[\d０-９][^\s。]{1,30}|[¥￥₩]\s?\d[\d,]*(?:\s?[-–~〜～]\s?[¥￥₩]?\s?\d[\d,]*)?)/.exec(s) || ['', ''])[1];
     const url = /https?:\/\/\S+/.exec(s);
     if (url) out.url = url[0].replace(/[).,]+$/, '');
     return out;
@@ -339,7 +371,19 @@
   // Recruiters and their software look for the ad's own words. No score: just the words, so a person
   // can decide which are true for them and say so.
   const STOP = new Set(('a an and are as at be been but by can do for from has have help how if in into is it its job more must need not of on or our out over role so such team than that the their them then there these they this to up us we what when where which who will with within work working you your yours years year also able across all any based both each etc experience new other per strong well very join apply including like make making use using within ideal plus within key day days skills skill knowledge ability great good people looking candidate candidates company opportunity responsibilities requirements required preferred offer offers benefits salary bonus full time part hours week build write create support ensure develop manage lead junior senior medior hybrid remote onsite office location month months per hour fte contract permanent temporary must nice plus etc.').split(' '));
+  // Japanese has no spaces between words and Korean words carry endings: there the terms are the runs of katakana and
+  // kanji, the Korean words without their endings, and names in Latin letters.
+  const JA_STOP = /^(仕事|業務|募集|会社|当社|弊社|歓迎|必須|経験|以上|方|人|可能|内容|条件|勤務|時間|給与|年収|月給|休日|応募|資格|求人|採用|場合|対象|概要|担当|入社|職種|企業|自分|一緒|チーム|スキル)$/;
+  const KO_STOP = /^(업무|채용|회사|모집|우대|필수|경험|경력|이상|이하|가능|내용|조건|근무|시간|급여|연봉|지원|자격|요건|사항|담당|관련|분야|보유|대한|통한|위한|있는|있으신|하는|함께|우리|저희|그리고|또는|및|등|분|수|년)$/;
+  const asiaKeywords = (ad, limit) => {
+    const count = new Map(), add = (w) => count.set(w, (count.get(w) || 0) + 1), text = String(ad || '');
+    for (const m of text.matchAll(/[A-Za-z][A-Za-z0-9+#.]*(?: [A-Z][A-Za-z0-9+#.]*){0,2}/g)) { const w = m[0].replace(/\.+$/, '').toLowerCase(); if (w.length > 1 && !STOP.has(w)) add(w); }
+    if (/[\u3040-\u30ff]/.test(text)) for (const m of text.matchAll(/[ァ-ヺー]{3,}|[一-鿿]{2,6}/g)) { if (!JA_STOP.test(m[0])) add(m[0]); }
+    else for (const m of text.matchAll(/[가-힣]{2,}/g)) { const w = m[0].replace(/(으로서|으로|에서|에게|까지|부터|하며|하고|하는|하여|하신|합니다|입니다|됩니다|을|를|은|는|이|가|의|에|로|와|과|도)$/, ''); if (w.length > 1 && !KO_STOP.test(w)) add(w); }
+    return [...count.entries()].sort((a, b) => b[1] - a[1]).map(([w]) => w).slice(0, limit);
+  };
   G.adKeywords = (ad, limit = 25) => {
+    if (CJK.test(String(ad || ''))) return asiaKeywords(ad, limit);
     const text = String(ad || '').toLowerCase().replace(/[^\p{L}\p{N}+#.\s-]+/gu, ' ');
     const words = text.split(/\s+/).map((w) => w.replace(/^[.-]+|[.-]+$/g, '')).filter((w) => w.length > 1 && !STOP.has(w) && !/^\d+$/.test(w));
     const count = new Map();
@@ -366,7 +410,8 @@
   const stem = (w) => w.replace(/(ies|es|s|ing|ed|er|ers)$/, '').slice(0, Math.max(4, w.length - 3)) || w;
   G.missingKeywords = (ad, cvText, limit = 12, skip = []) => {
     const have = String(cvText || '').toLowerCase().replace(/[^\p{L}\p{N}+#]+/gu, ' ').split(' ').filter(Boolean);
-    const used = (w) => { const s = stem(w); return have.some((h) => h === w || h.startsWith(s)); };
+    const all = String(cvText || '').toLowerCase();
+    const used = (w) => { if (CJK.test(w)) return all.includes(w); const s = stem(w); return have.some((h) => h === w || h.startsWith(s)); };
     const out = new Set(skip.join(' ').toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 1));
     return G.adKeywords(ad, 40).filter((k) => { const ws = k.split(' '); return !ws.some((w) => out.has(w)) && !ws.every(used); }).slice(0, limit);
   };
@@ -384,7 +429,7 @@
     add(m.work.slice(0, 2).every((x) => x.bullets.length), 'Your recent jobs say what you did', 'Add two or three lines to each recent job.');
     const withNumbers = bullets.filter((b) => /\d/.test(b)).length;
     add(bullets.length && withNumbers / bullets.length >= 0.3, 'At least a third of your lines have a number', `${withNumbers} of ${bullets.length} have one. Hours saved, customers, money, ratings: numbers get read.`);
-    const long = bullets.filter((b) => b.length > 180);
+    const long = bullets.filter((b) => b.length * (CJK.test(b) ? 2 : 1) > 180);
     add(!long.length, 'Lines short enough to scan (under about 180 characters)', `${long.length} line${long.length === 1 ? ' is' : 's are'} longer. Split or trim.`);
     const we = bullets.filter((b) => /\b(we|our|us)\b/i.test(b));
     add(!we.length, 'Lines about what you did, not “we”', `${we.length} line${we.length === 1 ? ' says' : 's say'} “we” or “our”. Say what you did.`);
@@ -392,7 +437,7 @@
     add(!pron.length, 'Lines start with what you did, not “I”', 'Start with the action: “Built…”, “Cut…”, “Led…”.');
     add(m.skills.length >= 4, 'Four or more skills', 'Pick your strongest from the Skills Map.');
     add(m.work.every((x) => x.period), 'Every job has dates', 'Add the month and year you started (and ended).');
-    const words = G.cvText(m).split(/\s+/).length;
+    const said = G.cvText(m), words = Math.round(said.replace(/[\u3040-\u30ff\u3400-\u9fff]/g, '').split(/\s+/).length + (said.match(/[\u3040-\u30ff\u3400-\u9fff]/g) || []).length / 2);
     add(words <= 900, 'Short enough for one or two pages', `About ${words} words: aim for under 900.`);
     return items;
   };
