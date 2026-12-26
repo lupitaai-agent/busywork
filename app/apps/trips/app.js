@@ -40,7 +40,7 @@
       <div class="year-nav"><button class="icon-btn" data-y="-1" aria-label="Previous year">◀</button><b>${year}</b><button class="icon-btn" data-y="1" aria-label="Next year">▶</button></div>
       <div class="stats rise">
         <div class="card stat" style="--tint:var(--mint)"><div class="k">🛣️ Kilometres</div><div class="v">${Math.round(km).toLocaleString(BW.locale())} km</div><div class="s">${mine.length} trip${mine.length === 1 ? '' : 's'} in ${year}</div></div>
-        <div class="card stat" style="--tint:var(--sun)"><div class="k">💶 Worth at tax time</div><div class="v" data-count="${km * rate()}"></div><div class="s">At ${BW.money(rate())} per km</div></div>
+        <div class="card stat" style="--tint:var(--sun)"><div class="k">💶 Worth at tax time</div><div class="v" data-count="${km * rate()}"></div><div class="s">At ${BW.money(rate())} per km, the amount your tax office allows</div></div>
         <div class="card stat" style="--tint:var(--sky)"><div class="k">🌍 Around the world</div><div class="v">${(km / 40075 * 100).toFixed(1)}%</div><div class="s">Keep driving 🚀</div></div>
       </div>
       ${favourites().length ? `<div class="favs"><b>⭐ Your usual trips</b>${favourites().map((f, i) => `<button class="chip" data-fav="${i}" title="Log this trip for today">${esc(f.from)} → ${esc(f.to)} <span class="faint">${Math.round(kmOf(f))} km</span></button>`).join('')}</div>` : ''}
@@ -86,11 +86,11 @@
 
   function edit(t) {
     BW.recordDrawer({
-      collection: 'trips', rec: t, title: 'Trip', newTitle: 'Log a trip',
+      collection: 'trips', rec: t, title: 'Trip', newTitle: 'Log a trip', needs: 'Fill in the kilometres and the date.',
       fields: [
         { k: 'from', label: 'From', ph: 'e.g. Home, Amsterdam' },
         { k: 'to', label: 'To', ph: 'e.g. Client office, Utrecht' },
-        { k: 'km', label: 'Kilometres (one way)', type: 'number', ph: '42' },
+        { k: 'km', label: 'Kilometres (one way)', type: 'number', ph: '42', hint: `${BW.t('Counts for {0} per km: the amount your tax office lets you deduct for a business kilometre in your own car.').replace('{0}', BW.money(rate()))}` },
         { k: 'date', label: 'Date', type: 'date' },
         { k: 'roundTrip', label: 'Did you drive back too?', type: 'chips', options: [[1, '🔁 Yes, there and back'], [0, '➡️ One way']] },
         { k: 'purpose', label: 'Why?', ph: 'e.g. Kick-off meeting', span: 2 },

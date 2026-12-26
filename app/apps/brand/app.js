@@ -63,10 +63,11 @@
     $('[data-edit]', main).onclick = BW.openSettings;
     $$('[data-hex]', main).forEach((b) => b.onclick = () => copyPlain(b.dataset.hex));
     const form = $('[data-sig]', main);
+    if (!$('[data-sigstate]', main)) form.after(BW.html('<p class="save-line" data-sigstate role="status"></p>'));
     BW.bindChips(form);
     const update = () => { $('[data-sigprev]', main).innerHTML = signature(Object.assign({}, s, BW.readFields(form, {}))); };
     const persist = BW.debounce(async () => {
-      try { await BW.store.saveSettings(Object.assign({}, BW.settings, BW.readFields(form, {}))); } catch (e) { BW.error(e); }
+      try { await BW.store.saveSettings(Object.assign({}, BW.settings, BW.readFields(form, {}))); const st = $('[data-sigstate]', main); if (st) st.textContent = `${BW.t('Saved')} · ${BW.biz.clock()}`; } catch (e) { BW.error(e); }
     }, 600);
     form.addEventListener('input', () => { update(); persist(); });
     form.addEventListener('click', (e) => { if (e.target.closest('.choice-chips button')) setTimeout(() => { update(); persist(); }); });

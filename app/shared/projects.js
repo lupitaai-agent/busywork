@@ -11,7 +11,7 @@
   'use strict';
   const BW = window.BW;
 
-  const STATUS = { todo: 'To do', doing: 'Doing', waiting: 'Waiting on someone', done: 'Done' };
+  const STATUS = { todo: 'To do', doing: 'Doing', waiting: 'Waiting on others', done: 'Done' };
   const HEALTH = { green: { label: 'On track', emoji: '🟢' }, amber: { label: 'At risk', emoji: '🟠' }, red: { label: 'Off track', emoji: '🔴' } };
   const LEVELS = ['low', 'medium', 'high', 'critical'];
   const DEFAULT_HOURS = 2;    // a task without an estimate counts as two hours of work
@@ -173,7 +173,7 @@
       if (x.p.due && lastEnd && lastEnd > x.p.due) { worse('red'); reasons.push(`The plan ends ${BW.fmtDate(lastEnd)}, after the deadline of ${BW.fmtDate(x.p.due)}`); }
       if (late.length) { worse(late.length >= 3 ? 'red' : 'amber'); reasons.push(`${late.length} task${late.length === 1 ? ' is' : 's are'} late`); }
       if (waits.length) { worse('amber'); reasons.push(`${waits.length} task${waits.length === 1 ? ' starts' : 's start'} before what ${waits.length === 1 ? 'it waits' : 'they wait'} for is done`); }
-      if (stuck.length) reasons.push(`${stuck.length} waiting on someone`);
+      if (stuck.length) reasons.push(`${stuck.length} waiting on others`);
       if (d) {
         const heavy = P.workload(d, monday(on), 3).filter((r) => r.over.some(Boolean) && x.tasks.some((t) => open(t) && t.assigneeId === r.person.id));
         if (heavy.length) { worse('amber'); const r = `${heavy.map((y) => y.person.name).join(', ')} ${heavy.length === 1 ? 'has' : 'have'} more work than hours in the next weeks`; reasons.push(r); internal.push(r); }
@@ -264,7 +264,7 @@
         '', 'Done this week:', list(u.done, (t) => t.title),
         '', 'Next week:', list(u.next, (t) => `${t.title}, ${BW.fmtDate(endOf(t))}${who(t)}`),
         u.late.length ? '\nLate:\n' + list(u.late, (t) => `${t.title}, was due ${BW.fmtDate(endOf(t))}${who(t)}`) : '',
-        u.stuck.length ? '\nWaiting on someone:\n' + list(u.stuck, (t) => t.title) : '',
+        u.stuck.length ? '\nWaiting on others:\n' + list(u.stuck, (t) => t.title) : '',
         u.milestone ? `\nNext milestone: ${u.milestone.title}${u.milestone.due ? ', ' + BW.fmtDate(u.milestone.due) : ''}` : '',
       ].filter((l, i, a) => !(l === '' && a[i - 1] === '')).join('\n').trim();
     },

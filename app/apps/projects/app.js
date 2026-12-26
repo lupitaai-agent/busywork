@@ -23,6 +23,7 @@
 
   async function load() {
     d = await P.load();
+    await BW.biz.load();
     if (current && !d.projects.some((p) => p.id === current)) current = null;
   }
 
@@ -58,6 +59,7 @@
         <div class="card stat"><div class="k">📁 Active projects</div><div class="v">${list.length}</div><div class="s">${list.filter((r) => r.h.level !== 'green').length} need attention</div></div>
         <div class="card stat"><div class="k">⏰ Late tasks</div><div class="v">${late.length}</div><div class="s">past their due date</div></div>
         <div class="card stat"><div class="k">📅 Due this week</div><div class="v">${soon.length}</div><div class="s">in the next 7 days</div></div>
+        <div class="card stat"><div class="k">⏳ Waiting on others</div><div class="v">${open.filter((t) => t.status === 'waiting').length}</div><div class="s">someone else has to act first</div></div>
         <div class="card stat"><div class="k">🔥 Too much on</div><div class="v">${busy.length}</div><div class="s">${busy.length ? esc(busy.map((r) => r.person.name).join(', ')) : 'nobody over their hours'}</div></div>
       </div>
       <div class="pgrid">${list.sort((a, b) => ['red', 'amber', 'green'].indexOf(a.h.level) - ['red', 'amber', 'green'].indexOf(b.h.level)).map(projectCard).join('')}</div>
@@ -83,7 +85,8 @@
       <div class="row-flex" style="justify-content:space-between"><h3>${esc(p.emoji || '📁')} ${esc(p.name)}</h3>${(p.status || 'active') === 'active' ? healthPill(h.level) : `<span class="chip chip-grey">${p.status === 'done' ? 'Finished' : 'Paused'}</span>`}</div>
       ${x.client ? `<div class="sub">For ${esc(x.client.name)}</div>` : ''}
       <div class="meter" aria-label="${pr.pct}% done"><i style="width:${pr.pct}%"></i></div>
-      <div class="facts"><span><b>${pr.done}/${pr.total}</b> tasks done</span>${next ? `<span>Next: <b>${esc(next.title)}</b> ${next.due ? BW.fmtDate(next.due, { day: 'numeric', month: 'short' }) : ''}</span>` : ''}${p.due ? `<span>Deadline <b>${BW.fmtDate(p.due, { day: 'numeric', month: 'short' })}</b></span>` : ''}</div>
+      <div class="facts"><span><b>${pr.done}/${pr.total}</b> tasks done</span>${next ? `<span>Next: <b translate="no">${esc(next.title)}</b> ${next.due ? BW.fmtDate(next.due, { day: 'numeric', month: 'short' }) : ''}</span>` : ''}${p.due ? `<span>Deadline <b>${BW.fmtDate(p.due, { day: 'numeric', month: 'short' })}</b></span>` : ''}</div>
+      ${BW.biz.author('projects', p) ? `<span class="pills">${BW.biz.by('projects', p)}</span>` : ''}
       ${team.length ? `<div class="faces">${team.map(face).join('')}</div>` : ''}
     </button>`;
   }
@@ -122,7 +125,7 @@
             : '<p class="faint">Two lines make every decision easier: what this project is for, and how you will know it is done.</p>'}
         </section>
         <section class="card panel"><h2>◆ Milestones<span class="spacer"></span><small class="faint">${pr.milestonesDone}/${pr.milestones} reached</small></h2>
-          <div class="mlist">${x.milestones.map((m) => `<label class="mrow ${m.done ? 'done' : ''}"><input type="checkbox" data-ms="${m.id}" ${m.done ? 'checked' : ''}><span class="t">${esc(m.title)}</span>${when(m.due, m.done)}<button type="button" class="icon-btn" data-ms-edit="${m.id}" aria-label="Edit ${esc(m.title)}">✏️</button></label>`).join('') || '<p class="faint">Milestones are the promises: dates that matter to you or your client.</p>'}</div>
+          <div class="mlist">${x.milestones.map((m) => `<label class="mrow ${m.done ? 'done' : ''}"><input type="checkbox" data-ms="${m.id}" ${m.done ? 'checked' : ''}><span class="t" translate="no">${esc(m.title)}</span>${when(m.due, m.done)}<button type="button" class="icon-btn" data-ms-edit="${m.id}" aria-label="Edit ${esc(m.title)}">✏️</button></label>`).join('') || '<p class="faint">Milestones are the promises: dates that matter to you or your client.</p>'}</div>
           <form class="inline-add" data-ms-add><input class="in" name="title" placeholder="New milestone" aria-label="New milestone"><input class="in" type="date" name="due" aria-label="Milestone date" style="flex:none;width:auto"><button class="btn">Add</button></form>
         </section>
         <section class="card panel"><h2>📅 Due in the next 7 days</h2>${soon.length ? soon.map((t) => taskRow(t)).join('') : '<p class="faint">Nothing due this week.</p>'}</section>
@@ -174,11 +177,11 @@
       <div class="g-row head"><div class="g-label">Task</div><div class="g-track" style="width:${width}px">${weeks.map((w) => `<span class="g-week" style="left:${xOf(w)}px">${BW.fmtDate(w, { day: 'numeric', month: 'short' })}</span>`).join('')}</div></div>
       ${groups.map((g) => `
         <div class="g-row ms"><div class="g-label">${g.m ? '◆ ' + esc(g.m.title) : 'Other tasks'}</div><div class="g-track" style="width:${width}px">${g.m && g.m.due ? `<span class="g-diamond ${g.m.done ? 'done' : ''}" style="left:${xOf(g.m.due) + dayW / 2 - 8}px" title="${esc(g.m.title)}, ${BW.fmtDate(g.m.due)}"></span>` : ''}</div></div>
-        ${g.tasks.map((t) => `<div class="g-row"><div class="g-label" title="${esc(t.title)}">${esc(t.title)}</div><div class="g-track" style="width:${width}px">${bar(t)}</div></div>`).join('')}`).join('')}
+        ${g.tasks.map((t) => `<div class="g-row"><div class="g-label" translate="no" title="${esc(t.title)}">${esc(t.title)}</div><div class="g-track" style="width:${width}px">${bar(t)}</div></div>`).join('')}`).join('')}
       <div class="g-today" style="left:${190 + xOf(BW.today()) + dayW / 2}px" title="Today"></div>
       ${x.p.due ? `<div class="g-deadline" style="left:${190 + xOf(x.p.due) + dayW}px" title="Deadline ${BW.fmtDate(x.p.due)}"></div>` : ''}
     </div></div>
-    <div class="legend"><span><i style="background:var(--sky)"></i>To do</span><span><i style="background:var(--sun)"></i>Doing</span><span><i style="background:var(--pink)"></i>Waiting</span><span><i style="background:var(--mint)"></i>Done</span><span><i style="background:var(--tomato)"></i>Late</span><span><i style="outline:3px solid var(--tomato)"></i>Starts before what it waits for</span><span>Drag a bar to move it, its right edge to make it longer. What waits for it moves along.</span></div>`;
+    <div class="legend"><span><i style="background:var(--sky)"></i>To do</span><span><i style="background:var(--sun)"></i>Doing</span><span><i style="background:var(--pink)"></i>Waiting on others</span><span><i style="background:var(--mint)"></i>Done</span><span><i style="background:var(--tomato)"></i>Late</span><span><i style="outline:3px solid var(--tomato)"></i>Starts before what it waits for</span><span>Drag a bar to move it, its right edge to make it longer. What waits for it moves along.</span></div>`;
     $$('[data-bar]', v).forEach((el) => {
       el.onpointerdown = (e) => {
         const t = x.tasks.find((y) => y.id === el.dataset.bar);
@@ -233,7 +236,7 @@
     const st = t.status || 'todo';
     return `<div class="trow ${st}" data-task="${t.id}" tabindex="0">
       <button class="st ${st}" data-st="${t.id}" title="Change status">${P.STATUS[st]}</button>
-      <span class="t">${t.link ? `<span title="From the marketing ${t.link.startsWith('content:') ? 'content calendar' : 'plan'}">📣 </span>` : ''}${esc(t.title)}${withProject && p ? `<small>${esc(p.emoji || '📁')} ${esc(p.name)}</small>` : t.hours ? `<small>${esc(t.hours)} h</small>` : ''}</span>
+      <span class="t">${t.link ? `<span title="From the marketing ${t.link.startsWith('content:') ? 'content calendar' : 'plan'}">📣 </span>` : ''}${esc(t.title)}${withProject && p ? `<small>${esc(p.emoji || '📁')} ${esc(p.name)}</small>` : t.hours ? `<small>${esc(t.hours)} h</small>` : ''}</span>${BW.biz.by('tasks', t)}
       ${who ? `<span class="faces">${face(who)}</span>` : '<span></span>'}
       ${when(P.endOf(t), st === 'done')}
     </div>`;
@@ -254,7 +257,7 @@
     const x = P.of(d, t.projectId);
     const before = { start: t.start, due: t.due, status: t.status };
     BW.recordDrawer({
-      collection: 'tasks', rec: t, title: t.link ? '📣 Marketing task' : 'Task',
+      collection: 'tasks', rec: t, title: t.link ? '📣 Marketing task' : 'Task', noun: 'task',
       top: () => (t.link ? `<p class="faint" style="margin-bottom:12px">From the marketing ${t.link.startsWith('content:') ? 'content calendar' : 'plan'} (Marketing Studio and Olaf). The title, the ${t.link.startsWith('content:') ? 'day' : 'month'} and whether it is done stay the same in both places; who does it and the hours are only here. Deleting it here leaves the marketing item as it is.</p>` : ''),
       fields: [
         { k: 'title', label: 'What needs doing?', span: 2 },

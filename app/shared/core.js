@@ -850,14 +850,15 @@
     });
   });
 
-  BW.drawer = ({ title, body, onClose }) => {
+  // beforeClose: returning false keeps the panel open (something typed and not saved).
+  BW.drawer = ({ title, body, onClose, beforeClose }) => {
     const wrap = BW.html(`<div class="drawer-wrap"><div class="drawer" role="dialog" aria-modal="true">
       <div class="drawer-head"><h2 style="flex:1">${title}</h2><button class="icon-btn" data-close aria-label="Close">✕</button></div>
       <div class="drawer-body"></div></div></div>`);
     const bodyEl = BW.$('.drawer-body', wrap);
     if (typeof body === 'string') bodyEl.innerHTML = body; else if (body) bodyEl.append(body);
     let untrap;
-    const close = () => { untrap(); wrap.remove(); if (onClose) onClose(); };
+    const close = () => { if (beforeClose && !beforeClose()) return; untrap(); wrap.remove(); if (onClose) onClose(); };
     untrap = trapClose(wrap, close);
     BW.$('[data-close]', wrap).onclick = close;
     document.body.append(wrap);

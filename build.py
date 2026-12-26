@@ -189,7 +189,7 @@ separate, so nothing is lost.
 
 # Shared scripts that only Busy Business's own pages load (Marketing, Projects, the Board, Set-up Guides, its Browser
 # page). They stay out of every other suite's download: unused there, and some name Busy Business's own expert.
-BUSINESS_SHARED = {"shared/mkt-content.js", "shared/mkt-dash.js", "shared/mkt-insights.js", "shared/projects.js", "shared/recipes.js"}
+BUSINESS_SHARED = {"shared/business.js", "shared/business.css", "shared/fonts/bricolage-grotesque-latin.woff2", "shared/fonts/bricolage-grotesque-latin-ext.woff2", "shared/fonts/OFL.txt", "shared/mkt-content.js", "shared/mkt-dash.js", "shared/mkt-insights.js", "shared/projects.js", "shared/recipes.js"}
 
 
 def suite_zip_files(name: str) -> list:

@@ -176,7 +176,7 @@
     editGoal(d, after) {
       const box = BW.html(`<div><p class="muted" style="margin-bottom:12px">How many new customers a month would make you happy? Keep it realistic: you can change it any time.</p>
         <label class="field"><span>New customers per month</span><input class="in" inputmode="numeric" data-g value="${esc(d.settings.goalNew || '')}"></label></div>`);
-      BW.modal({ title: '🎯 Your goal', body: box, actions: [{ label: 'Save', kind: 'primary', onClick: async () => { d.settings.goalNew = $('[data-g]', box).value.trim(); await BW.store.put('mktsettings', d.settings); after(); } }] });
+      BW.modal({ title: '🎯 Your goal', body: box, actions: [{ label: 'Cancel', kind: 'ghost' }, { label: 'Save', kind: 'primary', onClick: async () => { d.settings.goalNew = $('[data-g]', box).value.trim(); await BW.store.put('mktsettings', d.settings); after(); } }] });
     },
 
     addNumbers(d, after) {
@@ -186,7 +186,7 @@
         ${CHANNELS.filter((ch) => ch.metrics.length).map((ch) => `<h4 style="margin:14px 0 6px">${ch.icon} ${esc(ch.title)}</h4><div class="grid-2">${ch.metrics.map((k) => `<label class="field"><span>${esc(byKey[k].label)}</span><input class="in" inputmode="decimal" data-k="${k}" value="${esc(cur[k] == null ? '' : cur[k])}"></label>`).join('')}</div>`).join('')}
         <h4 style="margin:14px 0 6px">🧾 Sales</h4><div class="grid-2"><label class="field"><span>${esc(byKey.enquiries.label)}</span><input class="in" inputmode="numeric" data-k="enquiries" value="${esc(cur.enquiries == null ? '' : cur.enquiries)}"></label>
         <label class="field"><span>Note</span><input class="in" data-k="note" value="${esc(cur.note || '')}" placeholder="e.g. lights campaign ran"></label></div></div>`);
-      BW.modal({ title: '📒 This month\'s numbers', body: box, wide: true, actions: [{ label: 'Save', kind: 'primary', onClick: async () => {
+      BW.modal({ title: '📒 This month\'s numbers', body: box, wide: true, actions: [{ label: 'Cancel', kind: 'ghost' }, { label: 'Save', kind: 'primary', onClick: async () => {
         const rec = Object.assign({}, cur); $$('[data-k]', box).forEach((i) => { rec[i.dataset.k] = i.value.trim(); });
         if (!/^\d{4}-\d{2}$/.test(rec.month)) { BW.toast('Pick a month', '🤔'); return false; }
         const same = d.numbers.find((x) => x.month === rec.month); if (same) rec.id = same.id;
@@ -207,7 +207,7 @@
       const guess = (h) => { h = h.toLowerCase(); const map = [['call', 'gbpCalls'], ['direction', 'gbpDirections'], ['route', 'gbpDirections'], ['website click', 'gbpClicks'], ['view', 'gbpViews'], ['impression', 'gbpViews'], ['click', 'searchClicks'], ['session', 'visits'], ['visit', 'visits'], ['user', 'visits'], ['reach', 'reach'], ['follower', 'followers'], ['subscriber', 'subscribers'], ['open', 'openRate'], ['review', 'reviews'], ['rating', 'rating'], ['spend', 'spend'], ['cost', 'spend']]; const hit = map.find(([w]) => h.includes(w)); return hit ? hit[1] : ''; };
       const box = BW.html(`<div><p class="muted" style="margin-bottom:12px"><b>${esc(name)}</b>: ${body.length} rows, dates in “${esc(head[dateCol])}”. Pick what each column is; leave the rest on “skip”. Values are added up per month (levels like followers or rating take the month's last value).</p>
         ${numCols.map((i) => `<label class="field"><span>${esc(head[i])}</span><select class="in" data-col="${i}"><option value="">Skip</option>${METRICS.map((m) => `<option value="${m.k}" ${guess(head[i]) === m.k ? 'selected' : ''}>${esc(m.label)}</option>`).join('')}</select></label>`).join('') || '<p>No number columns found.</p>'}</div>`);
-      BW.modal({ title: '📥 Import numbers', body: box, actions: [{ label: 'Import', kind: 'primary', onClick: async () => {
+      BW.modal({ title: '📥 Import numbers', body: box, actions: [{ label: 'Cancel', kind: 'ghost' }, { label: 'Import', kind: 'primary', onClick: async () => {
         const picks = $$('[data-col]', box).filter((s) => s.value).map((s) => [Number(s.dataset.col), s.value]);
         if (!picks.length) { BW.toast('Pick at least one column', '🤔'); return false; }
         const months = {};

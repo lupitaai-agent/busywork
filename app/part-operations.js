@@ -49,6 +49,9 @@
     const col = (title, list, empty) => `<div class="col"><h3>${BW.t(title)} <span>${list.length || ''}</span></h3>${list.map(([amount, t, what, tags, href]) => `<a class="job" href="${href}"><span class="hd"><b>${esc(t)}</b>${amount ? `<span class="a">${amount}</span>` : ''}</span>${esc(what)}${tags ? `<span class="t">${tags}</span>` : ''}</a>`).join('') || `<p class="none">${BW.t(empty)}</p>`}</div>`;
     const ALSO = ['invoices', 'clients', 'time', 'expenses', 'money', 'projects', 'board', 'docs', 'subscriptions', 'trips', 'stock'].map((id) => BW.apps.find((a) => a.id === id)).filter((a) => a && a.ready);
 
+    // Two that are easily mixed up say what they are for.
+    const WHAT = { projects: 'Whole projects: milestones, a timeline and who does what.', board: 'Single tasks: to do, doing, waiting on others, done.' };
+
     main.innerHTML = `<div class="part-page">
       <div class="part-head"><div><p class="hello">${BW.t('Operations')}</p><h1 class="big">${BW.t('Every job, from quote to paid.')}</h1></div>
         <div class="start-row"><details class="newjob"><summary class="btn btn-primary">＋ ${BW.t('New job')}</summary><div class="menu"><a href="apps/invoices/index.html#new/quote">💬 ${BW.t('A quote')}</a><a href="apps/projects/index.html#new">🗓️ ${BW.t('A project')}</a><a href="apps/invoices/index.html#new/invoice">🧾 ${BW.t('An invoice')}</a></div></details>
@@ -60,7 +63,7 @@
         <a class="card" href="apps/money/index.html">${ui.k(BW.t('Keep aside for tax'))}<b>${BW.money(Math.max(0, vatIn - vatOut))}</b><span>${BW.t('VAT so far this quarter')}</span></a>
       </div>
       <div class="road">${col('Quote out', quotes, 'No quotes out.')}${col('In progress', doing, 'No projects running.')}${col('To invoice', drafts.concat(hours), 'Nothing waiting to be invoiced.')}${col('Waiting for payment', wait, 'Nobody owes you anything.')}${col('Paid lately', paid, 'Nothing paid in the last 30 days.')}</div>
-      <p class="also">${BW.t('Also here:')} ${ALSO.map((a) => `<a href="apps/${a.id}/index.html">${a.emoji} ${esc(BW.t(a.name))}</a>`).join(' · ')}</p>
+      <section class="also-tools" aria-labelledby="also"><h2 id="also">${BW.t('All your tools')}</h2><div>${ALSO.map((a) => `<a href="apps/${a.id}/index.html"><span aria-hidden="true">${a.emoji}</span><b>${esc(BW.t(a.name))}</b><small>${esc(BW.t(WHAT[a.id] || a.tagline))}</small></a>`).join('')}</div></section>
     </div>`;
   }
 })();

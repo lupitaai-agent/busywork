@@ -19,16 +19,19 @@
       await load();
       if (!p.onboarded && !olafProfile) return onboarding();
       render();
-      BW.route({ skill: (id) => olafDoes(id), tab: (t) => { tab = t === 'skills' ? 'olaf' : t; render(); } });
+      BW.route({ skill: (id) => olafDoes(id), tab: (t) => { tab = t === 'skills' ? 'olaf' : t; if (toSkills()) return; render(); } });
     },
     onChange: async (name) => { if (['mktplan', 'mktruns', 'mktwaves', 'mktnumbers', 'mktcontent', 'mktsettings', 'olaf-files', 'invoices', 'clients'].includes(name)) { await load(); if (!$('.modal-wrap')) render(); } },
   });
-  BW.shortcut('k', 'What Olaf does', () => { tab = 'olaf'; render(); });
+  BW.shortcut('k', 'What Olaf does', () => { tab = 'olaf'; if (!toSkills()) render(); });
+  // Where Olaf is installed, everything he does stands on one page: Skills.
+  function toSkills() { if (tab !== 'olaf' || olafEdition !== 'full') return false; tab = 'home'; location.href = '../olaf/skills.html'; return true; }
 
   async function load() {
     if (BW.pm) await BW.pm.linkMarketing().catch((e) => console.warn('Marketing link skipped', e)); // actions and posts are tasks in the Project Planner too
     const [prof, pl, wv, inv, of, ct, cl] = await Promise.all(['mktprofile', 'mktplan', 'mktwaves', 'invoices', 'olaf-files', 'mktcontent', 'clients'].map((n) => BW.store.all(n)));
     content = ct; clients = cl;
+    await BW.biz.load();
     const g = of.find((f) => f.path === 'brand-documents/brand-growth-profile.md');
     olafProfile = g && ((g.content.match(/\[FILL/g) || []).length < 8) ? g.content : '';
     p = Object.assign(M.blank(), prof[0] || {});
@@ -92,7 +95,7 @@
       <div class="mk-two">
         <section class="card"><h2>${BW.t('This week')}</h2>
           ${posts.map((x) => `<div class="yes"><div><b>${esc(BW.fmtDate(x.date, { weekday: 'short' }))} · ${esc(x.title)}</b><span>${esc(x.channel || '')}${x.cep ? ` · ${BW.t('for')} "${esc(x.cep)}"` : ''} · ${esc(BW.t(STATE[x.status] || STATE.idea))}</span></div><button class="btn ${x.status === 'ready' ? 'btn-primary' : ''}" data-go-posts>${BW.t(x.status === 'ready' ? 'Read and post' : 'Write it')}</button></div>`).join('')}
-          ${acts.map((a) => `<div class="yes"><div><b>${esc(a.title)}</b><span>${esc(a.channel || '')} · ${BW.t('planned for this month')}</span></div><button class="btn" data-act-edit="${esc(a.id)}">${BW.t('Open')}</button></div>`).join('')}
+          ${acts.map((a) => `<div class="yes"><div><b>${esc(a.title)}</b><span>${esc(a.channel || '')} · ${BW.t('planned for this month')}</span><div class="pills" style="margin-top:4px">${BW.biz.by('mktplan', a)}</div></div><button class="btn" data-act-edit="${esc(a.id)}">${BW.t('Open')}</button></div>`).join('')}
           ${!posts.length && !acts.length ? `<p class="muted">${BW.t('Nothing is due this week.')} <button class="link" data-go-posts>${BW.t('Plan a post')}</button></p>` : ''}</section>
         <section class="card"><h2>${BW.t('What works')}</h2>
           ${sources.length ? `<p class="muted" style="margin:2px 0 8px">${BW.t('Where this year’s new customers came from')}</p>${sources.map(([k, n], i) => `<div class="bars3"><span>${esc(BW.t(k))}</span>${ui.gauge(n / fresh.length * 100, COLOURS[i])}<b>${n}</b></div>`).join('')}
@@ -160,7 +163,7 @@
     BW.modal({ title: `${s.emoji} ${esc(s.name)}`, body: `<p>${esc(s.summary)}</p>
         ${context ? `<p class="faint" style="margin-top:10px">${esc(context)}</p>` : ''}
         <div class="idea" style="margin-top:14px"><span class="e">🧭</span><div><b>Olaf does this with you.</b> It reads your brand profile and your numbers, asks what only you know, does the work and saves it to your dashboard. ${here ? 'Olaf is installed: open it and pick this from its skills.' : 'Olaf comes with the paid edition.'}</div></div>`,
-      actions: [{ label: 'Close', kind: 'ghost' }].concat(here && BW.expertLink && BW.expertLink.viaClaude() ? [{ label: 'Open Olaf', onClick: () => { location.href = olafHref(); } }, { label: BW.t('Ask in Claude') + ' →', kind: 'primary', onClick: () => { BW.expertLink.askSkill(s.name, context); } }]
+      actions: [{ label: 'Close', kind: 'ghost' }].concat(here && BW.expertLink && BW.expertLink.viaClaude() ? [{ label: 'Open Olaf', onClick: () => { location.href = olafHref(); } }, { label: BW.expertLink.helperName ? BW.t('Give to {0}').replace('{0}', BW.expertLink.helperName()) : BW.t('Ask in Claude') + ' →', kind: 'primary', onClick: () => { BW.expertLink.askSkill(s.name, context); } }]
         : [{ label: here ? 'Open Olaf →' : olafEdition === 'demo' ? 'See Olaf in action →' : 'Register your interest →', kind: 'primary', onClick: () => { if (olafEdition) location.href = olafHref(); else BW.openUrl(olafHref()); } }]) });
   }
   function bindOlaf(v) { $$('[data-skill]', v).forEach((b) => b.onclick = () => olafDoes(b.dataset.skill)); }
@@ -194,7 +197,7 @@
         <button class="btn btn-ghost" data-genplan>🧭 Let Olaf make the plan</button><button class="btn btn-primary" data-add>＋ Add activity</button></div>
       <div class="card pcard yeargrid"><table>
         <tr><th></th>${ms.map((m) => `<th>${BW.fmtDate(m + '-01', { month: 'short' })}<br><small>${m.slice(0, 4)}</small></th>`).join('')}</tr>
-        ${(channels.length ? channels : ['Your activities']).map((ch) => `<tr><td class="ch">${esc(ch)}</td>${ms.map((m) => { const acts = plan.filter((a) => (a.channel || 'Other') === ch && inMonth(a, m)); const empty = !plan.some((a) => inMonth(a, m)); return `<td class="${empty ? 'gap' : ''}" data-m="${m}" data-ch="${esc(ch)}">${acts.map((a) => `<button class="act ${a.status || ''}" data-act="${a.id}" title="${esc(a.title)}">${esc(a.title)}</button>`).join('')}</td>`; }).join('')}</tr>`).join('')}
+        ${(channels.length ? channels : ['Your activities']).map((ch) => `<tr><td class="ch">${esc(ch)}</td>${ms.map((m) => { const acts = plan.filter((a) => (a.channel || 'Other') === ch && inMonth(a, m)); const empty = !plan.some((a) => inMonth(a, m)); return `<td class="${empty ? 'gap' : ''}" data-m="${m}" data-ch="${esc(ch)}">${acts.map((a) => `<button class="act ${a.status || ''}" data-act="${a.id}" title="${esc(a.title)}">${BW.biz.mark(BW.biz.author('mktplan', a))} ${esc(a.title)}</button>`).join('')}</td>`; }).join('')}</tr>`).join('')}
       </table></div>
       <p class="faint" style="margin:10px 0 40px;font-size:.88rem">💡 Click an empty cell to add something there. A little every month beats one big burst: most of your future buyers aren't looking yet.</p>`;
     $('[data-add]', v).onclick = () => editActivity({ month: ms[0], status: 'planned' });
@@ -385,7 +388,7 @@
       ob.remove();
       if (!skipped) { BW.confetti(); BW.toast('Your marketing brain is ready!', '🧠'); }
       render();
-      BW.route({ skill: (id) => olafDoes(id), tab: (t) => { tab = t === 'skills' ? 'olaf' : t; render(); } });
+      BW.route({ skill: (id) => olafDoes(id), tab: (t) => { tab = t === 'skills' ? 'olaf' : t; if (toSkills()) return; render(); } });
     };
     draw();
   }

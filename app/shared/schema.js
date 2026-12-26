@@ -80,6 +80,8 @@
     licences: { app: 'core', shape: R, about: 'Signed licences for paid parts (Olaf, Ivy), checked offline. Every computer that opens the folder is licensed.',
       fields: { product: 'text', licenceId: 'text', key: 'text', licensee: 'text' } },
     'olaf-files': { app: 'olaf', shape: R, about: "Olaf's workspace: one markdown file per record, by path.", fields: { path: 'text', content: 'text', status: 'text' } },
+    'busy-review': { app: 'core', shape: R, about: 'Busy Business only, optional: who made a record (kind made, edited, since) and the owner\'s answers to decisions in reports (kind answer, seen). Without it nothing breaks: labels and answers are simply not there.',
+      fields: { kind: 'text', at: 'time', collection: 'text', recordId: 'text', by: 'text', from: 'text', path: 'text', report: 'text', title: 'text', answer: 'text' } },
     'olaf-sessions': { app: 'olaf', shape: R, about: 'Conversations with Olaf, kept exactly as sent so they can continue.',
       fields: { skillId: 'text', title: 'text', finished: 'bool', cost: 'num', model: 'text', files: 'list', system: 'list', messages: 'list', view: 'list' } },
     'ivy-files': { app: 'ivy', shape: R, about: "Ivy's own files: profile.md, notes.md and output/, one markdown file per record, by path.", fields: { path: 'text', content: 'text' } },
