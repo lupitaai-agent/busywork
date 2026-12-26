@@ -778,7 +778,7 @@ def footer(prefix: str, tools: list) -> str:
   <div><h2>Busy Business</h2>{row([("business/index.html#how", "How it works"), ("business/index.html#brand-growth", "Brand growth"), ("business/tools.html", f"The {len(tools)} tools"), ("business/download.html", "Download free"), ("business/index.html#guides", "Guides and checklists")])}</div>
   <div><h2>Paid apps</h2>{row(paid)}</div>
   <div><h2>More from Busy</h2><ul>{re.sub(r"(<a .*?</a>)", r"<li>\1</li>", more_links(prefix))}</ul></div>
-  <div><h2>Busy</h2>{row([("about.html", "About"), ("updates.html", "What's new"), ("press.html", "Press"), ("privacy.html", "Privacy"), ("terms.html", "Terms")])}</div>
+  <div><h2>Busy</h2>{row([("about.html", "About"), ("about.html#street", "Busy Street"), ("updates.html", "What's new"), ("press.html", "Press"), ("privacy.html", "Privacy"), ("terms.html", "Terms")])}</div>
   <!--langs-->
 </div>{download_panel(prefix)}</footer>"""
 
@@ -1342,6 +1342,7 @@ def games_hub() -> str:
   <div class="wrap">
   <section class="games-hero"><h1>Brain breaks 🧩</h1><p class="lead">Four free logic puzzles. A new one every day, and {GAME_LEVELS:,} levels each when you want more. Make your coffee break fun again.</p><span class="streak" data-streak></span></section>
   <div class="game-cards" id="games">{cards}</div>
+  {street_walk("../")}
   {street_block("../", wrap=False)}
   <figure class="film reveal" id="film"><video controls playsinline preload="none" poster="../assets/films/busy-games.jpg" src="../assets/films/busy-games.mp4" aria-label="The brain games: a short film"></video><figcaption class="center">The four brain games in 24 seconds. Free, a new puzzle every day. <a href="../films/busy-games.html">The film on its own page →</a></figcaption></figure>
   <section class="section" id="get-app"><div class="center reveal"><h2 class="big">Play without a browser</h2>
@@ -1722,7 +1723,7 @@ def place_html(place: str, steps: list, card, label: str, model: str = "", next_
     first = steps[0]
     return f"""<section class="house house-{place}" data-house data-house-rooms="{root}assets/{place}/rooms.json" data-house-plates="{root}assets/{place}/"{f' data-tuck-model="{model}"' if model else ''}{f' data-guide-height="{height}"' if height != 1 else ''}{f' data-expert="{expert}" data-expert-model="{root}assets/experts/{expert}.glb" data-expert-size="{EXPERTS[expert]["size"]}" data-extra-rooms="{root}assets/experts/rooms.json" data-extra-plates="{root}assets/experts/"' if expert else ''} data-next-label="{e(next_label)}"{f' data-brand-color="{brand}"' if brand else ''} {place_loops(place)} aria-label="{e(label)}">
     <div class="house-view" data-house-view>
-      <img class="house-plate" data-house-plate src="{root}assets/{place}/room-{first.get("plate", first["id"])}-1920.jpg" alt="{e(first["title"])}, rendered in the Busy Studio" width="1920" height="1080" fetchpriority="high" style="object-position:{plate_focus(place, first.get("plate", first["id"])):g}% 50%">
+      <img class="house-plate" data-house-plate src="{root}assets/{place}/room-{first.get("plate", first["id"])}-1920.jpg" alt="{e(first["title"])}, rendered in the Busy Studio" width="1920" height="1080" loading="lazy" style="object-position:{plate_focus(place, first.get("plate", first["id"])):g}% 50%">
       <div class="house-decals" data-house-decals></div>
       <div class="house-spots" data-house-spots></div>
       <p class="tuck-bubble house-bubble" data-tuck-bubble aria-live="polite" hidden></p>
@@ -2122,8 +2123,8 @@ def kitchen_llms_full(b: str) -> list:
 
 
 # Busy Street: the homepage as a place (rooms from the Busy Studio's places/street.py). One evening street with
-# every suite as a building; tap one for its close-up, then go in. Upstairs a light is on for each paid expert.
-# No guide here: each suite has its own on its own page.
+# every suite as a building; tap one for its close-up, and the card there has the link to its page. A tap in the picture
+# never opens another page by itself. Upstairs a light is on for each paid expert.
 def street_steps() -> list:
     ivy = f'<a class="btn" href="{EXPERT_PAGE["ivy"]}">Meet Ivy →</a>'
     juno = f'<a class="btn" href="{EXPERT_PAGE["juno"]}">Meet Juno →</a>'
@@ -2141,22 +2142,22 @@ def street_steps() -> list:
          "p": "Brand management for small businesses, from brand strategy to daily operations: your brand, your marketing, and every quote, invoice and project that carries your name.",
          "task": "Pull up the shutter.", "say": "The Workshop. Somebody's still working…",
          "acts": [("shutter", "", "Open! Come in.",
-                   '<b>🛠️ The Workshop is open</b><span>Your brand, your projects and your admin in one place.</span><a class="btn btn-primary" href="business/index.html">See Busy Business →</a>', "enter")]},
+                   '<b>🛠️ The Workshop is open</b><span>Your brand, your projects and your admin in one place.</span><a class="btn btn-primary" href="business/index.html">See Busy Business →</a>', "")]},
         {"id": "glass", "title": "The Glasshouse · Busy Growth", "kicker": "Busy Growth", "h": "Know what you’re worth. Say it well.",
          "p": "For your next review, your next raise and your next job. You do the growing. Busy keeps the record and finds the words.",
          "task": "Tap the ladder.", "say": "The Glasshouse. You climb it one floor at a time.",
          "acts": [("ladder", "", "Up we go: from the roots to the roof garden.",
-                   '<b>🌱 The Glasshouse is open</b><span>Your skills, your wins and your next job in one place.</span><a class="btn btn-primary" href="growth/index.html">See Busy Growth →</a>', "enter")]},
+                   '<b>🌱 The Glasshouse is open</b><span>Your skills, your wins and your next job in one place.</span><a class="btn btn-primary" href="growth/index.html">See Busy Growth →</a>', "")]},
         {"id": "house", "title": "Tuck's house · Busy Home", "kicker": "Busy Home", "h": "Get your evenings back.",
          "p": "More time with the people you love. Busy Home takes care of the boring part: the contracts, the renewals, the letters and the upkeep.",
          "task": "Knock on the door.", "say": "Tuck's house. Is he in?",
          "acts": [("door", "", "Knock knock! Tuck's home.",
-                   '<b>🏡 Tuck opens the door</b><span>Every paper, contract and date of your household in order.</span><a class="btn btn-primary" href="home/index.html">See Busy Home →</a>', "enter")]},
+                   '<b>🏡 Tuck opens the door</b><span>Every paper, contract and date of your household in order.</span><a class="btn btn-primary" href="home/index.html">See Busy Home →</a>', "")]},
         {"id": "kiosk", "title": "The puzzle kiosk · Busy Games", "kicker": "Busy Games", "h": "Free daily brain games",
          "p": f"Stars, Duo, Trail and Six: four new puzzles every day, the same for everyone, and {GAME_LEVELS:,} levels each when you want more.",
          "task": "Tap the board.", "say": "The puzzle kiosk. Today's four are up.",
          "acts": [("board", "", "Today's four. Gentle on Monday, hardest at the weekend.",
-                   '<b>🧩 Today\'s puzzles</b><span>Stars · Duo · Trail · Six</span><a class="btn btn-primary" href="games/index.html">Play today\'s puzzles →</a><a class="btn" href="games/tucks-errand.html">✂️ Tuck\'s Errand, our free game</a>', "enter")]},
+                   '<b>🧩 Today\'s puzzles</b><span>Stars · Duo · Trail · Six</span><a class="btn btn-primary" href="games/index.html">Play today\'s puzzles →</a><a class="btn" href="games/tucks-errand.html">✂️ Tuck\'s Errand, our free game</a>', "")]},
     ]
 
 
@@ -2196,6 +2197,12 @@ def street_card(s: dict) -> str:
                 '<div class="house-result" data-result hidden></div>')
     return (f'<p class="kicker">{e(s["kicker"])}</p><h2>{e(s["h"])}</h2><p>{e(s["p"])}</p><p class="house-task">👉 {e(s["task"])}</p>'
             f'<div class="house-result" data-result hidden></div><div class="row-flex">{back}</div>')
+
+
+def street_walk(prefix: str) -> str:
+    """The way to Busy Street (on the About page) from the Games hub and the Films page."""
+    return (f'<div class="card street-walk"><p>Every Busy app has its own building on our street. Tap one to look inside.</p>'
+            f'<a class="btn" href="{prefix}about.html#street">Walk down Busy Street →</a></div>')
 
 
 def street_html() -> str:
@@ -2624,6 +2631,7 @@ def films_index(tools: list) -> str:
   <section class="section"><div class="wrap">
     <div class="center reveal"><p class="kicker">Films</p><h1 class="big">Busy, in short films.</h1><p class="lead">{e(desc)} Also on <a href="{YOUTUBE}" target="_blank" rel="noopener">our YouTube channel ↗</a>.</p></div>
     <div class="film-grid">{cards}</div>
+    {street_walk("../")}
   </div></section>
 </main>
 {footer("../", tools)}
