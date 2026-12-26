@@ -1,2691 +1,3459 @@
 {
 "_": "Each page: [the fingerprint of its title, description and main content, the date that content last changed]. build.py settle_dates() keeps it; only pages of the last build are listed.",
 "about.html": [
-"5228d5f55d5b5fb6",
-"2026-12-05"
+"2ef78fab81717855",
+"2026-12-26"
 ],
 "business/board.html": [
-"5840ad4f5f3e3261",
-"2026-12-05"
+"3b7c9bbf8563bd53",
+"2026-12-26"
 ],
 "business/brand.html": [
-"82b93f3308353c4f",
-"2026-12-05"
+"66c9768593f3a280",
+"2026-12-26"
 ],
 "business/clients.html": [
-"781a80d05e0b5ad8",
-"2026-12-05"
+"5d80cf37aa8cc4b5",
+"2026-12-26"
 ],
 "business/docs.html": [
-"800e2a78437065d4",
-"2026-12-05"
+"adde89dadda309dd",
+"2026-12-26"
 ],
 "business/download.html": [
-"baa432fb89e2c614",
-"2026-12-05"
+"48ef8f6d88d4c38a",
+"2026-12-26"
 ],
 "business/event-planning-checklist.html": [
-"dff42ba70a9b63b6",
-"2026-12-05"
+"1cba91f36f90a75f",
+"2026-12-26"
 ],
 "business/expenses.html": [
-"f6958c95f5cdfabc",
-"2026-12-05"
+"4fd6107e6003800e",
+"2026-12-26"
 ],
 "business/index.html": [
-"b51ec44982c70b85",
-"2026-12-05"
+"93e7dd82fac22d00",
+"2026-12-26"
 ],
 "business/invoices.html": [
-"9369fc1bdbbcaead",
-"2026-12-05"
+"9f7703c984748d99",
+"2026-12-26"
 ],
 "business/marketing.html": [
-"fcb97c67d10aecbb",
-"2026-12-05"
+"cd0790c4e08246ac",
+"2026-12-26"
 ],
 "business/money.html": [
-"3b5ee78b4ba45560",
-"2026-12-05"
+"99c8ed66d36478dd",
+"2026-12-26"
 ],
 "business/olaf.html": [
-"df00b14dc8a98adb",
-"2026-12-05"
+"8ab94f3d8800dfda",
+"2026-12-26"
 ],
 "business/payment-reminder-emails.html": [
-"65538e4a3df1e2c4",
-"2026-12-05"
+"ec85b544991ef6fc",
+"2026-12-26"
 ],
 "business/product-launch-checklist.html": [
-"55a14377453c9821",
-"2026-12-05"
+"5c1bf5acb613f253",
+"2026-12-26"
 ],
 "business/projects.html": [
-"69ff579176482ee5",
-"2026-12-05"
+"3ff3df8b3fc858f3",
+"2026-12-26"
 ],
 "business/quiet-month.html": [
-"547e265083918a55",
-"2026-12-05"
+"042769b71d9e9068",
+"2026-12-26"
 ],
 "business/stock.html": [
-"c707c66f827b8c19",
-"2026-12-05"
+"aefd2c3380f15e11",
+"2026-12-26"
 ],
 "business/subscriptions.html": [
-"16ac746f688682cb",
-"2026-12-05"
+"0bf7b4b00bcfda77",
+"2026-12-26"
 ],
 "business/time.html": [
-"cc80756dfd0747cb",
-"2026-12-05"
+"793a1b314fb05991",
+"2026-12-26"
 ],
 "business/tools.html": [
-"34bdce7365efad27",
-"2026-12-05"
+"f2bbc2f738d72016",
+"2026-12-26"
 ],
 "business/trips.html": [
-"77e06c897740242d",
-"2026-12-05"
+"cf5999fb7fb66cb3",
+"2026-12-26"
 ],
 "business/website-launch-checklist.html": [
-"063fbac1cc8f44d9",
-"2026-12-05"
+"1628bcdb3755413e",
+"2026-12-26"
 ],
 "claude-key.html": [
 "6877f220c24b3534",
 "2026-12-05"
 ],
 "close-the-year.html": [
-"f40e7c186995c6d4",
-"2026-11-16"
+"11c480b0bda85694",
+"2026-12-26"
 ],
 "de/about.html": [
-"4268de3be76a0b24",
-"2026-12-05"
+"3941c20d0a593ad1",
+"2026-12-26"
 ],
 "de/business/board.html": [
-"97fd65dee05c73ad",
-"2026-12-05"
+"91e7b9ec9a41f804",
+"2026-12-26"
 ],
 "de/business/brand.html": [
-"7b9107a69022934c",
-"2026-12-05"
+"8c5d8491dae18313",
+"2026-12-26"
 ],
 "de/business/clients.html": [
-"63c1b53642c40360",
-"2026-12-05"
+"f666af1e1e5a6f7d",
+"2026-12-26"
 ],
 "de/business/docs.html": [
-"c18183f6a7549adc",
-"2026-12-05"
+"46123184390df902",
+"2026-12-26"
 ],
 "de/business/download.html": [
-"4710c5a517b347e9",
-"2026-12-05"
+"f877543a4a8b7561",
+"2026-12-26"
 ],
 "de/business/event-planning-checklist.html": [
-"218492f131dc54dc",
-"2026-12-05"
+"63fba7c3707150e5",
+"2026-12-26"
 ],
 "de/business/expenses.html": [
-"74b053810d655ad2",
-"2026-12-05"
+"5bde490775765a47",
+"2026-12-26"
 ],
 "de/business/index.html": [
-"75990aeb80f3ca58",
-"2026-12-05"
+"463e70f06aeb10c6",
+"2026-12-26"
 ],
 "de/business/invoices.html": [
-"316aecae95f7996d",
-"2026-12-05"
+"ccca0993caf8383e",
+"2026-12-26"
 ],
 "de/business/marketing.html": [
-"0552c981b706997a",
-"2026-12-05"
+"314ac08662161023",
+"2026-12-26"
 ],
 "de/business/money.html": [
-"b64363d45fb85ee8",
-"2026-12-05"
+"86d26d83b293cd8d",
+"2026-12-26"
 ],
 "de/business/olaf.html": [
-"4a9ca07198c4b8d7",
-"2026-12-05"
+"033b6e90a47d4119",
+"2026-12-26"
 ],
 "de/business/payment-reminder-emails.html": [
-"e915745b66655ed3",
-"2026-12-05"
+"a1162a9b80059ccd",
+"2026-12-26"
 ],
 "de/business/product-launch-checklist.html": [
-"ef6540bab7043e4a",
-"2026-12-05"
+"dd96f453959025a9",
+"2026-12-26"
 ],
 "de/business/projects.html": [
-"5f35f6162e457c31",
-"2026-12-05"
+"65e2e05c0314bea5",
+"2026-12-26"
 ],
 "de/business/quiet-month.html": [
-"522ffde1f0de4ce6",
-"2026-12-05"
+"aaa6dae23344a0e1",
+"2026-12-26"
 ],
 "de/business/stock.html": [
-"b922be6954658b4a",
-"2026-12-05"
+"53293f70bf130596",
+"2026-12-26"
 ],
 "de/business/subscriptions.html": [
-"54cf20ebb7b7566a",
-"2026-12-05"
+"a568573226b77572",
+"2026-12-26"
 ],
 "de/business/time.html": [
-"fa4d8a5ec37c18c1",
-"2026-12-05"
+"059a98902dd3041c",
+"2026-12-26"
 ],
 "de/business/tools.html": [
-"cf9b899cefdb2079",
-"2026-12-05"
+"0cd4dc5de5799516",
+"2026-12-26"
 ],
 "de/business/trips.html": [
-"f1943f52993061ef",
-"2026-12-05"
+"197c524c90779dc0",
+"2026-12-26"
 ],
 "de/business/website-launch-checklist.html": [
-"e4bb47f12a2db3fd",
-"2026-12-05"
+"4e18c139ffd4944e",
+"2026-12-26"
 ],
 "de/claude-key.html": [
 "a491b64061a38bfa",
 "2026-12-05"
 ],
 "de/close-the-year.html": [
-"e3215d6edbff3d31",
-"2026-11-16"
+"69eb62e4b55c2322",
+"2026-12-26"
+],
+"de/films/busy-3.0.html": [
+"2e199de01bc43519",
+"2026-12-26"
+],
+"de/films/busy-business-3.0.html": [
+"4fc15fbb280a0939",
+"2026-12-26"
 ],
 "de/films/busy-business.html": [
-"a5b6e515b5a660aa",
-"2026-12-05"
+"eef5c689edcdacab",
+"2026-12-26"
 ],
 "de/films/busy-games.html": [
-"8009736547b73a93",
-"2026-11-24"
+"45aef01d4f94bfd9",
+"2026-12-26"
+],
+"de/films/busy-growth-3.0.html": [
+"2e195694da6da20f",
+"2026-12-26"
 ],
 "de/films/busy-growth.html": [
-"8f7097d7c2a2adeb",
-"2026-12-05"
+"8c9a31ae66cd5873",
+"2026-12-26"
+],
+"de/films/busy-home-3.0.html": [
+"f8a27f01d43a0318",
+"2026-12-26"
 ],
 "de/films/busy-home.html": [
-"5bc721658377af40",
-"2026-12-05"
+"5ba682e648c0f6b5",
+"2026-12-26"
+],
+"de/films/busy-kitchen-3.0.html": [
+"efcb84051e243ec0",
+"2026-12-26"
 ],
 "de/films/busy-kitchen.html": [
-"aa00b6aa171a19d4",
-"2026-12-05"
+"1042730d92f7a90f",
+"2026-12-26"
+],
+"de/films/busy-rentals-3.0.html": [
+"8425b858e06c3e92",
+"2026-12-26"
 ],
 "de/films/busy-rentals.html": [
-"fcc2e951954e7f2c",
-"2026-12-05"
+"d31a5775d22f7248",
+"2026-12-26"
 ],
 "de/films/busy-street-3d.html": [
 "e6a895ffe7f52586",
 "2026-11-30"
 ],
 "de/films/index.html": [
-"4763f184db2748c7",
-"2026-11-24"
+"41d777e127067c8d",
+"2026-12-26"
 ],
 "de/films/tucks-errand.html": [
 "b7ec0e86fdf68e82",
 "2026-12-01"
 ],
 "de/games/busy-street-3d.html": [
-"a2c8b9ff5cb0dd24",
-"2026-12-01"
+"fd10f3415b45cd71",
+"2026-12-26"
 ],
 "de/games/characters.html": [
-"3e6d12fefe4d8ce1",
-"2026-11-30"
+"ae8f0aa06da441bf",
+"2026-12-26"
 ],
 "de/games/duo.html": [
-"299a792786fec73f",
-"2026-12-04"
+"b9db652965e2f8f7",
+"2026-12-26"
 ],
 "de/games/how-to-solve-6x6-sudoku.html": [
-"6b03abd239451b06",
-"2026-12-04"
+"5502d74d50d0e140",
+"2026-12-26"
 ],
 "de/games/how-to-solve-path-puzzles.html": [
-"8b72be450db73caf",
-"2026-12-04"
+"02adf849c59cb430",
+"2026-12-26"
 ],
 "de/games/how-to-solve-star-battle.html": [
-"3be02692bfdf1f36",
-"2026-12-04"
+"886af35c28ad3364",
+"2026-12-26"
 ],
 "de/games/how-to-solve-takuzu.html": [
-"1379bf04761cc501",
-"2026-12-04"
+"31be2c73df6f1581",
+"2026-12-26"
 ],
 "de/games/index.html": [
-"51d4fefb4ee776f8",
-"2026-12-01"
+"e3962cd183c2f9e9",
+"2026-12-26"
 ],
 "de/games/six.html": [
-"988f3823309e4d88",
-"2026-12-04"
+"b5cd9b27d8368497",
+"2026-12-26"
 ],
 "de/games/stars.html": [
-"1eec4661c2ab3bb1",
-"2026-12-04"
+"afbbba6eddf32135",
+"2026-12-26"
 ],
 "de/games/the-wrong-year.html": [
-"0cb76baee19315b8",
-"2026-12-01"
+"af676d5da0a85d7f",
+"2026-12-26"
 ],
 "de/games/trail.html": [
-"ee2f8a69ae21e203",
-"2026-12-04"
+"97aa584a1806da43",
+"2026-12-26"
 ],
 "de/games/tucks-errand.html": [
-"dc4cb07172d090fa",
-"2026-12-04"
+"e2452d9091fe0fb6",
+"2026-12-26"
 ],
 "de/games/worlds.html": [
-"be3ac54524f79fbc",
-"2026-12-01"
+"16063c0f5ecd9ae2",
+"2026-12-26"
 ],
 "de/growth/contacts.html": [
-"8578ac84c09b6a29",
-"2026-12-05"
+"945d2359a2e6e185",
+"2026-12-26"
 ],
 "de/growth/cv.html": [
-"fad8a034d16e38c9",
-"2026-12-05"
+"c626530fff015d21",
+"2026-12-26"
 ],
 "de/growth/index.html": [
-"3e9c9bfd7bd86cad",
-"2026-12-05"
+"54963b8faef5f039",
+"2026-12-26"
 ],
 "de/growth/interview-questions.html": [
-"0e97fc60a8265d1c",
-"2026-12-05"
+"10dccf3d49028f76",
+"2026-12-26"
 ],
 "de/growth/ivy.html": [
-"84797708070ead00",
-"2026-12-05"
+"5771b8925801e622",
+"2026-12-26"
 ],
 "de/growth/jobs.html": [
-"26d87850abf728af",
-"2026-12-05"
+"363d5a4c565e7f7d",
+"2026-12-26"
 ],
 "de/growth/learning.html": [
-"7d9a4b400787d68d",
-"2026-12-05"
+"e8c30f449d6f9cba",
+"2026-12-26"
 ],
 "de/growth/library.html": [
-"3c30a29d71ca54e3",
-"2026-12-05"
+"a565c51cf66c2b0b",
+"2026-12-26"
 ],
 "de/growth/review.html": [
-"9921133eb84aafc5",
-"2026-12-05"
+"666e5dd2ca8e5952",
+"2026-12-26"
 ],
 "de/growth/skills.html": [
-"549a824dd9b09737",
-"2026-12-05"
+"ce22f63601787572",
+"2026-12-26"
 ],
 "de/growth/stories.html": [
-"ea2c46ce18c104db",
-"2026-12-05"
+"f9b2028c171df0e1",
+"2026-12-26"
 ],
 "de/growth/wins.html": [
-"1d40dd3962ac6aed",
-"2026-12-05"
+"5f2e32614ced4ba3",
+"2026-12-26"
 ],
 "de/growth/your-review.html": [
-"ac83ea7f189216e2",
-"2026-12-05"
+"7d036e2c8804d60f",
+"2026-12-26"
 ],
 "de/home/binder.html": [
-"273c0cef69f27320",
-"2026-12-05"
+"1e7187b09d8be535",
+"2026-12-26"
 ],
 "de/home/change-of-address-letter.html": [
-"26cacb60a95259c7",
-"2026-12-05"
+"b7281630c27d5eb4",
+"2026-12-26"
 ],
 "de/home/complaint-letter.html": [
-"1b9d33715ed656aa",
-"2026-12-05"
+"d7d020d5b7a63615",
+"2026-12-26"
 ],
 "de/home/contracts.html": [
-"0a0463638a0f253f",
-"2026-12-05"
+"b4ca258e9b4e0ba5",
+"2026-12-26"
 ],
 "de/home/costs.html": [
-"f7d7efdde02192e7",
-"2026-12-05"
+"0336bbb11839020c",
+"2026-12-26"
 ],
 "de/home/emergency-binder-checklist.html": [
-"b541cde26bcda091",
-"2026-12-05"
+"810cdd193004c967",
+"2026-12-26"
 ],
 "de/home/faulty-product-letter.html": [
-"ec3694f618ec80c0",
-"2026-12-05"
+"b26d1c3671721de7",
+"2026-12-26"
 ],
 "de/home/home-maintenance-checklist.html": [
-"f3bbdfc1f243b620",
-"2026-12-05"
+"0a928221617b49ad",
+"2026-12-26"
 ],
 "de/home/index.html": [
-"90f85ae99888fa22",
-"2026-12-05"
+"de69147cfbe84377",
+"2026-12-26"
 ],
 "de/home/insurance-claim-letter.html": [
-"ac74a5b920a96e5f",
-"2026-12-05"
+"c9243f320d74a19b",
+"2026-12-26"
 ],
 "de/home/inventory.html": [
-"6f62acf7b5fc5f03",
-"2026-12-05"
+"02b4fa3613545cc3",
+"2026-12-26"
 ],
 "de/home/juno.html": [
-"77d7416b5f1b51aa",
-"2026-12-05"
+"ab65a0b59a20f464",
+"2026-12-26"
 ],
 "de/home/letter-to-cancel-a-contract.html": [
-"fc2d2625b41f7d2f",
-"2026-12-05"
+"76f9141a3db3f1e2",
+"2026-12-26"
 ],
 "de/home/letters.html": [
-"2b3dea9bec39fdf1",
-"2026-12-05"
+"f88b83cc5d8c570d",
+"2026-12-26"
 ],
 "de/home/moving.html": [
-"3a8c6cef89012b27",
-"2026-12-05"
+"65ce50a2e552c584",
+"2026-12-26"
 ],
 "de/home/objection-letter.html": [
-"4a658f2a7cf9008e",
-"2026-12-05"
+"64dc94bdcca94d86",
+"2026-12-26"
 ],
 "de/home/papers.html": [
-"bf0f2cfed46b5ddc",
-"2026-12-05"
+"be094b83bdd01d8b",
+"2026-12-26"
 ],
 "de/home/personal-data-request-letter.html": [
-"7c0c0838b4b815a8",
-"2026-12-05"
+"b20d20bb55087f6e",
+"2026-12-26"
 ],
 "de/home/upkeep.html": [
-"a227bcfc082196b4",
-"2026-12-05"
+"b7e24c3061f6ea8b",
+"2026-12-26"
 ],
 "de/home/who-to-tell-when-you-move.html": [
-"aebc00cf0004d566",
-"2026-12-05"
+"867a5ef4c50190cb",
+"2026-12-26"
 ],
 "de/index.html": [
-"2d08f12c18df10ee",
-"2026-12-05"
+"9317c49b1be22935",
+"2026-12-26"
 ],
 "de/kitchen/british-food.html": [
-"508d81e6a9a30445",
-"2026-12-05"
+"deb2f8cc7c61fcc7",
+"2026-12-26"
 ],
 "de/kitchen/christmas-food.html": [
-"251f2e70dccf012d",
-"2026-12-05"
+"b80820313e588517",
+"2026-12-26"
 ],
 "de/kitchen/dutch-food.html": [
-"7c3be9acd10237de",
-"2026-12-05"
+"f7ab1b3d36cad54d",
+"2026-12-26"
 ],
 "de/kitchen/food-calendar.html": [
-"52f5d8e79587b25c",
-"2026-12-05"
+"9bc57ef04df9131b",
+"2026-12-26"
 ],
 "de/kitchen/german-food.html": [
-"2efce4d6ecba50c8",
-"2026-12-05"
+"f6fd195526663537",
+"2026-12-26"
 ],
 "de/kitchen/index.html": [
-"460b863500a3afd0",
-"2026-12-05"
+"f61dcb7a663919ca",
+"2026-12-26"
 ],
 "de/kitchen/italian-food.html": [
-"99b73cc24161bde1",
-"2026-12-05"
+"b4485bcd29d6aa91",
+"2026-12-26"
 ],
 "de/kitchen/portuguese-food.html": [
-"7ed292358767bf47",
-"2026-12-05"
+"f1f9c153ad3cbe03",
+"2026-12-26"
 ],
 "de/kitchen/sal.html": [
-"96f1ffc2afef09fa",
-"2026-12-05"
+"4f994204ebb0b14e",
+"2026-12-26"
 ],
 "de/kitchen/spanish-food.html": [
-"b8db77540c498bec",
-"2026-12-05"
+"f4f48cf3afdf1e06",
+"2026-12-26"
 ],
 "de/kitchen/what-to-cook.html": [
-"5f6e31b85c4c66c8",
-"2026-12-05"
+"3a0984764a91f192",
+"2026-12-26"
 ],
 "de/press.html": [
-"4b5afe3c4d22f1e0",
-"2026-12-05"
+"bb1d5f3580cb5d06",
+"2026-12-26"
 ],
 "de/pricing.html": [
-"6798b4755e91aba3",
-"2026-12-05"
+"3863d2f3a0c4c226",
+"2026-12-26"
 ],
 "de/privacy.html": [
-"c765f275e71691f2",
-"2026-12-05"
+"c2c847aba51853a4",
+"2026-12-26"
 ],
 "de/rentals/certificate-letter-for-tenants.html": [
-"69afc2cb2e7ca5f7",
-"2026-12-05"
+"3b519596331543a2",
+"2026-12-26"
 ],
 "de/rentals/deposit-return-letter.html": [
-"36c55fd93a5e4421",
-"2026-12-05"
+"49b71ae3f564dfdd",
+"2026-12-26"
 ],
 "de/rentals/homes.html": [
-"a2c68ae9f1dd4336",
-"2026-12-05"
+"3d79516946fb79ae",
+"2026-12-26"
 ],
 "de/rentals/index.html": [
-"cda61e9d4109fa68",
-"2026-12-05"
+"5dfad348b72d79b0",
+"2026-12-26"
 ],
 "de/rentals/landlord-rules-england.html": [
-"7c904274f48d3ae7",
-"2026-12-05"
+"08809a536fac2598",
+"2026-12-26"
 ],
 "de/rentals/landlord-rules-germany.html": [
-"9980913e79986151",
-"2026-12-05"
+"fb7efdda3234b97e",
+"2026-12-26"
 ],
 "de/rentals/landlord-rules-netherlands.html": [
-"61bc5dfcf6acf250",
-"2026-12-05"
+"8d32aaab67c16e17",
+"2026-12-26"
 ],
 "de/rentals/landlord-visit-letter.html": [
-"5ee05fda4b975892",
-"2026-12-05"
+"eb5978398b7d102e",
+"2026-12-26"
 ],
 "de/rentals/rent.html": [
-"d65135a502468246",
-"2026-12-05"
+"38b722f4e992cc27",
+"2026-12-26"
 ],
 "de/rentals/rentcosts.html": [
-"9f13fe4df74ed6ec",
-"2026-12-05"
+"7362c7d4d1b53481",
+"2026-12-26"
 ],
 "de/rentals/rentletters.html": [
-"7f27db712d3003c6",
-"2026-12-05"
+"926347901a25acda",
+"2026-12-26"
 ],
 "de/rentals/repair-update-letter.html": [
-"59180da5119803fd",
-"2026-12-05"
+"7b8b096ebb327323",
+"2026-12-26"
 ],
 "de/rentals/welcome-letter-for-tenants.html": [
-"437cb20b8d1df7ed",
-"2026-12-05"
+"f73bee37ab20631a",
+"2026-12-26"
 ],
 "de/rentals/wren.html": [
-"646c75d66a367b93",
-"2026-12-05"
+"b1a0bbf435dddd4d",
+"2026-12-26"
 ],
 "de/terms.html": [
 "2e2d12271ff9aa3e",
 "2026-12-05"
 ],
 "de/updates.html": [
-"15c13d6debb03d35",
-"2026-12-06"
+"30ef341ff201deb7",
+"2026-12-26"
 ],
 "es/about.html": [
-"282490e504da32fc",
-"2026-12-05"
+"0921303c38c0bb45",
+"2026-12-26"
 ],
 "es/business/board.html": [
-"3fe21a1272f64805",
-"2026-12-05"
+"e15ef02e1776cf68",
+"2026-12-26"
 ],
 "es/business/brand.html": [
-"21b442dd0337319f",
-"2026-12-05"
+"3304df27a682b422",
+"2026-12-26"
 ],
 "es/business/clients.html": [
-"9d589eab0a4aed88",
-"2026-12-05"
+"8f11d5215ec39c75",
+"2026-12-26"
 ],
 "es/business/docs.html": [
-"94d1fb6124608e93",
-"2026-12-05"
+"f866dae026b3f46a",
+"2026-12-26"
 ],
 "es/business/download.html": [
-"6d9499e0a3d240ae",
-"2026-12-05"
+"832a61177f90fd2b",
+"2026-12-26"
 ],
 "es/business/event-planning-checklist.html": [
-"ed3923fb9f7a478e",
-"2026-12-05"
+"80ae11b1892de10f",
+"2026-12-26"
 ],
 "es/business/expenses.html": [
-"29db4ab06f7e2637",
-"2026-12-05"
+"6cf723c2332f0d0c",
+"2026-12-26"
 ],
 "es/business/index.html": [
-"aae6172c47af865e",
-"2026-12-05"
+"193930f9c3884023",
+"2026-12-26"
 ],
 "es/business/invoices.html": [
-"adc598791538e262",
-"2026-12-05"
+"d1c8a43b91e1cdfa",
+"2026-12-26"
 ],
 "es/business/marketing.html": [
-"8cd84c576a4c2a7e",
-"2026-12-05"
+"4d1c97fac41b19dd",
+"2026-12-26"
 ],
 "es/business/money.html": [
-"18851762c74ec5e7",
-"2026-12-05"
+"a3d8476a166ebfd7",
+"2026-12-26"
 ],
 "es/business/olaf.html": [
-"367d3e1c89bed367",
-"2026-12-05"
+"8e71be354dbe1169",
+"2026-12-26"
 ],
 "es/business/payment-reminder-emails.html": [
-"5379cb1ef77366ca",
-"2026-12-05"
+"b5a7636704034800",
+"2026-12-26"
 ],
 "es/business/product-launch-checklist.html": [
-"c84999b2e9a13ffb",
-"2026-12-05"
+"0e1ba76b0091bedb",
+"2026-12-26"
 ],
 "es/business/projects.html": [
-"747fa3e065f5bd1f",
-"2026-12-05"
+"13c7c35e91e582fe",
+"2026-12-26"
 ],
 "es/business/quiet-month.html": [
-"2c79de541d42a57c",
-"2026-12-05"
+"5bdc31fd6696f6b1",
+"2026-12-26"
 ],
 "es/business/stock.html": [
-"147ade4fefae9adf",
-"2026-12-05"
+"1ca851ff6f18d184",
+"2026-12-26"
 ],
 "es/business/subscriptions.html": [
-"d3bbaeb8f63f64a3",
-"2026-12-05"
+"e31d97344dcc6306",
+"2026-12-26"
 ],
 "es/business/time.html": [
-"dcd97016164b12fc",
-"2026-12-05"
+"3e37448bc99ae980",
+"2026-12-26"
 ],
 "es/business/tools.html": [
-"060852816befcf40",
-"2026-12-05"
+"1f236317ceafcc79",
+"2026-12-26"
 ],
 "es/business/trips.html": [
-"9a169014c4bc499b",
-"2026-12-05"
+"a4130dd3ee400325",
+"2026-12-26"
 ],
 "es/business/website-launch-checklist.html": [
-"03dbb79fc63fda08",
-"2026-12-05"
+"7ad12ac35536361d",
+"2026-12-26"
 ],
 "es/claude-key.html": [
 "33f843b83704a8f2",
 "2026-12-05"
 ],
 "es/close-the-year.html": [
-"a77e19886aed99dd",
-"2026-11-16"
+"d5a10f80f128bc85",
+"2026-12-26"
+],
+"es/films/busy-3.0.html": [
+"15f682c2ed5d8224",
+"2026-12-26"
+],
+"es/films/busy-business-3.0.html": [
+"3605a8cec07ef1aa",
+"2026-12-26"
 ],
 "es/films/busy-business.html": [
-"42b2819504979d0c",
-"2026-12-05"
+"985710c3264f81d0",
+"2026-12-26"
 ],
 "es/films/busy-games.html": [
-"ed7aafb028b516b0",
-"2026-11-24"
+"92fa5c2614e982ce",
+"2026-12-26"
+],
+"es/films/busy-growth-3.0.html": [
+"f9e95af2c96de233",
+"2026-12-26"
 ],
 "es/films/busy-growth.html": [
-"886fd937a7ff81df",
-"2026-12-05"
+"e72a1d8f8e1f8d84",
+"2026-12-26"
+],
+"es/films/busy-home-3.0.html": [
+"a06ef6cb7c5160fc",
+"2026-12-26"
 ],
 "es/films/busy-home.html": [
-"2c7d47c9729f2882",
-"2026-12-05"
+"87905468abea1701",
+"2026-12-26"
+],
+"es/films/busy-kitchen-3.0.html": [
+"11c521c3febcb61d",
+"2026-12-26"
 ],
 "es/films/busy-kitchen.html": [
-"6ed5af4d85829e9e",
-"2026-12-05"
+"39c52b8d4d38b7d4",
+"2026-12-26"
+],
+"es/films/busy-rentals-3.0.html": [
+"f452c49ba5f6bd15",
+"2026-12-26"
 ],
 "es/films/busy-rentals.html": [
-"fbb6d13349b0bc87",
-"2026-12-05"
+"c606851ea395f3de",
+"2026-12-26"
 ],
 "es/films/busy-street-3d.html": [
 "0facee098c8a7580",
 "2026-11-30"
 ],
 "es/films/index.html": [
-"26d45cbd8309adc1",
-"2026-11-24"
+"aebc7ff608104dc8",
+"2026-12-26"
 ],
 "es/films/tucks-errand.html": [
 "e4dee976b2d24d11",
 "2026-12-01"
 ],
 "es/games/busy-street-3d.html": [
-"1b6f3ad830cd68fb",
-"2026-12-01"
+"dd569144c0932635",
+"2026-12-26"
 ],
 "es/games/characters.html": [
-"cb45e656528fe9c8",
-"2026-11-30"
+"197e363c62f1957a",
+"2026-12-26"
 ],
 "es/games/duo.html": [
-"f11b0ff0c49b4495",
-"2026-12-04"
+"0dc15c4b342d5ab2",
+"2026-12-26"
 ],
 "es/games/how-to-solve-6x6-sudoku.html": [
-"d327c5879901e1fd",
-"2026-12-04"
+"fa0dafb724aea753",
+"2026-12-26"
 ],
 "es/games/how-to-solve-path-puzzles.html": [
-"143eef4f801d31b7",
-"2026-12-04"
+"f1e01ae5a321a9bc",
+"2026-12-26"
 ],
 "es/games/how-to-solve-star-battle.html": [
-"db10fc12c64523a3",
-"2026-12-04"
+"659d51096130daea",
+"2026-12-26"
 ],
 "es/games/how-to-solve-takuzu.html": [
-"81845efb95711595",
-"2026-12-04"
+"43a2fb2a4cb0d473",
+"2026-12-26"
 ],
 "es/games/index.html": [
-"721dc2132a642884",
-"2026-12-01"
+"c585161aba6c2682",
+"2026-12-26"
 ],
 "es/games/six.html": [
-"8e910ba719e711ef",
-"2026-12-04"
+"3cc857d75739da02",
+"2026-12-26"
 ],
 "es/games/stars.html": [
-"2b681741bfaa242b",
-"2026-12-04"
+"52a30b91ed6e7848",
+"2026-12-26"
 ],
 "es/games/the-wrong-year.html": [
-"3e371a3c97d14961",
-"2026-12-01"
+"ddc83a1e2edc8a31",
+"2026-12-26"
 ],
 "es/games/trail.html": [
-"7d3d0503d5efac94",
-"2026-12-04"
+"f89aebb3b0140a51",
+"2026-12-26"
 ],
 "es/games/tucks-errand.html": [
-"85c2391702a73be7",
-"2026-12-04"
+"797617c115be0ff4",
+"2026-12-26"
 ],
 "es/games/worlds.html": [
-"d73879bcff10f1b8",
-"2026-12-01"
+"2a86336c0d89a8d9",
+"2026-12-26"
 ],
 "es/growth/contacts.html": [
-"13642503da50224a",
-"2026-12-05"
+"227957da7cb5c70e",
+"2026-12-26"
 ],
 "es/growth/cv.html": [
-"154bb48efb3bbb31",
-"2026-12-05"
+"71f988387245ccc3",
+"2026-12-26"
 ],
 "es/growth/index.html": [
-"ecd58d5ae87ad73d",
-"2026-12-05"
+"472f3a141ff4be60",
+"2026-12-26"
 ],
 "es/growth/interview-questions.html": [
-"981046e1d1de94b4",
-"2026-12-05"
+"9759a0760f948bc5",
+"2026-12-26"
 ],
 "es/growth/ivy.html": [
-"58379fc23eed6ef9",
-"2026-12-05"
+"d1c8318e5960eab5",
+"2026-12-26"
 ],
 "es/growth/jobs.html": [
-"a54aa4cdd40f4f58",
-"2026-12-05"
+"1ff205bd03a81d8b",
+"2026-12-26"
 ],
 "es/growth/learning.html": [
-"eb063c7568fa302f",
-"2026-12-05"
+"d3cbb87e455f1031",
+"2026-12-26"
 ],
 "es/growth/library.html": [
-"da87a7cfcd311e1f",
-"2026-12-05"
+"8493254555c8ea3e",
+"2026-12-26"
 ],
 "es/growth/review.html": [
-"78611d577fba68d9",
-"2026-12-05"
+"65716615f580b287",
+"2026-12-26"
 ],
 "es/growth/skills.html": [
-"d39972b84639ab1d",
-"2026-12-05"
+"c19f7f1e9d06c79f",
+"2026-12-26"
 ],
 "es/growth/stories.html": [
-"a4d1f3781ed3e4e8",
-"2026-12-05"
+"f5ed937c81a4b316",
+"2026-12-26"
 ],
 "es/growth/wins.html": [
-"a61eb70bff319761",
-"2026-12-05"
+"13b07488dc356b91",
+"2026-12-26"
 ],
 "es/growth/your-review.html": [
-"5cb98361a3ffab97",
-"2026-12-05"
+"fd4c3569a5a66f60",
+"2026-12-26"
 ],
 "es/home/binder.html": [
-"5bed031ceb0b1d0b",
-"2026-12-05"
+"6e1012c05fd27b37",
+"2026-12-26"
 ],
 "es/home/change-of-address-letter.html": [
-"cedac2ad2e5fce2c",
-"2026-12-05"
+"229ff18154d7a76e",
+"2026-12-26"
 ],
 "es/home/complaint-letter.html": [
-"62e56333af1f747c",
-"2026-12-05"
+"c4f534698ddc2ba7",
+"2026-12-26"
 ],
 "es/home/contracts.html": [
-"b60e2276a35df91c",
-"2026-12-05"
+"cab985e0014bac23",
+"2026-12-26"
 ],
 "es/home/costs.html": [
-"d202ee9b52351a4f",
-"2026-12-05"
+"29bfcdb887258f88",
+"2026-12-26"
 ],
 "es/home/emergency-binder-checklist.html": [
-"15d06f6be78a17e4",
-"2026-12-05"
+"6aa381dfb31c320b",
+"2026-12-26"
 ],
 "es/home/faulty-product-letter.html": [
-"14599912072be4ff",
-"2026-12-05"
+"3ac95cf0d995f68c",
+"2026-12-26"
 ],
 "es/home/home-maintenance-checklist.html": [
-"754ea64906ea8df7",
-"2026-12-05"
+"fb51c66862839218",
+"2026-12-26"
 ],
 "es/home/index.html": [
-"a8aad4813a4f0c66",
-"2026-12-05"
+"53c0a85e07123e39",
+"2026-12-26"
 ],
 "es/home/insurance-claim-letter.html": [
-"6207527d3134723f",
-"2026-12-05"
+"f11329c972f76f12",
+"2026-12-26"
 ],
 "es/home/inventory.html": [
-"8e3ab2edae9f0f12",
-"2026-12-05"
+"3bc5ef4a0e05b9d2",
+"2026-12-26"
 ],
 "es/home/juno.html": [
-"35458bb32acf4b0d",
-"2026-12-05"
+"20692f5ccce87122",
+"2026-12-26"
 ],
 "es/home/letter-to-cancel-a-contract.html": [
-"f8b938d83854febe",
-"2026-12-05"
+"b32d75f2bfaa3249",
+"2026-12-26"
 ],
 "es/home/letters.html": [
-"dcfd691761d4a000",
-"2026-12-05"
+"4f50b7aa4e697d0c",
+"2026-12-26"
 ],
 "es/home/moving.html": [
-"a9c624935c88adc4",
-"2026-12-05"
+"874970708ee03894",
+"2026-12-26"
 ],
 "es/home/objection-letter.html": [
-"d0baa5bc92759d87",
-"2026-12-05"
+"974d9aebcfd5363f",
+"2026-12-26"
 ],
 "es/home/papers.html": [
-"6261073008218493",
-"2026-12-05"
+"f520fd7497810f17",
+"2026-12-26"
 ],
 "es/home/personal-data-request-letter.html": [
-"fa0077da91132530",
-"2026-12-05"
+"c8edaa043e3e1ebc",
+"2026-12-26"
 ],
 "es/home/upkeep.html": [
-"07cde355f5399271",
-"2026-12-05"
+"62d68b19d9ebb600",
+"2026-12-26"
 ],
 "es/home/who-to-tell-when-you-move.html": [
-"b914199494d99623",
-"2026-12-05"
+"b984fa75f08bec6a",
+"2026-12-26"
 ],
 "es/index.html": [
-"d3fdf1dc9ad71506",
-"2026-12-05"
+"f0fb79098a5006ac",
+"2026-12-26"
 ],
 "es/kitchen/british-food.html": [
-"81b269a40b48ca16",
-"2026-12-05"
+"14c8b9f807fa247b",
+"2026-12-26"
 ],
 "es/kitchen/christmas-food.html": [
-"b08e3fa8afc377a1",
-"2026-12-05"
+"829c5c162856f1b7",
+"2026-12-26"
 ],
 "es/kitchen/dutch-food.html": [
-"c22579015fc53c59",
-"2026-12-05"
+"0051ba2e65da9188",
+"2026-12-26"
 ],
 "es/kitchen/food-calendar.html": [
-"1e8051ec623bf314",
-"2026-12-05"
+"7f3eed3ac4ba53f1",
+"2026-12-26"
 ],
 "es/kitchen/german-food.html": [
-"cc263abfb71ed2a4",
-"2026-12-05"
+"5dbb3edb05f6e0f4",
+"2026-12-26"
 ],
 "es/kitchen/index.html": [
-"c494c4a8a09d605d",
-"2026-12-05"
+"cc3559b4b43dae70",
+"2026-12-26"
 ],
 "es/kitchen/italian-food.html": [
-"bfe340c83894dfe1",
-"2026-12-05"
+"97f0e619eec2206d",
+"2026-12-26"
 ],
 "es/kitchen/portuguese-food.html": [
-"91f1ac546b91d278",
-"2026-12-05"
+"c1601b84b8aba30b",
+"2026-12-26"
 ],
 "es/kitchen/sal.html": [
-"bfd14d493197aad9",
-"2026-12-05"
+"e551feb7220b7520",
+"2026-12-26"
 ],
 "es/kitchen/spanish-food.html": [
-"f3444933e55b89f5",
-"2026-12-05"
+"6bb8fc8e88acf79b",
+"2026-12-26"
 ],
 "es/kitchen/what-to-cook.html": [
-"e6f475702dc55757",
-"2026-12-05"
+"5d98d1c0d1bd0a23",
+"2026-12-26"
 ],
 "es/press.html": [
-"619a551c330e0939",
-"2026-12-05"
+"53c5344f8717158c",
+"2026-12-26"
 ],
 "es/pricing.html": [
-"456ed2d8edf00617",
-"2026-12-05"
+"2597a963e3a90d26",
+"2026-12-26"
 ],
 "es/privacy.html": [
-"70ce50238840f200",
-"2026-12-05"
+"19a5825c82a34f44",
+"2026-12-26"
 ],
 "es/rentals/certificate-letter-for-tenants.html": [
-"03c09ed56671ea9b",
-"2026-12-05"
+"59b9b8114de42bc2",
+"2026-12-26"
 ],
 "es/rentals/deposit-return-letter.html": [
-"0e8a7b09d4f910dd",
-"2026-12-05"
+"d988d4a259e794ac",
+"2026-12-26"
 ],
 "es/rentals/homes.html": [
-"842ba9e80365e82b",
-"2026-12-05"
+"c2a1cc766b7f4daa",
+"2026-12-26"
 ],
 "es/rentals/index.html": [
-"2cf7d9b8c3ee015a",
-"2026-12-05"
+"f6a8c8cf68ad9be6",
+"2026-12-26"
 ],
 "es/rentals/landlord-rules-england.html": [
-"c85f9e53e81531f1",
-"2026-12-05"
+"b52a3e9dd15097d9",
+"2026-12-26"
 ],
 "es/rentals/landlord-rules-germany.html": [
-"b0e7a2f6a6aeb82d",
-"2026-12-05"
+"e0c55c54c8af3543",
+"2026-12-26"
 ],
 "es/rentals/landlord-rules-netherlands.html": [
-"78425875a88f973b",
-"2026-12-05"
+"10087a1e756894ed",
+"2026-12-26"
 ],
 "es/rentals/landlord-visit-letter.html": [
-"b799b27d148c142d",
-"2026-12-05"
+"cda6e7ff666a3fe9",
+"2026-12-26"
 ],
 "es/rentals/rent.html": [
-"c08051ca7424922a",
-"2026-12-05"
+"6866f099d3dd82c9",
+"2026-12-26"
 ],
 "es/rentals/rentcosts.html": [
-"d1eab08a724df574",
-"2026-12-05"
+"54acfe362628b029",
+"2026-12-26"
 ],
 "es/rentals/rentletters.html": [
-"123e07d585cd3376",
-"2026-12-05"
+"3af1c09959d613be",
+"2026-12-26"
 ],
 "es/rentals/repair-update-letter.html": [
-"12a61de73d104379",
-"2026-12-05"
+"d63a94af1273c07c",
+"2026-12-26"
 ],
 "es/rentals/welcome-letter-for-tenants.html": [
-"6087ff67d8fd6a94",
-"2026-12-05"
+"a9acd344e70eabcd",
+"2026-12-26"
 ],
 "es/rentals/wren.html": [
-"fa5f0c7b393c855a",
-"2026-12-05"
+"859c7114196cc676",
+"2026-12-26"
 ],
 "es/terms.html": [
 "d438cd9b776db19f",
 "2026-12-05"
 ],
 "es/updates.html": [
-"0de58c5b44511dda",
-"2026-12-06"
+"3732e320ef23f7cd",
+"2026-12-26"
+],
+"films/busy-3.0.html": [
+"8a27f3d50cdc3deb",
+"2026-12-26"
+],
+"films/busy-business-3.0.html": [
+"c6170fb8580790b4",
+"2026-12-26"
 ],
 "films/busy-business.html": [
-"e37173580d75e4ec",
-"2026-12-05"
+"3e58fa90e3957e3d",
+"2026-12-26"
 ],
 "films/busy-games.html": [
-"bd2fabf15e16d12e",
-"2026-11-24"
+"9faf20b95df54f7b",
+"2026-12-26"
+],
+"films/busy-growth-3.0.html": [
+"6f0bf0ea6a7da295",
+"2026-12-26"
 ],
 "films/busy-growth.html": [
-"71c7d0dda6926469",
-"2026-12-05"
+"dd690e3da86e0639",
+"2026-12-26"
+],
+"films/busy-home-3.0.html": [
+"fcb1c7d93d53d9b5",
+"2026-12-26"
 ],
 "films/busy-home.html": [
-"54695bbedb286f4c",
-"2026-12-05"
+"af210a4d6096cb60",
+"2026-12-26"
+],
+"films/busy-kitchen-3.0.html": [
+"1f2a50bd3771781e",
+"2026-12-26"
 ],
 "films/busy-kitchen.html": [
-"03e86bab40c02a78",
-"2026-12-05"
+"44559b84e952cb4b",
+"2026-12-26"
+],
+"films/busy-rentals-3.0.html": [
+"1d4891f4c56b2c6a",
+"2026-12-26"
 ],
 "films/busy-rentals.html": [
-"0577e7d27fbaeefa",
-"2026-12-05"
+"55165a81b292e47a",
+"2026-12-26"
 ],
 "films/busy-street-3d.html": [
 "08ddd30d0303231e",
 "2026-11-30"
 ],
 "films/index.html": [
-"72b81ac42eb4e567",
-"2026-11-24"
+"2970a55ca8d95012",
+"2026-12-26"
 ],
 "films/tucks-errand.html": [
 "ca4b72f73982cb8f",
 "2026-12-01"
 ],
 "games/busy-street-3d.html": [
-"8ad3c749bcfbb35e",
-"2026-12-01"
+"f7cfb632b4b0f457",
+"2026-12-26"
 ],
 "games/characters.html": [
-"0ca3be11dc540c80",
-"2026-11-30"
+"825cd7cb3b9c008a",
+"2026-12-26"
 ],
 "games/duo.html": [
-"8e25bd6f8bed42b6",
-"2026-12-04"
+"a6425765c043fee0",
+"2026-12-26"
 ],
 "games/how-to-solve-6x6-sudoku.html": [
-"034f3baccbcb0d54",
-"2026-12-04"
+"03d9902108471cf9",
+"2026-12-26"
 ],
 "games/how-to-solve-path-puzzles.html": [
-"315ba0c5aaceb96b",
-"2026-12-04"
+"1b50887c8aee1f6e",
+"2026-12-26"
 ],
 "games/how-to-solve-star-battle.html": [
-"508bedd7885d3b66",
-"2026-12-04"
+"56084026c629b71a",
+"2026-12-26"
 ],
 "games/how-to-solve-takuzu.html": [
-"a7cdb8c4cfca79ec",
-"2026-12-04"
+"660aa469df870d81",
+"2026-12-26"
 ],
 "games/index.html": [
-"6e5f68c2ac45cf14",
-"2026-12-01"
+"580c73cf3025861d",
+"2026-12-26"
 ],
 "games/six.html": [
-"ae507048bb6f9d6f",
-"2026-12-04"
+"8f60d62b7f68333f",
+"2026-12-26"
 ],
 "games/stars.html": [
-"4b23c7c6f27720f8",
-"2026-12-04"
+"95a73bc3e16184a8",
+"2026-12-26"
 ],
 "games/the-wrong-year.html": [
-"5bc4585a7c37e21b",
-"2026-12-01"
+"548cce2a9dcf3b1c",
+"2026-12-26"
 ],
 "games/trail.html": [
-"0ea79bdf5b61c5b1",
-"2026-12-04"
+"ae95318b0f1807fb",
+"2026-12-26"
 ],
 "games/tucks-errand.html": [
-"1b5df26a9ca06398",
-"2026-12-04"
+"845362d7e6899683",
+"2026-12-26"
 ],
 "games/worlds.html": [
-"33d0ab8eb162cf0b",
-"2026-12-01"
+"de06afea43106488",
+"2026-12-26"
 ],
 "growth/contacts.html": [
-"c70021a587ebd3a9",
-"2026-12-05"
+"127b3d6fab5efe60",
+"2026-12-26"
 ],
 "growth/cv.html": [
-"7c2b0711a3285d5b",
-"2026-12-05"
+"5c4b2a0d01b1dc20",
+"2026-12-26"
 ],
 "growth/index.html": [
-"1e8034b6a6923bde",
-"2026-12-05"
+"1c4598d7ae58917b",
+"2026-12-26"
 ],
 "growth/interview-questions.html": [
-"e6fe463ef4575085",
-"2026-12-05"
+"c143084d6e0ca0bf",
+"2026-12-26"
 ],
 "growth/ivy.html": [
-"ad94f6777e6adebd",
-"2026-12-05"
+"d203c03ef249be5e",
+"2026-12-26"
 ],
 "growth/jobs.html": [
-"1594a6280ee2a7b9",
-"2026-12-05"
+"6e8fab4e3f33992f",
+"2026-12-26"
 ],
 "growth/learning.html": [
-"cf165ef83c4ba860",
-"2026-12-05"
+"30aca2885d1cb380",
+"2026-12-26"
 ],
 "growth/library.html": [
-"a6ef1a700565ab75",
-"2026-12-05"
+"c18423c908d0be70",
+"2026-12-26"
 ],
 "growth/review.html": [
-"11de922597f09337",
-"2026-12-05"
+"05931d709b6a9c60",
+"2026-12-26"
 ],
 "growth/skills.html": [
-"b0dbdfc8bb5aed3a",
-"2026-12-05"
+"741673ff275bda77",
+"2026-12-26"
 ],
 "growth/stories.html": [
-"5b2f010a02e0e5ed",
-"2026-12-05"
+"570673dd3e7efd4e",
+"2026-12-26"
 ],
 "growth/wins.html": [
-"c7388f8191b8c31d",
-"2026-12-05"
+"4b7d9a76896b72de",
+"2026-12-26"
 ],
 "growth/your-review.html": [
-"50d01724b67425bc",
-"2026-12-05"
+"703e45f17799bdbf",
+"2026-12-26"
 ],
 "home/binder.html": [
-"e8208c85e3a45ffa",
-"2026-12-05"
+"1228ad5c1bace2dc",
+"2026-12-26"
 ],
 "home/change-of-address-letter.html": [
-"68d8c2df3c07cfa1",
-"2026-12-05"
+"7d1daa1c32b1cd3d",
+"2026-12-26"
 ],
 "home/complaint-letter.html": [
-"8dd7a91dc7324944",
-"2026-12-05"
+"3cb9201a1abe8e56",
+"2026-12-26"
 ],
 "home/contracts.html": [
-"33a7e5a51b29e826",
-"2026-12-05"
+"392ec62558f6192e",
+"2026-12-26"
 ],
 "home/costs.html": [
-"673cf8851fd24ab3",
-"2026-12-05"
+"07df60b5f7ddece7",
+"2026-12-26"
 ],
 "home/emergency-binder-checklist.html": [
-"8e8bdaf5e932c970",
-"2026-12-05"
+"bfcd35fe1720c129",
+"2026-12-26"
 ],
 "home/faulty-product-letter.html": [
-"5f9d64ee1dbb5090",
-"2026-12-05"
+"3d40bafba7f3a3c8",
+"2026-12-26"
 ],
 "home/home-maintenance-checklist.html": [
-"a5dd583160866828",
-"2026-12-05"
+"843def1d3feffa28",
+"2026-12-26"
 ],
 "home/index.html": [
-"e0f45e7638047ebb",
-"2026-12-05"
+"46c6c69253d62b30",
+"2026-12-26"
 ],
 "home/insurance-claim-letter.html": [
-"8afced6a0c7bcacc",
-"2026-12-05"
+"5d9dbbb5c527b246",
+"2026-12-26"
 ],
 "home/inventory.html": [
-"94e05d71c9ed589a",
-"2026-12-05"
+"8d3bd500e61da211",
+"2026-12-26"
 ],
 "home/juno.html": [
-"ef3b7641b9d51c62",
-"2026-12-05"
+"32701dce613ffd51",
+"2026-12-26"
 ],
 "home/letter-to-cancel-a-contract.html": [
-"2b748881807fdc5c",
-"2026-12-05"
+"19ca2d353bf98228",
+"2026-12-26"
 ],
 "home/letters.html": [
-"4be0951e225c48e5",
-"2026-12-05"
+"9eed3acf8e5b56c8",
+"2026-12-26"
 ],
 "home/moving.html": [
-"c5f6a898b74a5000",
-"2026-12-05"
+"c430c2d277879d53",
+"2026-12-26"
 ],
 "home/objection-letter.html": [
-"294d9568638d3f25",
-"2026-12-05"
+"9bd657e85bb07033",
+"2026-12-26"
 ],
 "home/papers.html": [
-"c3e13a2f73227b8e",
-"2026-12-05"
+"e1108e6c59b04f3a",
+"2026-12-26"
 ],
 "home/personal-data-request-letter.html": [
-"2c05491eaf217b2b",
-"2026-12-05"
+"b41ab3ff937e987f",
+"2026-12-26"
 ],
 "home/upkeep.html": [
-"3d271b25da886e53",
-"2026-12-05"
+"77ac4499f2e2114d",
+"2026-12-26"
 ],
 "home/who-to-tell-when-you-move.html": [
-"25df60054c009aa3",
-"2026-12-05"
+"6f08cd8af4f09577",
+"2026-12-26"
 ],
 "index.html": [
-"561650fd4adc315c",
-"2026-12-05"
+"2d7ebfe21efbaa37",
+"2026-12-26"
 ],
 "it/about.html": [
-"6d8ccceae1e2f656",
-"2026-12-05"
+"d22d606b59ae39cd",
+"2026-12-26"
 ],
 "it/business/board.html": [
-"c593cc0d169a7981",
-"2026-12-05"
+"a08ec823123ef941",
+"2026-12-26"
 ],
 "it/business/brand.html": [
-"e0d7b6f379a8a0f1",
-"2026-12-05"
+"0423c47030ce0296",
+"2026-12-26"
 ],
 "it/business/clients.html": [
-"03972536ff78ca55",
-"2026-12-05"
+"2221f758c0d6c349",
+"2026-12-26"
 ],
 "it/business/docs.html": [
-"b5e7cd907586ad03",
-"2026-12-05"
+"a169b62dd9a4fe52",
+"2026-12-26"
 ],
 "it/business/download.html": [
-"263412c335cc25d6",
-"2026-12-05"
+"dbf81967c872446a",
+"2026-12-26"
 ],
 "it/business/event-planning-checklist.html": [
-"751b2ed62ec4002f",
-"2026-12-05"
+"0a2199c951516205",
+"2026-12-26"
 ],
 "it/business/expenses.html": [
-"c748d300a22e9194",
-"2026-12-05"
+"ad22da45bc6cca6a",
+"2026-12-26"
 ],
 "it/business/index.html": [
-"9283e822b1abb508",
-"2026-12-05"
+"788c0bb3f3ae5ed6",
+"2026-12-26"
 ],
 "it/business/invoices.html": [
-"e52d2a77e9d53f3c",
-"2026-12-05"
+"f38b09b147e4af7a",
+"2026-12-26"
 ],
 "it/business/marketing.html": [
-"9bff183521e7b8c2",
-"2026-12-05"
+"14eb8c809adfb386",
+"2026-12-26"
 ],
 "it/business/money.html": [
-"86da6bc6a9ed4c3d",
-"2026-12-05"
+"76e9d054b3b2f1da",
+"2026-12-26"
 ],
 "it/business/olaf.html": [
-"966b7ca348acb04d",
-"2026-12-05"
+"5ba22e4b24731edf",
+"2026-12-26"
 ],
 "it/business/payment-reminder-emails.html": [
-"2be8d3dd1eaca20e",
-"2026-12-05"
+"b037fe4eaaa28c77",
+"2026-12-26"
 ],
 "it/business/product-launch-checklist.html": [
-"6e6710000cbd3898",
-"2026-12-05"
+"e451663c6f6e24c5",
+"2026-12-26"
 ],
 "it/business/projects.html": [
-"eb63e15c9ca91c21",
-"2026-12-05"
+"2be61185620bcc6b",
+"2026-12-26"
 ],
 "it/business/quiet-month.html": [
-"644d1db3acf30919",
-"2026-12-05"
+"dd215947ecaa72dc",
+"2026-12-26"
 ],
 "it/business/stock.html": [
-"24297bea5ff9cb52",
-"2026-12-05"
+"4ce2ea593242ba9e",
+"2026-12-26"
 ],
 "it/business/subscriptions.html": [
-"4821899b5af324a5",
-"2026-12-05"
+"86906188edb54698",
+"2026-12-26"
 ],
 "it/business/time.html": [
-"85b6e153664f60e5",
-"2026-12-05"
+"ceb76286a24a97ab",
+"2026-12-26"
 ],
 "it/business/tools.html": [
-"1c31757ad376e62d",
-"2026-12-05"
+"35bd3148dabfe28d",
+"2026-12-26"
 ],
 "it/business/trips.html": [
-"47dbd6fd42d61bfa",
-"2026-12-05"
+"ac2b5f5a008acbc0",
+"2026-12-26"
 ],
 "it/business/website-launch-checklist.html": [
-"4dea73aed3392949",
-"2026-12-05"
+"0d94cfb2c31d9334",
+"2026-12-26"
 ],
 "it/claude-key.html": [
 "74a7601731389d77",
 "2026-12-05"
 ],
 "it/close-the-year.html": [
-"2920850c0b50c750",
-"2026-11-16"
+"050430cfdac28ac3",
+"2026-12-26"
+],
+"it/films/busy-3.0.html": [
+"1ed28cf2bf36c276",
+"2026-12-26"
+],
+"it/films/busy-business-3.0.html": [
+"72a1f17b95bafe4c",
+"2026-12-26"
 ],
 "it/films/busy-business.html": [
-"e497aa28c519d394",
-"2026-12-05"
+"78a31b0196963111",
+"2026-12-26"
 ],
 "it/films/busy-games.html": [
-"66409916423d4d16",
-"2026-11-24"
+"e1c42bd0e053c66c",
+"2026-12-26"
+],
+"it/films/busy-growth-3.0.html": [
+"4097149b8ca7560c",
+"2026-12-26"
 ],
 "it/films/busy-growth.html": [
-"399ed649b92acc57",
-"2026-12-05"
+"6cae72d1d5e301c0",
+"2026-12-26"
+],
+"it/films/busy-home-3.0.html": [
+"eb0212a4b94e3ddc",
+"2026-12-26"
 ],
 "it/films/busy-home.html": [
-"cad309864bed9511",
-"2026-12-05"
+"5990927a29899da7",
+"2026-12-26"
+],
+"it/films/busy-kitchen-3.0.html": [
+"1ccbcc4a03bcead0",
+"2026-12-26"
 ],
 "it/films/busy-kitchen.html": [
-"09435fa659c18aae",
-"2026-12-05"
+"e7d4a0b192fa16ac",
+"2026-12-26"
+],
+"it/films/busy-rentals-3.0.html": [
+"9c08dd5e8f5d10de",
+"2026-12-26"
 ],
 "it/films/busy-rentals.html": [
-"e6c15b33a6abcb75",
-"2026-12-05"
+"2ec96f624290368c",
+"2026-12-26"
 ],
 "it/films/busy-street-3d.html": [
 "2b643d1e4212c731",
 "2026-11-30"
 ],
 "it/films/index.html": [
-"e17c4503c48a4178",
-"2026-11-24"
+"1fcb86f5d93e0131",
+"2026-12-26"
 ],
 "it/films/tucks-errand.html": [
 "bd912a21ef368d84",
 "2026-12-01"
 ],
 "it/games/busy-street-3d.html": [
-"1893a74c03b1031a",
-"2026-12-01"
+"e2c598390ec204a8",
+"2026-12-26"
 ],
 "it/games/characters.html": [
-"bf10d7bd7bbe6848",
-"2026-11-30"
+"cd03e2e70beb8a01",
+"2026-12-26"
 ],
 "it/games/duo.html": [
-"6d130531c63a54a5",
-"2026-12-04"
+"0a898923ad7500e2",
+"2026-12-26"
 ],
 "it/games/how-to-solve-6x6-sudoku.html": [
-"b289b003d0dcafdc",
-"2026-12-04"
+"970262b2003ceb4c",
+"2026-12-26"
 ],
 "it/games/how-to-solve-path-puzzles.html": [
-"da875fda8ba5f9e5",
-"2026-12-04"
+"3db2ae39bd92feba",
+"2026-12-26"
 ],
 "it/games/how-to-solve-star-battle.html": [
-"126c11514df18aa4",
-"2026-12-04"
+"13310f32f2c8a045",
+"2026-12-26"
 ],
 "it/games/how-to-solve-takuzu.html": [
-"d68f9a2e5db3e951",
-"2026-12-04"
+"1465ade523970fa0",
+"2026-12-26"
 ],
 "it/games/index.html": [
-"f44822406deadcb7",
-"2026-12-01"
+"1fd85ca49cc623e6",
+"2026-12-26"
 ],
 "it/games/six.html": [
-"483db674abf674c3",
-"2026-12-04"
+"9a65044d4cce5503",
+"2026-12-26"
 ],
 "it/games/stars.html": [
-"7efa0ad14e34a4f7",
-"2026-12-04"
+"ea0b8dd19fec0f03",
+"2026-12-26"
 ],
 "it/games/the-wrong-year.html": [
-"2769381546593c8d",
-"2026-12-01"
+"b66b07314ccef7c5",
+"2026-12-26"
 ],
 "it/games/trail.html": [
-"19b2bbe84fd07182",
-"2026-12-04"
+"eba5657e5b21208f",
+"2026-12-26"
 ],
 "it/games/tucks-errand.html": [
-"acb8532634b27060",
-"2026-12-04"
+"68e01d8c3d16fa0d",
+"2026-12-26"
 ],
 "it/games/worlds.html": [
-"f0245d5cf15b4626",
-"2026-12-01"
+"0d6ab215da736b27",
+"2026-12-26"
 ],
 "it/growth/contacts.html": [
-"1f07adcc1ccef00b",
-"2026-12-05"
+"e285b1e0c1b9891f",
+"2026-12-26"
 ],
 "it/growth/cv.html": [
-"8393962ac9c3ad92",
-"2026-12-05"
+"5b2e0cf658a7b0ee",
+"2026-12-26"
 ],
 "it/growth/index.html": [
-"21e4cf1307bc491f",
-"2026-12-05"
+"f92ce1eecec878c1",
+"2026-12-26"
 ],
 "it/growth/interview-questions.html": [
-"84b15f7543170c0d",
-"2026-12-05"
+"60311d2c732c0771",
+"2026-12-26"
 ],
 "it/growth/ivy.html": [
-"0e761ac348558bc8",
-"2026-12-05"
+"ca21ff9a20518c10",
+"2026-12-26"
 ],
 "it/growth/jobs.html": [
-"1eb46b9596fdf14d",
-"2026-12-05"
+"b233b1d9715f0fc2",
+"2026-12-26"
 ],
 "it/growth/learning.html": [
-"5d9e9aa210b613b7",
-"2026-12-05"
+"fb314609a4da8181",
+"2026-12-26"
 ],
 "it/growth/library.html": [
-"f093a3412247a2e0",
-"2026-12-05"
+"5372d114eccc7c17",
+"2026-12-26"
 ],
 "it/growth/review.html": [
-"0bd4aeadfafd3ec0",
-"2026-12-05"
+"a9061f7962523eeb",
+"2026-12-26"
 ],
 "it/growth/skills.html": [
-"001437384b9638ec",
-"2026-12-05"
+"7ef0953cef2313c0",
+"2026-12-26"
 ],
 "it/growth/stories.html": [
-"a9d3dd0651d3830a",
-"2026-12-05"
+"31612a94971315aa",
+"2026-12-26"
 ],
 "it/growth/wins.html": [
-"b5bfd79eee3c17c0",
-"2026-12-05"
+"c80d05ab8222e6de",
+"2026-12-26"
 ],
 "it/growth/your-review.html": [
-"421bf5859c649cec",
-"2026-12-05"
+"3efbd762ef32c0a5",
+"2026-12-26"
 ],
 "it/home/binder.html": [
-"f0dca790cda3b418",
-"2026-12-05"
+"f1d89275e3eccaee",
+"2026-12-26"
 ],
 "it/home/change-of-address-letter.html": [
-"abbe16edcdff953c",
-"2026-12-05"
+"8cfa8b6a0979eb39",
+"2026-12-26"
 ],
 "it/home/complaint-letter.html": [
-"8943f53ebfaf86d4",
-"2026-12-05"
+"5a6c09ecbc13c46e",
+"2026-12-26"
 ],
 "it/home/contracts.html": [
-"530782181189c398",
-"2026-12-05"
+"48e01296c62bbc81",
+"2026-12-26"
 ],
 "it/home/costs.html": [
-"b967129eab2528c9",
-"2026-12-05"
+"6e263e552949a17f",
+"2026-12-26"
 ],
 "it/home/emergency-binder-checklist.html": [
-"1ab751694a45d418",
-"2026-12-05"
+"b9ef6117858ef551",
+"2026-12-26"
 ],
 "it/home/faulty-product-letter.html": [
-"46d9a874d67cd786",
-"2026-12-05"
+"8920bee8bc23cd8e",
+"2026-12-26"
 ],
 "it/home/home-maintenance-checklist.html": [
-"23315a3d065f1d0b",
-"2026-12-05"
+"dee976d5ec7b60d1",
+"2026-12-26"
 ],
 "it/home/index.html": [
-"34f4ff724e62abf9",
-"2026-12-05"
+"165bbfa27f2d0326",
+"2026-12-26"
 ],
 "it/home/insurance-claim-letter.html": [
-"2e3072f415dc3961",
-"2026-12-05"
+"c526b485e091ab6d",
+"2026-12-26"
 ],
 "it/home/inventory.html": [
-"858808291f6dbd99",
-"2026-12-05"
+"355a903ed550ff22",
+"2026-12-26"
 ],
 "it/home/juno.html": [
-"b557e113c6bfa242",
-"2026-12-05"
+"b29048ad01fbe00e",
+"2026-12-26"
 ],
 "it/home/letter-to-cancel-a-contract.html": [
-"7d2d950a90d5523e",
-"2026-12-05"
+"8c1a4aa2a70da9ef",
+"2026-12-26"
 ],
 "it/home/letters.html": [
-"fe5612e4353f58f1",
-"2026-12-05"
+"6964ec72e8a77fa9",
+"2026-12-26"
 ],
 "it/home/moving.html": [
-"2a4ec8f2e508f979",
-"2026-12-05"
+"c0673e0d030e51e9",
+"2026-12-26"
 ],
 "it/home/objection-letter.html": [
-"c5633e80b979d64c",
-"2026-12-05"
+"26f60676b6f9292b",
+"2026-12-26"
 ],
 "it/home/papers.html": [
-"4e3ecaa48062e543",
-"2026-12-05"
+"cd01990e17683214",
+"2026-12-26"
 ],
 "it/home/personal-data-request-letter.html": [
-"128f51fef2b68f9f",
-"2026-12-05"
+"e4243ce5f2956727",
+"2026-12-26"
 ],
 "it/home/upkeep.html": [
-"5f797ce130890df3",
-"2026-12-05"
+"0d8395b3baf1ab15",
+"2026-12-26"
 ],
 "it/home/who-to-tell-when-you-move.html": [
-"bea760aa8722523e",
-"2026-12-05"
+"81960f23531f7440",
+"2026-12-26"
 ],
 "it/index.html": [
-"c1bdb2f8a5c49420",
-"2026-12-05"
+"1c57e70c17950d0c",
+"2026-12-26"
 ],
 "it/kitchen/british-food.html": [
-"aa95bdd8fa390ba2",
-"2026-12-05"
+"838583ec08559000",
+"2026-12-26"
 ],
 "it/kitchen/christmas-food.html": [
-"a02e7871a444c675",
-"2026-12-05"
+"c8894fba00ffe307",
+"2026-12-26"
 ],
 "it/kitchen/dutch-food.html": [
-"da7abcc7c41211f4",
-"2026-12-05"
+"85499a556520e0f5",
+"2026-12-26"
 ],
 "it/kitchen/food-calendar.html": [
-"d8b22d7db895515b",
-"2026-12-05"
+"40a131b10a8a820b",
+"2026-12-26"
 ],
 "it/kitchen/german-food.html": [
-"b798ad495e6591b7",
-"2026-12-05"
+"75b18a3a18b5ae4d",
+"2026-12-26"
 ],
 "it/kitchen/index.html": [
-"388aefba3352ba1d",
-"2026-12-05"
+"a1aad02f29ddba5b",
+"2026-12-26"
 ],
 "it/kitchen/italian-food.html": [
-"ad79e882be70ae4f",
-"2026-12-05"
+"3ed6b2cc7f119ec2",
+"2026-12-26"
 ],
 "it/kitchen/portuguese-food.html": [
-"a5f2d8990911bcee",
-"2026-12-05"
+"745efe8855c29ee5",
+"2026-12-26"
 ],
 "it/kitchen/sal.html": [
-"86b5bb29bf34a401",
-"2026-12-05"
+"a18b2691f07b6e65",
+"2026-12-26"
 ],
 "it/kitchen/spanish-food.html": [
-"237879a1a1fce453",
-"2026-12-05"
+"97deda0f2a2601bf",
+"2026-12-26"
 ],
 "it/kitchen/what-to-cook.html": [
-"482d14b951120d99",
-"2026-12-05"
+"a99d2b1235a91d3e",
+"2026-12-26"
 ],
 "it/press.html": [
-"c0f53b9919a9ac70",
-"2026-12-05"
+"c7dc3dae9a1a8ce7",
+"2026-12-26"
 ],
 "it/pricing.html": [
-"fb6cdec899b1ce4b",
-"2026-12-05"
+"4197cdb317cf4778",
+"2026-12-26"
 ],
 "it/privacy.html": [
-"efba84a5e4641c1e",
-"2026-12-05"
+"6d38b54536a7afdd",
+"2026-12-26"
 ],
 "it/rentals/certificate-letter-for-tenants.html": [
-"40a3f515ff21e82d",
-"2026-12-05"
+"e3f833271b80384a",
+"2026-12-26"
 ],
 "it/rentals/deposit-return-letter.html": [
-"a795987311e15f78",
-"2026-12-05"
+"ca77858a6f28183e",
+"2026-12-26"
 ],
 "it/rentals/homes.html": [
-"1fce9ccb08265cbc",
-"2026-12-05"
+"f49d4cf5fe7d31f4",
+"2026-12-26"
 ],
 "it/rentals/index.html": [
-"f6d1ae2e793e49fb",
-"2026-12-05"
+"40ec47bc9c01ea66",
+"2026-12-26"
 ],
 "it/rentals/landlord-rules-england.html": [
-"54858440e2564d86",
-"2026-12-05"
+"f8aee4f2991bc0e1",
+"2026-12-26"
 ],
 "it/rentals/landlord-rules-germany.html": [
-"4921098de0650aad",
-"2026-12-05"
+"7b0ca5f9feb3d542",
+"2026-12-26"
 ],
 "it/rentals/landlord-rules-netherlands.html": [
-"7f4a551ddd1d5252",
-"2026-12-05"
+"cdcc8cb835fbc320",
+"2026-12-26"
 ],
 "it/rentals/landlord-visit-letter.html": [
-"1715c862496f8960",
-"2026-12-05"
+"0d500d6dbb4a8f0b",
+"2026-12-26"
 ],
 "it/rentals/rent.html": [
-"67e2638ef2fd4d81",
-"2026-12-05"
+"08af30e7a4c80210",
+"2026-12-26"
 ],
 "it/rentals/rentcosts.html": [
-"2ce2f369e98b1ab4",
-"2026-12-05"
+"d9da7fe093e5a111",
+"2026-12-26"
 ],
 "it/rentals/rentletters.html": [
-"966efe0cea301a63",
-"2026-12-05"
+"ef8a44b53f8776af",
+"2026-12-26"
 ],
 "it/rentals/repair-update-letter.html": [
-"0dd8a490ab492a08",
-"2026-12-05"
+"0ee6486388a09482",
+"2026-12-26"
 ],
 "it/rentals/welcome-letter-for-tenants.html": [
-"9af3acf229fed080",
-"2026-12-05"
+"b4dd9def2f108ef6",
+"2026-12-26"
 ],
 "it/rentals/wren.html": [
-"dd2528d5cc026c87",
-"2026-12-05"
+"472d22fe08295c32",
+"2026-12-26"
 ],
 "it/terms.html": [
 "0aa183cacc0be5c2",
 "2026-12-05"
 ],
 "it/updates.html": [
-"21477ac6b2024576",
-"2026-12-06"
+"b0a577054db689b6",
+"2026-12-26"
+],
+"ja/about.html": [
+"49f25c30e432989d",
+"2026-12-26"
+],
+"ja/business/board.html": [
+"32369306adab699c",
+"2026-12-26"
+],
+"ja/business/brand.html": [
+"3794a28d67d2fbc9",
+"2026-12-26"
+],
+"ja/business/clients.html": [
+"607ca7354c361b43",
+"2026-12-26"
+],
+"ja/business/docs.html": [
+"210c4eeb57ad5a70",
+"2026-12-26"
+],
+"ja/business/download.html": [
+"bbf79842b8252a88",
+"2026-12-26"
+],
+"ja/business/expenses.html": [
+"aafd5e743656746a",
+"2026-12-26"
+],
+"ja/business/index.html": [
+"1715fa46daacd2e6",
+"2026-12-26"
+],
+"ja/business/invoices.html": [
+"0ea3365af7bbe10b",
+"2026-12-26"
+],
+"ja/business/marketing.html": [
+"d4263b8397a4c819",
+"2026-12-26"
+],
+"ja/business/money.html": [
+"f33b0c9015fd03a8",
+"2026-12-26"
+],
+"ja/business/olaf.html": [
+"96135e4fd1ff82e9",
+"2026-12-26"
+],
+"ja/business/projects.html": [
+"94b702bb7e07b42e",
+"2026-12-26"
+],
+"ja/business/quiet-month.html": [
+"0ef6c133401c9ed6",
+"2026-12-26"
+],
+"ja/business/stock.html": [
+"724d43e35381db69",
+"2026-12-26"
+],
+"ja/business/subscriptions.html": [
+"04ae685edfa91438",
+"2026-12-26"
+],
+"ja/business/time.html": [
+"72e09f6e05a6429a",
+"2026-12-26"
+],
+"ja/business/tools.html": [
+"5c7c20fd30cd9cc4",
+"2026-12-26"
+],
+"ja/business/trips.html": [
+"9fa4b131a3115c0a",
+"2026-12-26"
+],
+"ja/claude-key.html": [
+"945d2b6aab4886bf",
+"2026-12-26"
+],
+"ja/close-the-year.html": [
+"f43152cfaeda31f2",
+"2026-12-26"
+],
+"ja/films/busy-3.0.html": [
+"073a0af96e03721e",
+"2026-12-26"
+],
+"ja/films/busy-business-3.0.html": [
+"e53a80971dab6243",
+"2026-12-26"
+],
+"ja/films/busy-business.html": [
+"be7c2b96b2c293db",
+"2026-12-26"
+],
+"ja/films/busy-games.html": [
+"9a99a9100e88099a",
+"2026-12-26"
+],
+"ja/films/busy-growth-3.0.html": [
+"e294f789b13f0435",
+"2026-12-26"
+],
+"ja/films/busy-growth.html": [
+"86999c3ac27d7501",
+"2026-12-26"
+],
+"ja/films/busy-home-3.0.html": [
+"aa765b7329329da3",
+"2026-12-26"
+],
+"ja/films/busy-home.html": [
+"0f00f65b097b8566",
+"2026-12-26"
+],
+"ja/films/busy-kitchen-3.0.html": [
+"84d040aa98aed798",
+"2026-12-26"
+],
+"ja/films/busy-kitchen.html": [
+"aaf26500fc8e3f35",
+"2026-12-26"
+],
+"ja/films/busy-rentals-3.0.html": [
+"b8d9502a64a84e7d",
+"2026-12-26"
+],
+"ja/films/busy-rentals.html": [
+"b39baad5ff666de9",
+"2026-12-26"
+],
+"ja/films/busy-street-3d.html": [
+"c5d655210e8e90e9",
+"2026-12-26"
+],
+"ja/films/index.html": [
+"cb191571c9a35c71",
+"2026-12-26"
+],
+"ja/films/tucks-errand.html": [
+"8f863ca9f3d3276d",
+"2026-12-26"
+],
+"ja/games/duo.html": [
+"b43f2dbd46c4a60a",
+"2026-12-26"
+],
+"ja/games/index.html": [
+"c441bc244b680b4a",
+"2026-12-26"
+],
+"ja/games/six.html": [
+"d6171c87069b5a25",
+"2026-12-26"
+],
+"ja/games/stars.html": [
+"e0fa1c969e72519a",
+"2026-12-26"
+],
+"ja/games/trail.html": [
+"94ee845a8b6d111d",
+"2026-12-26"
+],
+"ja/games/tucks-errand.html": [
+"5de4eb190cf648c4",
+"2026-12-26"
+],
+"ja/growth/contacts.html": [
+"734cfe943d272c85",
+"2026-12-26"
+],
+"ja/growth/cv.html": [
+"4ba11fd821bb7238",
+"2026-12-26"
+],
+"ja/growth/index.html": [
+"80d593d5e323dadd",
+"2026-12-26"
+],
+"ja/growth/ivy.html": [
+"15a3e9d62dd95b94",
+"2026-12-26"
+],
+"ja/growth/jobs.html": [
+"a34512b8fb01ac40",
+"2026-12-26"
+],
+"ja/growth/learning.html": [
+"459e561b378a5115",
+"2026-12-26"
+],
+"ja/growth/library.html": [
+"95514a61e28afaf2",
+"2026-12-26"
+],
+"ja/growth/review.html": [
+"4f4296971d0db8cb",
+"2026-12-26"
+],
+"ja/growth/skills.html": [
+"c1b248fc5f59c152",
+"2026-12-26"
+],
+"ja/growth/stories.html": [
+"b766ffdb80c38046",
+"2026-12-26"
+],
+"ja/growth/wins.html": [
+"f950c1b68afc6365",
+"2026-12-26"
+],
+"ja/growth/your-review.html": [
+"06578ec319ebc79b",
+"2026-12-26"
+],
+"ja/home/binder.html": [
+"b8102d60734a5aa3",
+"2026-12-26"
+],
+"ja/home/contracts.html": [
+"67a5efd58a6f5629",
+"2026-12-26"
+],
+"ja/home/costs.html": [
+"f1732baf5c6b443c",
+"2026-12-26"
+],
+"ja/home/index.html": [
+"e9971d3c3e7fafef",
+"2026-12-26"
+],
+"ja/home/inventory.html": [
+"ccdfe17a5e95c52d",
+"2026-12-26"
+],
+"ja/home/juno.html": [
+"8436fab53d2cd0ea",
+"2026-12-26"
+],
+"ja/home/letters.html": [
+"8cc92f542a133754",
+"2026-12-26"
+],
+"ja/home/moving.html": [
+"b6df43c98a4ad8ed",
+"2026-12-26"
+],
+"ja/home/papers.html": [
+"011b4cb2a18c7e89",
+"2026-12-26"
+],
+"ja/home/upkeep.html": [
+"a040c9f6b0890e42",
+"2026-12-26"
+],
+"ja/index.html": [
+"55712026e815e9cd",
+"2026-12-26"
+],
+"ja/kitchen/index.html": [
+"61e7a263638fb27b",
+"2026-12-26"
+],
+"ja/kitchen/sal.html": [
+"443d3fc1b03fa7f2",
+"2026-12-26"
+],
+"ja/press.html": [
+"a6f205610616694e",
+"2026-12-26"
+],
+"ja/pricing.html": [
+"aa4d9074cea37ede",
+"2026-12-26"
+],
+"ja/privacy.html": [
+"dd89d9d4a864d527",
+"2026-12-26"
+],
+"ja/rentals/homes.html": [
+"572d32d0839bc95c",
+"2026-12-26"
+],
+"ja/rentals/index.html": [
+"1bd9bfaf2aa556bb",
+"2026-12-26"
+],
+"ja/rentals/rent.html": [
+"651b397898458978",
+"2026-12-26"
+],
+"ja/rentals/rentcosts.html": [
+"64148cd5f498dd4e",
+"2026-12-26"
+],
+"ja/rentals/rentletters.html": [
+"bb1450fef4d11384",
+"2026-12-26"
+],
+"ja/rentals/wren.html": [
+"7850f6e12e239b35",
+"2026-12-26"
+],
+"ja/terms.html": [
+"d6e82b87bf9279c9",
+"2026-12-26"
+],
+"ja/updates.html": [
+"93037df7c5704960",
+"2026-12-26"
 ],
 "kitchen/british-food.html": [
-"ef3487da738b0f1b",
-"2026-12-05"
+"83e9783989019de3",
+"2026-12-26"
 ],
 "kitchen/christmas-food.html": [
-"d269407efeae7746",
-"2026-12-05"
+"168f21e21d5efa53",
+"2026-12-26"
 ],
 "kitchen/dutch-food.html": [
-"8d29bce55c01fb51",
-"2026-12-05"
+"186d27cc05566a9a",
+"2026-12-26"
 ],
 "kitchen/food-calendar.html": [
-"4b597fa241714298",
-"2026-12-05"
+"2b85e8b45b810d37",
+"2026-12-26"
 ],
 "kitchen/german-food.html": [
-"82a69f72ea3a98cc",
-"2026-12-05"
+"39962b13a88e7ce5",
+"2026-12-26"
 ],
 "kitchen/index.html": [
-"2ea56f7da7bd6296",
-"2026-12-05"
+"7c5f7f8eb89288ce",
+"2026-12-26"
 ],
 "kitchen/italian-food.html": [
-"e9bdcac4c1680fb3",
-"2026-12-05"
+"8103615a634857d5",
+"2026-12-26"
 ],
 "kitchen/portuguese-food.html": [
-"fd37c71fa03b9593",
-"2026-12-05"
+"697e22542a9776be",
+"2026-12-26"
 ],
 "kitchen/sal.html": [
-"10e8ccfbd7a0e85d",
-"2026-12-05"
+"ac71e12d8e3d4457",
+"2026-12-26"
 ],
 "kitchen/spanish-food.html": [
-"336a579713b8a3c1",
-"2026-12-05"
+"b4d7a5bfe00c160d",
+"2026-12-26"
 ],
 "kitchen/what-to-cook.html": [
-"800229ffe74978a1",
-"2026-12-05"
+"a73ce467f0974878",
+"2026-12-26"
+],
+"ko/about.html": [
+"c25c8ea0fb5b1ccf",
+"2026-12-26"
+],
+"ko/business/board.html": [
+"f1f14e8a143d0f76",
+"2026-12-26"
+],
+"ko/business/brand.html": [
+"41a08ff412e935ff",
+"2026-12-26"
+],
+"ko/business/clients.html": [
+"cf3a2743292eddd6",
+"2026-12-26"
+],
+"ko/business/docs.html": [
+"c3f943c0110d88e3",
+"2026-12-26"
+],
+"ko/business/download.html": [
+"7f3e4100b68857ee",
+"2026-12-26"
+],
+"ko/business/expenses.html": [
+"71bf5ae5736bf297",
+"2026-12-26"
+],
+"ko/business/index.html": [
+"0ace483067fcac5f",
+"2026-12-26"
+],
+"ko/business/invoices.html": [
+"853ce1a3d048d02d",
+"2026-12-26"
+],
+"ko/business/marketing.html": [
+"8049d52f82b11965",
+"2026-12-26"
+],
+"ko/business/money.html": [
+"99c3b5834d232b74",
+"2026-12-26"
+],
+"ko/business/olaf.html": [
+"2875c1e56829f54d",
+"2026-12-26"
+],
+"ko/business/projects.html": [
+"875b2fcac0292319",
+"2026-12-26"
+],
+"ko/business/quiet-month.html": [
+"b9218ef5be65698c",
+"2026-12-26"
+],
+"ko/business/stock.html": [
+"24496498805e1592",
+"2026-12-26"
+],
+"ko/business/subscriptions.html": [
+"7602f5e325a33fe1",
+"2026-12-26"
+],
+"ko/business/time.html": [
+"8880c5220a4356ce",
+"2026-12-26"
+],
+"ko/business/tools.html": [
+"ed916f56612d739d",
+"2026-12-26"
+],
+"ko/business/trips.html": [
+"9fc4349b4a919dde",
+"2026-12-26"
+],
+"ko/claude-key.html": [
+"6c21b62e1da82435",
+"2026-12-26"
+],
+"ko/close-the-year.html": [
+"964b5a5ef604c994",
+"2026-12-26"
+],
+"ko/films/busy-3.0.html": [
+"5d4ffb9e1432b676",
+"2026-12-26"
+],
+"ko/films/busy-business-3.0.html": [
+"f4623161678a9cc9",
+"2026-12-26"
+],
+"ko/films/busy-business.html": [
+"c82ff042dd19c91e",
+"2026-12-26"
+],
+"ko/films/busy-games.html": [
+"05819fb0ae6aee1d",
+"2026-12-26"
+],
+"ko/films/busy-growth-3.0.html": [
+"3db20881ea89f909",
+"2026-12-26"
+],
+"ko/films/busy-growth.html": [
+"e1a4e7adb5759991",
+"2026-12-26"
+],
+"ko/films/busy-home-3.0.html": [
+"8199f00d0507698c",
+"2026-12-26"
+],
+"ko/films/busy-home.html": [
+"2ca522df47c8bda0",
+"2026-12-26"
+],
+"ko/films/busy-kitchen-3.0.html": [
+"7a22214c3f352c0d",
+"2026-12-26"
+],
+"ko/films/busy-kitchen.html": [
+"2f98326afbab8448",
+"2026-12-26"
+],
+"ko/films/busy-rentals-3.0.html": [
+"16b3fefdb4b9140e",
+"2026-12-26"
+],
+"ko/films/busy-rentals.html": [
+"03b4bdcdfe9c0dc4",
+"2026-12-26"
+],
+"ko/films/busy-street-3d.html": [
+"9b4c4b848f64fdad",
+"2026-12-26"
+],
+"ko/films/index.html": [
+"7d830269ab22e5cc",
+"2026-12-26"
+],
+"ko/films/tucks-errand.html": [
+"94e62daf9488dcf2",
+"2026-12-26"
+],
+"ko/games/duo.html": [
+"cbd51e5597e56b3c",
+"2026-12-26"
+],
+"ko/games/index.html": [
+"a43db09081339ebb",
+"2026-12-26"
+],
+"ko/games/six.html": [
+"fb084d3c4262543b",
+"2026-12-26"
+],
+"ko/games/stars.html": [
+"d768afb1ad4b0a43",
+"2026-12-26"
+],
+"ko/games/trail.html": [
+"6beb0f3dac7e19ac",
+"2026-12-26"
+],
+"ko/games/tucks-errand.html": [
+"fe36c162d783c686",
+"2026-12-26"
+],
+"ko/growth/contacts.html": [
+"3098060d57617fcb",
+"2026-12-26"
+],
+"ko/growth/cv.html": [
+"532ac6d80be16d82",
+"2026-12-26"
+],
+"ko/growth/index.html": [
+"3965384397af0408",
+"2026-12-26"
+],
+"ko/growth/ivy.html": [
+"7b1ba740e945e6fe",
+"2026-12-26"
+],
+"ko/growth/jobs.html": [
+"45f79933cf68d9b1",
+"2026-12-26"
+],
+"ko/growth/learning.html": [
+"6d0e9b7bde4b36f6",
+"2026-12-26"
+],
+"ko/growth/library.html": [
+"c51b8d9c8bb8c073",
+"2026-12-26"
+],
+"ko/growth/review.html": [
+"54ef9e8b7c286708",
+"2026-12-26"
+],
+"ko/growth/skills.html": [
+"cea29b3813213548",
+"2026-12-26"
+],
+"ko/growth/stories.html": [
+"50dd6374d328841e",
+"2026-12-26"
+],
+"ko/growth/wins.html": [
+"e813d6877386185b",
+"2026-12-26"
+],
+"ko/growth/your-review.html": [
+"331c25369f45ea20",
+"2026-12-26"
+],
+"ko/home/binder.html": [
+"0a617d04726515fa",
+"2026-12-26"
+],
+"ko/home/contracts.html": [
+"f5c541c576a00cf4",
+"2026-12-26"
+],
+"ko/home/costs.html": [
+"e6d8761d3830608a",
+"2026-12-26"
+],
+"ko/home/index.html": [
+"5f9262bf3adff377",
+"2026-12-26"
+],
+"ko/home/inventory.html": [
+"abadc8bd144c343f",
+"2026-12-26"
+],
+"ko/home/juno.html": [
+"1f731282e58c2cda",
+"2026-12-26"
+],
+"ko/home/letters.html": [
+"fd65e232be6f3e06",
+"2026-12-26"
+],
+"ko/home/moving.html": [
+"5fd5a91e9abc0264",
+"2026-12-26"
+],
+"ko/home/papers.html": [
+"30dd1360c1fb6195",
+"2026-12-26"
+],
+"ko/home/upkeep.html": [
+"28bd39ae222101a0",
+"2026-12-26"
+],
+"ko/index.html": [
+"83b6184fc6625940",
+"2026-12-26"
+],
+"ko/kitchen/index.html": [
+"88bce6fbd03b6f9a",
+"2026-12-26"
+],
+"ko/kitchen/sal.html": [
+"66882736d75644c0",
+"2026-12-26"
+],
+"ko/press.html": [
+"60a361a07d097f1f",
+"2026-12-26"
+],
+"ko/pricing.html": [
+"fc918d2894f8e8b2",
+"2026-12-26"
+],
+"ko/privacy.html": [
+"307e0bfde5cf794b",
+"2026-12-26"
+],
+"ko/rentals/homes.html": [
+"56b6cd76185d4c93",
+"2026-12-26"
+],
+"ko/rentals/index.html": [
+"7df2f17faaabd76d",
+"2026-12-26"
+],
+"ko/rentals/rent.html": [
+"36fb2e0764bcbbf4",
+"2026-12-26"
+],
+"ko/rentals/rentcosts.html": [
+"bc064a5c61d36adb",
+"2026-12-26"
+],
+"ko/rentals/rentletters.html": [
+"32850bf22f7c8472",
+"2026-12-26"
+],
+"ko/rentals/wren.html": [
+"e4739e6d90df8b91",
+"2026-12-26"
+],
+"ko/terms.html": [
+"a8102dd7990f6ae0",
+"2026-12-26"
+],
+"ko/updates.html": [
+"d2d60402fd6ba98f",
+"2026-12-26"
 ],
 "nl/about.html": [
-"1d9cb61ae56a09cd",
-"2026-12-05"
+"8833e1451c673490",
+"2026-12-26"
 ],
 "nl/business/board.html": [
-"7a82017620b2cccb",
-"2026-12-05"
+"f870987a7cb0824e",
+"2026-12-26"
 ],
 "nl/business/brand.html": [
-"b6a48e3bb58f152e",
-"2026-12-05"
+"9dc8a97bb986d03c",
+"2026-12-26"
 ],
 "nl/business/clients.html": [
-"19c7e49c1f405632",
-"2026-12-05"
+"72198a8d47334cbf",
+"2026-12-26"
 ],
 "nl/business/docs.html": [
-"41ca0028f9bd4494",
-"2026-12-05"
+"9d4705840e3f8dcb",
+"2026-12-26"
 ],
 "nl/business/download.html": [
-"2ad9ddb907fbc011",
-"2026-12-05"
+"d70f1024b407372c",
+"2026-12-26"
 ],
 "nl/business/event-planning-checklist.html": [
-"25fee55d5fa75de0",
-"2026-12-05"
+"a22f719c2e84285e",
+"2026-12-26"
 ],
 "nl/business/expenses.html": [
-"4650a4f21c47b1ee",
-"2026-12-05"
+"69cfe1facdc8cbdc",
+"2026-12-26"
 ],
 "nl/business/index.html": [
-"75e561a2e404fb04",
-"2026-12-05"
+"e2e5c0a8aa153b30",
+"2026-12-26"
 ],
 "nl/business/invoices.html": [
-"3b0a81a5eb2e66b3",
-"2026-12-05"
+"986f60c49a84d026",
+"2026-12-26"
 ],
 "nl/business/marketing.html": [
-"8f71f625edf46287",
-"2026-12-05"
+"cc9185ff0f454abd",
+"2026-12-26"
 ],
 "nl/business/money.html": [
-"0761b37a1c8bb6e6",
-"2026-12-05"
+"9ad7db3b42ddf199",
+"2026-12-26"
 ],
 "nl/business/olaf.html": [
-"9c365f580e8ddaee",
-"2026-12-05"
+"7d8b956527a7d38e",
+"2026-12-26"
 ],
 "nl/business/payment-reminder-emails.html": [
-"b90296846a972ce2",
-"2026-12-05"
+"7f1cf096657794d2",
+"2026-12-26"
 ],
 "nl/business/product-launch-checklist.html": [
-"cece53ff2de188ad",
-"2026-12-05"
+"f45672d6a7f09195",
+"2026-12-26"
 ],
 "nl/business/projects.html": [
-"bcac6eafd2c9e7a3",
-"2026-12-05"
+"e1615cdbc0facc35",
+"2026-12-26"
 ],
 "nl/business/quiet-month.html": [
-"7f44683899a6d9e5",
-"2026-12-05"
+"3634e2fb65e70a58",
+"2026-12-26"
 ],
 "nl/business/stock.html": [
-"fba3a0510ccbb6f6",
-"2026-12-05"
+"90dea80f858f0563",
+"2026-12-26"
 ],
 "nl/business/subscriptions.html": [
-"177afd8784550140",
-"2026-12-05"
+"805e00beca697a14",
+"2026-12-26"
 ],
 "nl/business/time.html": [
-"aea56fecb803781b",
-"2026-12-05"
+"a5f96eccd9250205",
+"2026-12-26"
 ],
 "nl/business/tools.html": [
-"5e95ce5fffc28239",
-"2026-12-05"
+"377eeb67a11206f7",
+"2026-12-26"
 ],
 "nl/business/trips.html": [
-"3abaa23be454baee",
-"2026-12-05"
+"593c26aa07fc66ce",
+"2026-12-26"
 ],
 "nl/business/website-launch-checklist.html": [
-"d71bff28990b5e9b",
-"2026-12-05"
+"6d3845dfada90022",
+"2026-12-26"
 ],
 "nl/claude-key.html": [
 "f1472e77319eef31",
 "2026-12-05"
 ],
 "nl/close-the-year.html": [
-"f4101346a4e97ae5",
-"2026-11-16"
+"3c3356cdcc766617",
+"2026-12-26"
+],
+"nl/films/busy-3.0.html": [
+"b19c5596bcbb2f43",
+"2026-12-26"
+],
+"nl/films/busy-business-3.0.html": [
+"e8ab38d5a2806c49",
+"2026-12-26"
 ],
 "nl/films/busy-business.html": [
-"1ee1e07268336c25",
-"2026-12-05"
+"1894e91997366f35",
+"2026-12-26"
 ],
 "nl/films/busy-games.html": [
-"230ba605d3d403fa",
-"2026-11-24"
+"236995c099a3d908",
+"2026-12-26"
+],
+"nl/films/busy-growth-3.0.html": [
+"e26036a5d19d549d",
+"2026-12-26"
 ],
 "nl/films/busy-growth.html": [
-"ecc92a2ab041d391",
-"2026-12-05"
+"660632197f27f02f",
+"2026-12-26"
+],
+"nl/films/busy-home-3.0.html": [
+"7c994394e1aa3daf",
+"2026-12-26"
 ],
 "nl/films/busy-home.html": [
-"48918012fcacc785",
-"2026-12-05"
+"3802da24d0cb09c3",
+"2026-12-26"
+],
+"nl/films/busy-kitchen-3.0.html": [
+"07ca16f68f3f5131",
+"2026-12-26"
 ],
 "nl/films/busy-kitchen.html": [
-"511327d38c94d332",
-"2026-12-05"
+"cad17491c8c6107b",
+"2026-12-26"
+],
+"nl/films/busy-rentals-3.0.html": [
+"6e81c3d01b606930",
+"2026-12-26"
 ],
 "nl/films/busy-rentals.html": [
-"c54411eed34865a3",
-"2026-12-05"
+"0f8f12cff0d41bc2",
+"2026-12-26"
 ],
 "nl/films/busy-street-3d.html": [
 "43540603a6e09877",
 "2026-11-30"
 ],
 "nl/films/index.html": [
-"153a8d8e7a55a313",
-"2026-11-24"
+"71e0a0e715bb2afc",
+"2026-12-26"
 ],
 "nl/films/tucks-errand.html": [
 "3603335e3d8f452b",
 "2026-12-01"
 ],
 "nl/games/busy-street-3d.html": [
-"154f282b3ba488b8",
-"2026-12-01"
+"8dcdf54b190e88c6",
+"2026-12-26"
 ],
 "nl/games/characters.html": [
-"7f00109a737ef2a1",
-"2026-11-30"
+"6aab6f993d6a650b",
+"2026-12-26"
 ],
 "nl/games/duo.html": [
-"9a9f9f277489d039",
-"2026-12-04"
+"ef7d5fd13bfc4b04",
+"2026-12-26"
 ],
 "nl/games/how-to-solve-6x6-sudoku.html": [
-"d3f7c0b19347a66a",
-"2026-12-04"
+"ac17aa13b9bfb99e",
+"2026-12-26"
 ],
 "nl/games/how-to-solve-path-puzzles.html": [
-"ee70fa2997fc84e2",
-"2026-12-04"
+"e29824fbaf0ace98",
+"2026-12-26"
 ],
 "nl/games/how-to-solve-star-battle.html": [
-"7a96cc37c79fb56c",
-"2026-12-04"
+"8381ee555740361e",
+"2026-12-26"
 ],
 "nl/games/how-to-solve-takuzu.html": [
-"2583b41f7481b9b4",
-"2026-12-04"
+"b152a0abd2230300",
+"2026-12-26"
 ],
 "nl/games/index.html": [
-"71b1b0b6aa8e928e",
-"2026-12-01"
+"a79773a30b8950aa",
+"2026-12-26"
 ],
 "nl/games/six.html": [
-"f4ed0c44bd1aee2b",
-"2026-12-04"
+"1c8298b890f270d8",
+"2026-12-26"
 ],
 "nl/games/stars.html": [
-"a6e2d2646a63e3a3",
-"2026-12-04"
+"b94be42327d8ecc7",
+"2026-12-26"
 ],
 "nl/games/the-wrong-year.html": [
-"59f7d19031b99114",
-"2026-12-01"
+"7d4d41bb307b551a",
+"2026-12-26"
 ],
 "nl/games/trail.html": [
-"5ff39e2323693cec",
-"2026-12-04"
+"6be246c03baab3c9",
+"2026-12-26"
 ],
 "nl/games/tucks-errand.html": [
-"cf86023daea7bc81",
-"2026-12-04"
+"952b6b6f1fac33a2",
+"2026-12-26"
 ],
 "nl/games/worlds.html": [
-"e0296be56ba38f46",
-"2026-12-01"
+"6e41e06afa364190",
+"2026-12-26"
 ],
 "nl/growth/contacts.html": [
-"44c92879c27ac3c5",
-"2026-12-05"
+"499b96a779137b1b",
+"2026-12-26"
 ],
 "nl/growth/cv.html": [
-"1f716006c9acadc5",
-"2026-12-05"
+"d222098129466b95",
+"2026-12-26"
 ],
 "nl/growth/index.html": [
-"3ac3fbc3a069fa67",
-"2026-12-05"
+"418f66cd01386de8",
+"2026-12-26"
 ],
 "nl/growth/interview-questions.html": [
-"bccb91657653bc15",
-"2026-12-05"
+"45dd10230fc85917",
+"2026-12-26"
 ],
 "nl/growth/ivy.html": [
-"552d0d147ab63161",
-"2026-12-05"
+"b2db6ceb1a7d7560",
+"2026-12-26"
 ],
 "nl/growth/jobs.html": [
-"bb4e05c06607b5ff",
-"2026-12-05"
+"759cc12e270f1268",
+"2026-12-26"
 ],
 "nl/growth/learning.html": [
-"e056f8b276414ba9",
-"2026-12-05"
+"cfc05ffd245ebffc",
+"2026-12-26"
 ],
 "nl/growth/library.html": [
-"f82bd27eb6f3eb37",
-"2026-12-05"
+"207b75ac0ad2fefc",
+"2026-12-26"
 ],
 "nl/growth/review.html": [
-"11e5b07a0d9b5ae0",
-"2026-12-05"
+"88992b80e195cc89",
+"2026-12-26"
 ],
 "nl/growth/skills.html": [
-"a659c3cad67c9795",
-"2026-12-05"
+"ea584acf32d37a43",
+"2026-12-26"
 ],
 "nl/growth/stories.html": [
-"372036702e722fea",
-"2026-12-05"
+"af75e3827df91ece",
+"2026-12-26"
 ],
 "nl/growth/wins.html": [
-"a4b7852ccd0dd246",
-"2026-12-05"
+"3d8016bd74b28e1e",
+"2026-12-26"
 ],
 "nl/growth/your-review.html": [
-"8d4d035afb4f4068",
-"2026-12-05"
+"71097ff1729165bb",
+"2026-12-26"
 ],
 "nl/home/binder.html": [
-"2cc7c31260290f6d",
-"2026-12-05"
+"6a55f1491649b444",
+"2026-12-26"
 ],
 "nl/home/change-of-address-letter.html": [
-"290d8de6ed9fe99c",
-"2026-12-05"
+"d106a0e81016a0c0",
+"2026-12-26"
 ],
 "nl/home/complaint-letter.html": [
-"5e0ca3a8095291a1",
-"2026-12-05"
+"6a3e7b9734d848be",
+"2026-12-26"
 ],
 "nl/home/contracts.html": [
-"ce1f10854ed1bbeb",
-"2026-12-05"
+"3889886a86ffd17a",
+"2026-12-26"
 ],
 "nl/home/costs.html": [
-"3b7f7b5f702ce4c2",
-"2026-12-05"
+"1c4b449392403c1c",
+"2026-12-26"
 ],
 "nl/home/emergency-binder-checklist.html": [
-"2dd16ec6ec14b841",
-"2026-12-05"
+"9fcdd56f884a1e55",
+"2026-12-26"
 ],
 "nl/home/faulty-product-letter.html": [
-"539d617213562a93",
-"2026-12-05"
+"c6fa1d599f528436",
+"2026-12-26"
 ],
 "nl/home/home-maintenance-checklist.html": [
-"9c9d08d6a2a03d81",
-"2026-12-05"
+"34aaaca1a82e011a",
+"2026-12-26"
 ],
 "nl/home/index.html": [
-"e92d1c42954b663a",
-"2026-12-05"
+"9161408734e6903a",
+"2026-12-26"
 ],
 "nl/home/insurance-claim-letter.html": [
-"a2aa0825e44f8d88",
-"2026-12-05"
+"4fb6885e6b95c8c0",
+"2026-12-26"
 ],
 "nl/home/inventory.html": [
-"f27c2f192ed060d9",
-"2026-12-05"
+"27b3b0c392f0a1eb",
+"2026-12-26"
 ],
 "nl/home/juno.html": [
-"9458fab4cfccf641",
-"2026-12-05"
+"c74b2854332dd9cb",
+"2026-12-26"
 ],
 "nl/home/letter-to-cancel-a-contract.html": [
-"a446da7984b20251",
-"2026-12-05"
+"d3d9d5dbf243e894",
+"2026-12-26"
 ],
 "nl/home/letters.html": [
-"98beed29b76a14c5",
-"2026-12-05"
+"8f98fe407be1dab1",
+"2026-12-26"
 ],
 "nl/home/moving.html": [
-"35333c570aafb577",
-"2026-12-05"
+"1d4f4c5e0f7c74c0",
+"2026-12-26"
 ],
 "nl/home/objection-letter.html": [
-"7fec2dc93e506eae",
-"2026-12-05"
+"4b97e76149b17027",
+"2026-12-26"
 ],
 "nl/home/papers.html": [
-"f66d89a7390537cc",
-"2026-12-05"
+"c62ef31329eece39",
+"2026-12-26"
 ],
 "nl/home/personal-data-request-letter.html": [
-"4e5a521c849bdf6e",
-"2026-12-05"
+"40e272cd5b47e350",
+"2026-12-26"
 ],
 "nl/home/upkeep.html": [
-"91de2249f1674512",
-"2026-12-05"
+"6541ce1c7dddf7e7",
+"2026-12-26"
 ],
 "nl/home/who-to-tell-when-you-move.html": [
-"72ce691b40942616",
-"2026-12-05"
+"7c2b0ae1f360eb1c",
+"2026-12-26"
 ],
 "nl/index.html": [
-"e7c5348b6ae18890",
-"2026-12-05"
+"a885031f7b19e169",
+"2026-12-26"
 ],
 "nl/kitchen/british-food.html": [
-"fc16dff9031fc0b6",
-"2026-12-05"
+"7f7d2f245a868079",
+"2026-12-26"
 ],
 "nl/kitchen/christmas-food.html": [
-"3501a4407b053b59",
-"2026-12-05"
+"2cc8e0ff3c8ca5b0",
+"2026-12-26"
 ],
 "nl/kitchen/dutch-food.html": [
-"18bef39f5fc67ce8",
-"2026-12-05"
+"1ad482e5543e5975",
+"2026-12-26"
 ],
 "nl/kitchen/food-calendar.html": [
-"4d11044d05169e63",
-"2026-12-05"
+"509313944d129315",
+"2026-12-26"
 ],
 "nl/kitchen/german-food.html": [
-"f694f125dcc977b0",
-"2026-12-05"
+"834fde6d1fdbd944",
+"2026-12-26"
 ],
 "nl/kitchen/index.html": [
-"186b5204d3bb5714",
-"2026-12-05"
+"9266197b7fb51b93",
+"2026-12-26"
 ],
 "nl/kitchen/italian-food.html": [
-"a1e31fd8b06d2b09",
-"2026-12-05"
+"250f7eb50686d32c",
+"2026-12-26"
 ],
 "nl/kitchen/portuguese-food.html": [
-"09cd9d7074cfba78",
-"2026-12-05"
+"025ccc6c94050aa5",
+"2026-12-26"
 ],
 "nl/kitchen/sal.html": [
-"f89de2adaa3b0242",
-"2026-12-05"
+"1ee102b000a9f5ec",
+"2026-12-26"
 ],
 "nl/kitchen/spanish-food.html": [
-"f713708bdb3e1b45",
-"2026-12-05"
+"d23790becc43079a",
+"2026-12-26"
 ],
 "nl/kitchen/what-to-cook.html": [
-"48f3b121ba48ff87",
-"2026-12-05"
+"333df46d0e172048",
+"2026-12-26"
 ],
 "nl/press.html": [
-"c2dcad011037f8d6",
-"2026-12-05"
+"ab2ebbb0f705948c",
+"2026-12-26"
 ],
 "nl/pricing.html": [
-"2ea97d69ac41377a",
-"2026-12-05"
+"4009673e2eb3ab69",
+"2026-12-26"
 ],
 "nl/privacy.html": [
-"f9f129ce4ea74d3a",
-"2026-12-05"
+"b1313de05ee09a7a",
+"2026-12-26"
 ],
 "nl/rentals/certificate-letter-for-tenants.html": [
-"ab8eeb2e74945cb2",
-"2026-12-05"
+"f753772f3a342a65",
+"2026-12-26"
 ],
 "nl/rentals/deposit-return-letter.html": [
-"adac20de13d2d39e",
-"2026-12-05"
+"aa5b4ec79bfd932f",
+"2026-12-26"
 ],
 "nl/rentals/homes.html": [
-"498f18c39ed1ff28",
-"2026-12-05"
+"2d00a1e950c651a6",
+"2026-12-26"
 ],
 "nl/rentals/index.html": [
-"0600322d48e6d279",
-"2026-12-05"
+"c88b194230e9772e",
+"2026-12-26"
 ],
 "nl/rentals/landlord-rules-england.html": [
-"5aaa73085d6366ea",
-"2026-12-05"
+"fd1e66068cfda7cf",
+"2026-12-26"
 ],
 "nl/rentals/landlord-rules-germany.html": [
-"e5cae3a136643c8e",
-"2026-12-05"
+"ed6c479951d862a0",
+"2026-12-26"
 ],
 "nl/rentals/landlord-rules-netherlands.html": [
-"e42c516eb87e3669",
-"2026-12-05"
+"0e977c6650c74144",
+"2026-12-26"
 ],
 "nl/rentals/landlord-visit-letter.html": [
-"52f19bd58e1690ec",
-"2026-12-05"
+"3e57d99395e3863c",
+"2026-12-26"
 ],
 "nl/rentals/rent.html": [
-"9c149cdd588de88a",
-"2026-12-05"
+"7b348d416c4b798d",
+"2026-12-26"
 ],
 "nl/rentals/rentcosts.html": [
-"8ea6496e642e2c14",
-"2026-12-05"
+"e1a1ea33f186633f",
+"2026-12-26"
 ],
 "nl/rentals/rentletters.html": [
-"8164a35bd59530f8",
-"2026-12-05"
+"23cd7db518d12e83",
+"2026-12-26"
 ],
 "nl/rentals/repair-update-letter.html": [
-"a4cf13ea346f6cfd",
-"2026-12-05"
+"4383951291885c5a",
+"2026-12-26"
 ],
 "nl/rentals/welcome-letter-for-tenants.html": [
-"6939012eb2fab8c7",
-"2026-12-05"
+"894babbc1c3145f2",
+"2026-12-26"
 ],
 "nl/rentals/wren.html": [
-"0d0ef652a51dfc8c",
-"2026-12-05"
+"7a57d52976c4ca23",
+"2026-12-26"
 ],
 "nl/terms.html": [
 "4546fc3fc5957cba",
 "2026-12-05"
 ],
 "nl/updates.html": [
-"f3e5edfd2b50e27a",
-"2026-12-06"
+"d0ca62e0bdc0aaf9",
+"2026-12-26"
 ],
 "press.html": [
-"9507da877fdd4dcb",
-"2026-12-05"
+"b2ae081693554f5c",
+"2026-12-26"
 ],
 "pricing.html": [
-"833a36140adc6100",
-"2026-12-05"
+"95f535009d15e578",
+"2026-12-26"
 ],
 "privacy.html": [
-"2eddf5ae935e1c61",
-"2026-12-05"
+"cf13cd6f34a3776f",
+"2026-12-26"
 ],
 "pt-br/about.html": [
-"3fa89be58311239a",
-"2026-12-05"
+"7131ee9e6ad0df7c",
+"2026-12-26"
 ],
 "pt-br/business/board.html": [
-"a779b2cd4e644389",
-"2026-12-05"
+"4ec7ad6888deb54a",
+"2026-12-26"
 ],
 "pt-br/business/brand.html": [
-"f4bd5cfa9f171e1e",
-"2026-12-05"
+"8018d4a635c9fb27",
+"2026-12-26"
 ],
 "pt-br/business/clients.html": [
-"14193723d8b3db6a",
-"2026-12-05"
+"0d0d6cf205241aa8",
+"2026-12-26"
 ],
 "pt-br/business/docs.html": [
-"fc794b6d6eca2149",
-"2026-12-05"
+"7deb940df78adecb",
+"2026-12-26"
 ],
 "pt-br/business/download.html": [
-"8a9e58687e0f245c",
-"2026-12-05"
+"c6705aeb64ea48f8",
+"2026-12-26"
 ],
 "pt-br/business/event-planning-checklist.html": [
-"ef798e0ebbe9955a",
-"2026-12-05"
+"286028ef92d45b21",
+"2026-12-26"
 ],
 "pt-br/business/expenses.html": [
-"445707c7b7cab80b",
-"2026-12-05"
+"30918151bd9395f4",
+"2026-12-26"
 ],
 "pt-br/business/index.html": [
-"75d0c2176843d430",
-"2026-12-05"
+"2a8a8af1f3dbce6e",
+"2026-12-26"
 ],
 "pt-br/business/invoices.html": [
-"b6320b05390bc152",
-"2026-12-05"
+"3970f95d0919cd2d",
+"2026-12-26"
 ],
 "pt-br/business/marketing.html": [
-"b42ba056a6a946db",
-"2026-12-05"
+"885ee6fb5c01e744",
+"2026-12-26"
 ],
 "pt-br/business/money.html": [
-"204fcf3aa8b06321",
-"2026-12-05"
+"36ee3e2bd496d05f",
+"2026-12-26"
 ],
 "pt-br/business/olaf.html": [
-"5a7a9564d548c555",
-"2026-12-05"
+"a321ad781884af37",
+"2026-12-26"
 ],
 "pt-br/business/payment-reminder-emails.html": [
-"6f679bec501d1cda",
-"2026-12-05"
+"5de7ab13e8ed4cd7",
+"2026-12-26"
 ],
 "pt-br/business/product-launch-checklist.html": [
-"937008c78c901de5",
-"2026-12-05"
+"9d29f47abceba2af",
+"2026-12-26"
 ],
 "pt-br/business/projects.html": [
-"e9f2e39c9d370a46",
-"2026-12-05"
+"cb0e48fe708190e7",
+"2026-12-26"
 ],
 "pt-br/business/quiet-month.html": [
-"e8ee058e43a2e046",
-"2026-12-05"
+"62a462ed04cf74f2",
+"2026-12-26"
 ],
 "pt-br/business/stock.html": [
-"793f3364c6f1a8df",
-"2026-12-05"
+"2a86146c3f5f5b72",
+"2026-12-26"
 ],
 "pt-br/business/subscriptions.html": [
-"26c079d14e3835b2",
-"2026-12-05"
+"f8857282c3a840bb",
+"2026-12-26"
 ],
 "pt-br/business/time.html": [
-"47ca5cca1e99c18d",
-"2026-12-05"
+"a5075d24443937fc",
+"2026-12-26"
 ],
 "pt-br/business/tools.html": [
-"1e950de3703b2491",
-"2026-12-05"
+"91ae2dbc4827df04",
+"2026-12-26"
 ],
 "pt-br/business/trips.html": [
-"69a175fd55e287c3",
-"2026-12-05"
+"f5ae1553187307e4",
+"2026-12-26"
 ],
 "pt-br/business/website-launch-checklist.html": [
-"7081f96c5ac50cad",
-"2026-12-05"
+"040a070968b810f6",
+"2026-12-26"
 ],
 "pt-br/claude-key.html": [
 "6273657a0109f797",
 "2026-12-05"
 ],
 "pt-br/close-the-year.html": [
-"6f77289cd6b90dd1",
-"2026-11-16"
+"04dbfe371a881815",
+"2026-12-26"
+],
+"pt-br/films/busy-3.0.html": [
+"7496df13a111498f",
+"2026-12-26"
+],
+"pt-br/films/busy-business-3.0.html": [
+"270c54d001218d56",
+"2026-12-26"
 ],
 "pt-br/films/busy-business.html": [
-"11053ac1819281ff",
-"2026-12-05"
+"3d1038bf37e17511",
+"2026-12-26"
 ],
 "pt-br/films/busy-games.html": [
-"c7a699c37483cb86",
-"2026-11-24"
+"77b6a902f6ed6558",
+"2026-12-26"
+],
+"pt-br/films/busy-growth-3.0.html": [
+"bc60ebe5aed4ac1f",
+"2026-12-26"
 ],
 "pt-br/films/busy-growth.html": [
-"b3c547e322bd5587",
-"2026-12-05"
+"ad68107a69cd4718",
+"2026-12-26"
+],
+"pt-br/films/busy-home-3.0.html": [
+"b3024743b67a5339",
+"2026-12-26"
 ],
 "pt-br/films/busy-home.html": [
-"73707c1c8f22b3df",
-"2026-12-05"
+"11e58573a6760132",
+"2026-12-26"
+],
+"pt-br/films/busy-kitchen-3.0.html": [
+"504a63af74ad8dd9",
+"2026-12-26"
 ],
 "pt-br/films/busy-kitchen.html": [
-"af90c9d583a24e44",
-"2026-12-05"
+"bcf50970ebad5fe4",
+"2026-12-26"
+],
+"pt-br/films/busy-rentals-3.0.html": [
+"04f672ce3acaf551",
+"2026-12-26"
 ],
 "pt-br/films/busy-rentals.html": [
-"bc1a1e9db88ee0f9",
-"2026-12-05"
+"260bcd113725a939",
+"2026-12-26"
 ],
 "pt-br/films/busy-street-3d.html": [
 "4c0b868c1b26a978",
 "2026-11-30"
 ],
 "pt-br/films/index.html": [
-"f5f5e62a67572284",
-"2026-11-24"
+"55a4a151bfc9d816",
+"2026-12-26"
 ],
 "pt-br/films/tucks-errand.html": [
 "6d95a482584e1cb2",
 "2026-12-01"
 ],
 "pt-br/games/busy-street-3d.html": [
-"cd6f1f38d44fd13f",
-"2026-12-01"
+"9e9be3ff8fca07a8",
+"2026-12-26"
 ],
 "pt-br/games/characters.html": [
-"69ce3b77903a9d6c",
-"2026-11-30"
+"fa5e47948f4b1e52",
+"2026-12-26"
 ],
 "pt-br/games/duo.html": [
-"0c7f82cf653e60bc",
-"2026-12-04"
+"f4dc2b81aed7bd9f",
+"2026-12-26"
 ],
 "pt-br/games/how-to-solve-6x6-sudoku.html": [
-"f21af34947f6bb0c",
-"2026-12-04"
+"4e8b303352a66560",
+"2026-12-26"
 ],
 "pt-br/games/how-to-solve-path-puzzles.html": [
-"7255d5e0ed230dd4",
-"2026-12-04"
+"95c844713358228e",
+"2026-12-26"
 ],
 "pt-br/games/how-to-solve-star-battle.html": [
-"3dcffd9dfc4d6b1c",
-"2026-12-04"
+"af4f8dde7617f8b4",
+"2026-12-26"
 ],
 "pt-br/games/how-to-solve-takuzu.html": [
-"e53f60e05b084941",
-"2026-12-04"
+"a5f1884f1d517b03",
+"2026-12-26"
 ],
 "pt-br/games/index.html": [
-"36a1f8c1fdfe40ac",
-"2026-12-01"
+"82539e44cc06d585",
+"2026-12-26"
 ],
 "pt-br/games/six.html": [
-"83797324f5b0c4b8",
-"2026-12-04"
+"26cbdf8800d76c2a",
+"2026-12-26"
 ],
 "pt-br/games/stars.html": [
-"bd38121b23bacc25",
-"2026-12-04"
+"0da2ac2d951c69d0",
+"2026-12-26"
 ],
 "pt-br/games/the-wrong-year.html": [
-"cd523ae38dfdb415",
-"2026-12-01"
+"31919181c6177bfa",
+"2026-12-26"
 ],
 "pt-br/games/trail.html": [
-"b9e6490081bd106b",
-"2026-12-04"
+"7bb776976be0e006",
+"2026-12-26"
 ],
 "pt-br/games/tucks-errand.html": [
-"365ac9532d8cfa47",
-"2026-12-04"
+"4684de81f2786883",
+"2026-12-26"
 ],
 "pt-br/games/worlds.html": [
-"f026dac1d1fbfd01",
-"2026-12-01"
+"e9d5132060c70c0c",
+"2026-12-26"
 ],
 "pt-br/growth/contacts.html": [
-"1aabc66fb64f8f08",
-"2026-12-05"
+"9a8b63c4b2ae0fe4",
+"2026-12-26"
 ],
 "pt-br/growth/cv.html": [
-"f6aa9b0f16eb6a07",
-"2026-12-05"
+"27f857e850e99799",
+"2026-12-26"
 ],
 "pt-br/growth/index.html": [
-"38215d6dda080e9a",
-"2026-12-05"
+"7519eb657bb6e462",
+"2026-12-26"
 ],
 "pt-br/growth/interview-questions.html": [
-"3796a9abdcb78e0d",
-"2026-12-05"
+"0cf3d8b0563ad254",
+"2026-12-26"
 ],
 "pt-br/growth/ivy.html": [
-"ce0d4588719aa88a",
-"2026-12-05"
+"d965155d37ec28ba",
+"2026-12-26"
 ],
 "pt-br/growth/jobs.html": [
-"8368a9954257ae4d",
-"2026-12-05"
+"3cbc6c36bc51be67",
+"2026-12-26"
 ],
 "pt-br/growth/learning.html": [
-"96e3e27bbc426b08",
-"2026-12-05"
+"0e9ec50868f875df",
+"2026-12-26"
 ],
 "pt-br/growth/library.html": [
-"ff84ec132e603dd0",
-"2026-12-05"
+"ed88f36f80c19dc7",
+"2026-12-26"
 ],
 "pt-br/growth/review.html": [
-"227dc2a10ec40393",
-"2026-12-05"
+"e12a4d3d8713c8c7",
+"2026-12-26"
 ],
 "pt-br/growth/skills.html": [
-"a6550cdb1ace171c",
-"2026-12-05"
+"d289afade43c7bbb",
+"2026-12-26"
 ],
 "pt-br/growth/stories.html": [
-"7e4950b2da33d9c7",
-"2026-12-05"
+"a2a4bd2e1eec5d9b",
+"2026-12-26"
 ],
 "pt-br/growth/wins.html": [
-"8cee3c4dd7e29819",
-"2026-12-05"
+"8d245901e179e126",
+"2026-12-26"
 ],
 "pt-br/growth/your-review.html": [
-"a51954546499123c",
-"2026-12-05"
+"8b9ab44c0cf6504d",
+"2026-12-26"
 ],
 "pt-br/home/binder.html": [
-"50354e7d77e70d8d",
-"2026-12-05"
+"f9db4f61b58309ce",
+"2026-12-26"
 ],
 "pt-br/home/change-of-address-letter.html": [
-"e10388507331ed18",
-"2026-12-05"
+"2a004fb535f514c8",
+"2026-12-26"
 ],
 "pt-br/home/complaint-letter.html": [
-"f351554e5397cb6f",
-"2026-12-05"
+"e49f0bc53814acfb",
+"2026-12-26"
 ],
 "pt-br/home/contracts.html": [
-"84bc3f93026611c5",
-"2026-12-05"
+"0243dd0b27803f32",
+"2026-12-26"
 ],
 "pt-br/home/costs.html": [
-"4581f2db9d5d609d",
-"2026-12-05"
+"6fd1228b78903aa7",
+"2026-12-26"
 ],
 "pt-br/home/emergency-binder-checklist.html": [
-"802c9a707e047cf1",
-"2026-12-05"
+"5630a082d2f52f67",
+"2026-12-26"
 ],
 "pt-br/home/faulty-product-letter.html": [
-"ccb9c88569039653",
-"2026-12-05"
+"1d2550a056a275a1",
+"2026-12-26"
 ],
 "pt-br/home/home-maintenance-checklist.html": [
-"29b3c451061ee33e",
-"2026-12-05"
+"04d65efd713fac7b",
+"2026-12-26"
 ],
 "pt-br/home/index.html": [
-"91ecc77fbea1a092",
-"2026-12-05"
+"c72d855a6e2a78df",
+"2026-12-26"
 ],
 "pt-br/home/insurance-claim-letter.html": [
-"fbd6f94c83edee96",
-"2026-12-05"
+"745e0e99e75024f8",
+"2026-12-26"
 ],
 "pt-br/home/inventory.html": [
-"6327ef7d05ed628b",
-"2026-12-05"
+"74007e0209aac4ff",
+"2026-12-26"
 ],
 "pt-br/home/juno.html": [
-"3ae0d892160b46b5",
-"2026-12-05"
+"c96fe28d2f203db6",
+"2026-12-26"
 ],
 "pt-br/home/letter-to-cancel-a-contract.html": [
-"aedd91921add94d3",
-"2026-12-05"
+"003493d583683758",
+"2026-12-26"
 ],
 "pt-br/home/letters.html": [
-"2dc6243d9380e062",
-"2026-12-05"
+"8fed0aa2b3814a6c",
+"2026-12-26"
 ],
 "pt-br/home/moving.html": [
-"cdcc3921bd60bb6d",
-"2026-12-05"
+"7409f09ea91b4d1d",
+"2026-12-26"
 ],
 "pt-br/home/objection-letter.html": [
-"edf165c01fbe637a",
-"2026-12-05"
+"7ba2d1951a025a01",
+"2026-12-26"
 ],
 "pt-br/home/papers.html": [
-"3ee928e46ce446f1",
-"2026-12-05"
+"f06179097b9b7fff",
+"2026-12-26"
 ],
 "pt-br/home/personal-data-request-letter.html": [
-"1a7ad27e777f3232",
-"2026-12-05"
+"c86c61a9cfe0d1c5",
+"2026-12-26"
 ],
 "pt-br/home/upkeep.html": [
-"eff6ab4ba3e058e6",
-"2026-12-05"
+"174002fe600e6fb6",
+"2026-12-26"
 ],
 "pt-br/home/who-to-tell-when-you-move.html": [
-"f16e30fcab8b3b24",
-"2026-12-05"
+"73ae734ebfffb4be",
+"2026-12-26"
 ],
 "pt-br/index.html": [
-"212e354d28088004",
-"2026-12-05"
+"edef7b744c589721",
+"2026-12-26"
 ],
 "pt-br/kitchen/british-food.html": [
-"5a4b043ea6bf1c7e",
-"2026-12-05"
+"6f39e41975971226",
+"2026-12-26"
 ],
 "pt-br/kitchen/christmas-food.html": [
-"2654295c72eb7e6c",
-"2026-12-05"
+"331eb5cb0d10efc7",
+"2026-12-26"
 ],
 "pt-br/kitchen/dutch-food.html": [
-"56e9d289d3baeb11",
-"2026-12-05"
+"b880192796554404",
+"2026-12-26"
 ],
 "pt-br/kitchen/food-calendar.html": [
-"f33f39ccbc014d22",
-"2026-12-05"
+"810870eae5d666c4",
+"2026-12-26"
 ],
 "pt-br/kitchen/german-food.html": [
-"a4bf8ede58ea73fc",
-"2026-12-05"
+"ccea2ec883d1cc64",
+"2026-12-26"
 ],
 "pt-br/kitchen/index.html": [
-"becbed4afba01254",
-"2026-12-05"
+"e6d2cd2274c07a4c",
+"2026-12-26"
 ],
 "pt-br/kitchen/italian-food.html": [
-"ba23891aa1241671",
-"2026-12-05"
+"3bafed94a1c14428",
+"2026-12-26"
 ],
 "pt-br/kitchen/portuguese-food.html": [
-"e3b7c1acdb63c586",
-"2026-12-05"
+"70c9a9f3e827685a",
+"2026-12-26"
 ],
 "pt-br/kitchen/sal.html": [
-"f7e2b9bfa7e9cf1a",
-"2026-12-05"
+"ed43c8159ad619f0",
+"2026-12-26"
 ],
 "pt-br/kitchen/spanish-food.html": [
-"a96d0f5383a8d549",
-"2026-12-05"
+"eb9c44f979cab6cd",
+"2026-12-26"
 ],
 "pt-br/kitchen/what-to-cook.html": [
-"530ec79e438f7ab4",
-"2026-12-05"
+"31b4cb3240914018",
+"2026-12-26"
 ],
 "pt-br/press.html": [
-"8a2eca974478522e",
-"2026-12-05"
+"6d1de0083fe239b9",
+"2026-12-26"
 ],
 "pt-br/pricing.html": [
-"576d59e1b3acba14",
-"2026-12-05"
+"2b5d67a4f5c3db6e",
+"2026-12-26"
 ],
 "pt-br/privacy.html": [
-"ce4ab51add98d39f",
-"2026-12-05"
+"6149f51d44d6ff7f",
+"2026-12-26"
 ],
 "pt-br/rentals/certificate-letter-for-tenants.html": [
-"bd98568a15c038c1",
-"2026-12-05"
+"dc6e980a099d7a81",
+"2026-12-26"
 ],
 "pt-br/rentals/deposit-return-letter.html": [
-"c7132d3595329cea",
-"2026-12-05"
+"b06bbeb990216e3c",
+"2026-12-26"
 ],
 "pt-br/rentals/homes.html": [
-"301bfe8aee8fde47",
-"2026-12-05"
+"1d4a98110796889b",
+"2026-12-26"
 ],
 "pt-br/rentals/index.html": [
-"401dddf7795207a5",
-"2026-12-05"
+"b24d8235919eeea4",
+"2026-12-26"
 ],
 "pt-br/rentals/landlord-rules-england.html": [
-"e3cc2482ed0814ce",
-"2026-12-05"
+"ce51c0d922aff8bc",
+"2026-12-26"
 ],
 "pt-br/rentals/landlord-rules-germany.html": [
-"d89f105f75719cbf",
-"2026-12-05"
+"253cd327272602b9",
+"2026-12-26"
 ],
 "pt-br/rentals/landlord-rules-netherlands.html": [
-"da9c4ae06c076615",
-"2026-12-05"
+"6f50428b5df0023b",
+"2026-12-26"
 ],
 "pt-br/rentals/landlord-visit-letter.html": [
-"c42d519dfc33fb9d",
-"2026-12-05"
+"379d8234a1b40a9a",
+"2026-12-26"
 ],
 "pt-br/rentals/rent.html": [
-"a7efec02d1fa04fa",
-"2026-12-05"
+"4e767d311cf5dbd2",
+"2026-12-26"
 ],
 "pt-br/rentals/rentcosts.html": [
-"5fd4bf4b7631a594",
-"2026-12-05"
+"c2b77cc7960d45dd",
+"2026-12-26"
 ],
 "pt-br/rentals/rentletters.html": [
-"f7621ad48b4c7eae",
-"2026-12-05"
+"ec5620ebb56d69a1",
+"2026-12-26"
 ],
 "pt-br/rentals/repair-update-letter.html": [
-"cd3e2ec848429e4b",
-"2026-12-05"
+"bc50c60e4c6a0de5",
+"2026-12-26"
 ],
 "pt-br/rentals/welcome-letter-for-tenants.html": [
-"a578c7da559428c7",
-"2026-12-05"
+"4608e8e4d7018b9c",
+"2026-12-26"
 ],
 "pt-br/rentals/wren.html": [
-"7cc978724e1fe9e5",
-"2026-12-05"
+"bd0669ea49726aff",
+"2026-12-26"
 ],
 "pt-br/terms.html": [
 "a132b774edd94756",
 "2026-12-05"
 ],
 "pt-br/updates.html": [
-"47c7061ddaf660ef",
-"2026-12-06"
+"73ff9dfdf03f8195",
+"2026-12-26"
 ],
 "rentals/certificate-letter-for-tenants.html": [
-"08d45382537d9a1f",
-"2026-12-05"
+"1aa1d55b95965532",
+"2026-12-26"
 ],
 "rentals/deposit-return-letter.html": [
-"a85558251d1ce867",
-"2026-12-05"
+"234372eae1ccd6c8",
+"2026-12-26"
 ],
 "rentals/homes.html": [
-"199ec87c57795422",
-"2026-12-05"
+"a3fe4d44153272fd",
+"2026-12-26"
 ],
 "rentals/index.html": [
-"e9462db2033d11d0",
-"2026-12-05"
+"35f0dcac80380cc7",
+"2026-12-26"
 ],
 "rentals/landlord-rules-england.html": [
-"63181e88b6b69b08",
-"2026-12-05"
+"1dc23a5890f21968",
+"2026-12-26"
 ],
 "rentals/landlord-rules-germany.html": [
-"fd85d825f6191fd1",
-"2026-12-05"
+"41b91ea4eb7eff09",
+"2026-12-26"
 ],
 "rentals/landlord-rules-netherlands.html": [
-"c0becb528b189cc0",
-"2026-12-05"
+"1178b74ec0c85d10",
+"2026-12-26"
 ],
 "rentals/landlord-visit-letter.html": [
-"2c36412684005568",
-"2026-12-05"
+"9cb5b4039a7668f7",
+"2026-12-26"
 ],
 "rentals/rent.html": [
-"247601e676759f84",
-"2026-12-05"
+"d19d8c0b46ffea7c",
+"2026-12-26"
 ],
 "rentals/rentcosts.html": [
-"ae30ba92d39d7d19",
-"2026-12-05"
+"807f4cf942be8894",
+"2026-12-26"
 ],
 "rentals/rentletters.html": [
-"160f0a9156ce4f8f",
-"2026-12-05"
+"ced0b8c7601fd6b9",
+"2026-12-26"
 ],
 "rentals/repair-update-letter.html": [
-"3b713af322ac19c9",
-"2026-12-05"
+"2f7e0d6eb741cb8c",
+"2026-12-26"
 ],
 "rentals/welcome-letter-for-tenants.html": [
-"814c4718d3b77d77",
-"2026-12-05"
+"9c36ef96d653f385",
+"2026-12-26"
 ],
 "rentals/wren.html": [
-"5de67d53e57050e7",
-"2026-12-05"
+"616bc414f68e054d",
+"2026-12-26"
 ],
 "terms.html": [
 "f2fbf55c8f0388fd",
 "2026-12-05"
 ],
 "updates.html": [
-"c25d3e65202550d0",
-"2026-12-06"
+"d8e0a90e75a86f00",
+"2026-12-26"
 ]
 }

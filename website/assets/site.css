@@ -8,16 +8,7 @@ html { scroll-behavior: smooth; }
 /* clip, never hidden: hidden turns the body into its own scroll box, and the showcase picture
    (position: sticky) then scrolls away instead of following the text. */
 html, body.site { overflow-x: clip; }
-.progress { position: fixed; top: 0; left: 0; height: 5px; width: 100%; z-index: 60; transform-origin: left; transform: scaleX(0); background: linear-gradient(90deg, var(--tomato), var(--sun), var(--mint), var(--sky), var(--grape), var(--pink)); }
 
-/* ---------- nav ---------- */
-.nav { position: sticky; top: 0; z-index: 50; transition: background .3s, border-color .3s; border-bottom: 2px solid transparent; }
-.nav.solid { background: color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter: blur(10px); border-color: var(--border); }
-.nav .wrap { display: flex; align-items: center; gap: 18px; height: 72px; }
-.nav .links { display: flex; gap: 6px; margin-left: auto; }
-.nav .links a { font-weight: 750; text-decoration: none; padding: 8px 12px; border-radius: 99px; }
-.nav .links a:hover { background: color-mix(in srgb, var(--sun) 35%, transparent); }
-@media (max-width: 760px) { .nav .links { display: none; } .nav .btn { margin-left: auto; } }
 
 /* ---------- 2026-11-20: expert pages, one job done, expert strip ---------- */
 /* The one sentence about Claude, under or beside every expert's buy button. */
@@ -250,9 +241,6 @@ html, body.site { overflow-x: clip; }
 .final { text-align: center; padding: 120px 16px; background: var(--sun); border-top: 3px solid var(--border); position: relative; overflow: hidden; color: #1E1B2E; --ink: #1E1B2E; --ink-2: #3c3852; }
 .final h2 { font-size: clamp(2.4rem, 7vw, 5rem); letter-spacing: -.04em; }
 .final .btn { font-size: 1.2rem; padding: 16px 30px; min-height: 62px; margin-top: 30px; background: var(--ink); color: #FFF6E9; }
-.footer { padding: 40px 0 60px; font-size: .92rem; color: var(--ink-2); }
-.footer .wrap { display: flex; gap: 20px; flex-wrap: wrap; align-items: center; }
-.footer a { font-weight: 700; }
 
 /* ---------- ad slots (AdSense on the website only) ---------- */
 .ad-slot { max-width: 970px; margin: 0 auto; padding: 20px 16px; text-align: center; }
@@ -286,13 +274,6 @@ html, body.site { overflow-x: clip; }
 .skip:focus { left: 16px; }
 
 /* ---------- footer sitemap ---------- */
-.footer.sitemap { border-top: 2px solid var(--border); background: var(--surface); padding: 50px 0 60px; margin-top: 0; }
-.footer.sitemap .wrap { display: grid; grid-template-columns: 1.2fr 2fr 1fr; gap: 30px; align-items: start; }
-@media (max-width: 760px) { .footer.sitemap .wrap { grid-template-columns: 1fr; } }
-.footer.sitemap ul { list-style: none; padding: 0; margin: 10px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 6px 14px; }
-.footer.sitemap a { text-decoration: none; font-weight: 650; }
-.footer.sitemap a:hover { text-decoration: underline; }
-.footer.sitemap p { margin-top: 10px; font-size: .9rem; }
 
 /* ---------- product pages ---------- */
 .tool-hero { position: relative; overflow: hidden; padding: 40px 0 70px; }
@@ -442,9 +423,6 @@ a.tool-card .more { display: inline-block; margin-top: 8px; font-weight: 800; co
 .get-olaf p { color: var(--ink-2); margin-top: 8px; }
 @media (max-width: 640px) { .get-olaf { flex-direction: column; } }
 
-/* Dark mode: softer hero colours, so the headline stays the loudest thing. */
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .hero { --blob-o: .3; } }
-:root[data-theme="dark"] .hero { --blob-o: .3; }
 /* The detailed comparison folds away on phones; it is always open on wider screens. */
 .cmp-details > summary { display: none; }
 @media (max-width: 700px) {
@@ -531,12 +509,10 @@ a.tool-card .more { display: inline-block; margin-top: 8px; font-weight: 800; co
 .expert > span { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
 .expert b { font-size: 1.2rem; }
 .suite-kicker { font-weight: 800; margin-bottom: 6px; }
-.ivy-card { display: flex; gap: 22px; align-items: flex-start; padding: 26px; background: #12261E; color: #F2FFF7; }
+.ivy-card { display: flex; gap: 22px; align-items: flex-start; padding: 26px; background: #fff; color: var(--ink); }
 .ivy-card img { flex: none; }
-.ivy-card .kicker { color: #8EE3B5; }
 .ivy-card .get-list li, .ivy-card p { color: inherit; }
 .ivy-card a:not(.btn) { color: inherit; text-decoration: underline; }
-.ivy-card.juno-card { background: #2A1611; color: #FFF3EC; }
 .juno-card .kicker { color: #FFB899; }
 @media (max-width: 600px) { .expert, .ivy-card { flex-direction: column; } }
 
@@ -753,7 +729,6 @@ picture { display: contents; }
 /* Wren, Busy Rentals' property manager: sky blue, like her key. */
 .expert-chip.wren { background: #4DA3FF; }
 .expert.wren { background: #101C2B; }
-.ivy-card.wren-card { background: #101C2B; color: #EEF6FF; }
 .wren-card .kicker { color: #9CCBFF; }
 
 /* On a phone, a long button in a page's opening (a price, a longer language) wraps instead of widening the column. */
@@ -770,31 +745,12 @@ picture { display: contents; }
 /* ---------- 2026-11-20: menu, pricing cards, download panel ---------- */
 /* The top bar on one line: links never break inside, and sit a little closer. Where they no longer fit, they fold
    into the menu (a <details> in the bar, so it opens without scripts). */
-.nav .wrap { gap: 14px; }
-.nav .links { gap: 0; }
-.nav .links a, .nav .menu-links a { white-space: nowrap; }
-.nav .links a { padding: 8px 9px; }
-html[lang="de"] .nav .links a { padding-inline: 7px; font-size: .95rem; }  /* German has the longest words in the bar */
-.nav .menu { display: none; }
-.nav .menu > summary { list-style: none; display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 8px 14px; font-weight: 800; font-size: .95rem; border: 2px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--ink); box-shadow: var(--shadow-sm); cursor: pointer; user-select: none; }
-.nav .menu > summary::-webkit-details-marker { display: none; }
-.nav .menu > summary:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
-.nav .menu-icon::before { content: "☰"; }
-.nav .menu[open] .menu-icon::before { content: "✕"; }
-.nav .menu[open] > summary { background: var(--sun); color: #1E1B2E; }
-.nav .menu-links { position: absolute; left: 0; right: 0; top: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 14px 16px 18px; max-height: calc(100vh - 72px); max-height: calc(100dvh - 72px); overflow: auto; background: var(--bg); border-block: 2px solid var(--border); box-shadow: 0 16px 30px rgba(0, 0, 0, .28); }
-.nav .menu-links a { display: flex; align-items: center; min-height: 48px; padding: 10px 14px; font-weight: 800; text-decoration: none; color: var(--ink); border: 2px solid var(--border); border-radius: 14px; background: var(--surface); }
-.nav .menu-links a:hover, .nav .menu-links a:focus-visible { background: color-mix(in srgb, var(--sun) 35%, var(--surface)); }
-.nav:has(.menu[open]) { background: var(--bg); border-color: var(--border); }
 @media (max-width: 1180px) {
   .nav .links { display: none; }
   .nav .wrap { gap: 10px; }
   .nav .wrap > .btn { margin-left: auto; min-width: 0; flex-shrink: 1; overflow: hidden; text-overflow: ellipsis; }
   .nav .menu { display: block; flex: none; }
 }
-@media (min-width: 620px) and (max-width: 1180px) { .nav .menu-links { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-@media (max-width: 430px) { .nav .menu-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } .nav .menu > summary { padding: 8px 12px; } }
-@media (max-width: 400px) { .nav .wrap > .btn { padding: 9px 12px; font-size: .88rem; } }
 
 /* The homepage on a phone: a short picture of the street, then the headline, the offer and both buttons, all on
    the first screen. The street stays: tap a building in the picture, or walk on with the buttons under the card. */
@@ -822,7 +778,6 @@ small.claude-line { display: block; font-size: .82rem; line-height: 1.35; color:
 .film-note { margin-top: 16px !important; }
 @media (min-width: 901px) { .film-card .claude-line.in-film { display: none; } }
 @media (max-width: 900px) { .film-note { display: none; } }
-.footer.sitemap .foot-claude { grid-column: 1 / -1; margin: 0; font-size: .82rem; font-weight: 650; color: var(--ink-3); }
 .claude-line.in-card { display: none; }
 .offer-note { max-width: 1040px; margin: 12px auto 0; display: flex; flex-wrap: wrap; gap: 4px 18px; justify-content: flex-end; text-align: right; }
 .offer-note small { font-size: .82rem; color: var(--ink-3); font-weight: 650; }
@@ -931,12 +886,6 @@ html[data-os="windows"] a[href*="/releases/latest/download/"][href$=".exe"] { or
 @media (min-width:760px){.worlds .world{grid-template-columns:400px minmax(0,1fr);align-items:center}}
 .worlds .world h3{margin:0 0 4px}.worlds .world p{margin:6px 0;color:var(--ink-2);line-height:1.55}
 ol.facts.steps{list-style:decimal;padding-left:22px}
-/* the consent banner (site_extras.py): small, at the bottom corner */
-.consent{position:fixed;left:16px;right:16px;bottom:16px;z-index:60;max-width:460px;margin-left:auto;background:var(--surface);color:var(--ink);border:2px solid var(--border);border-radius:var(--r,18px);padding:16px 18px;box-shadow:var(--shadow)}
-.consent[hidden]{display:none}
-.consent p{margin:0 0 8px;color:var(--ink-2);font-size:.95rem;line-height:1.5}
-.consent .consent-title{color:var(--ink);font-weight:800;font-size:1rem}
-.consent-buttons{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:6px}
 .linklike{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .product-card h2{margin:4px 0 6px}
 
@@ -986,9 +935,121 @@ ol.facts.steps{list-style:decimal;padding-left:22px}
 
 /* Faint text on the website reaches 4.5:1 contrast on white, cream and the dark bands (the apps keep their own shade in brand.css). */
 :root { --ink-3: #6E6987; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --ink-3: #9A95B4; } }
-:root[data-theme="dark"], .dark-band { --ink-3: #9A95B4; }
+.dark-band { --ink-3: #9A95B4; }
 /* Japanese and Korean: lines break between words, and headings are not squeezed */
 :lang(ko) { word-break: keep-all; overflow-wrap: break-word; }
 :lang(ja) h1, :lang(ja) h2, :lang(ja) h3 { word-break: auto-phrase; letter-spacing: 0; line-height: 1.25; text-wrap: balance; }
 :lang(ko) h1, :lang(ko) h2, :lang(ko) h3 { letter-spacing: -.02em; line-height: 1.25; text-wrap: balance; }
+
+/* ---------- the redesign of December 2026: one look on every page ----------
+   Light, always: every page says data-theme="light", so neither the system's setting nor a choice made in the tools
+   turns the website dark (the apps keep their own switch, in brand.css). One accent, the sun colour. */
+@font-face { font-family: "Bricolage Grotesque"; src: url("fonts/bricolage-grotesque-latin.woff2") format("woff2"); font-weight: 400 800; font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Bricolage Grotesque"; src: url("fonts/bricolage-grotesque-latin-ext.woff2") format("woff2"); font-weight: 400 800; font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+:root { --font: "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; --bg: #FFF6E6; --ink-2: #4A465E; --hair: #E6DCC8; }
+body.site { --app: var(--sun); background-image: none; }
+.p-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.site a:focus-visible, .site button:focus-visible, .site summary:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.site .btn { min-height: 44px; }
+
+/* the top bar */
+.nav { position: sticky; top: 0; z-index: 50; background: #fff; border-bottom: 2px solid var(--ink); }
+.nav .wrap { display: flex; align-items: center; gap: 22px; height: 76px; max-width: 1240px; padding: 0 24px; }
+.nav .brandmark { min-height: 44px; min-width: 44px; }
+.nav .brandmark .word { display: inline; }
+.nav .links { display: flex; gap: 2px; }
+.nav .links a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 10px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.nav .links a:hover, .nav .links a[aria-current] { background: var(--bg); }
+.nav-right { display: flex; align-items: center; gap: 12px; margin-left: auto; }
+.nav-right .btn { padding: 8px 16px; white-space: nowrap; }
+.nav summary { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0 14px; border: 2px solid var(--ink); border-radius: 999px; background: #fff; font-weight: 700; cursor: pointer; list-style: none; }
+.nav summary::-webkit-details-marker { display: none; }
+.nav .lang { position: relative; }
+.nav .lang > summary::after { content: ""; width: 7px; height: 7px; margin: -4px 0 0 9px; border: solid var(--ink); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.nav .lang[open] > summary::after { margin-top: 4px; transform: rotate(225deg); }
+.lang-short { display: none; }
+.nav .lang-list { position: absolute; right: 0; top: calc(100% + 8px); display: grid; gap: 2px; width: 240px; margin: 0; padding: 10px; font-size: 1rem; background: #fff; border: 2px solid var(--ink); border-radius: 16px; box-shadow: var(--shadow); }
+.nav .lang-list a { display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: 0 12px; border-radius: 10px; color: var(--ink); font-weight: 600; text-decoration: none; }
+.nav .lang-list a:hover { background: var(--bg); }
+.nav .lang-list a[aria-current] { background: var(--sun); font-weight: 800; }
+.nav .lang-list small { color: var(--ink-2); font-weight: 700; }
+.nav .menu { display: none; }
+.nav .menu > summary { padding: 0; border-radius: 10px; }
+.menu-icon { width: 18px; height: 12px; border: solid var(--ink); border-width: 2px 0; position: relative; }
+.menu-icon::after { content: ""; position: absolute; left: 0; right: 0; top: 3px; height: 2px; background: var(--ink); }
+.nav .menu[open] > summary { background: var(--sun); }
+.nav .menu-links { position: absolute; left: 0; right: 0; top: 100%; display: grid; gap: 6px; padding: 12px 20px 22px; max-height: calc(100dvh - 62px); overflow-y: auto; background: #fff; border-bottom: 2px solid var(--ink); }
+.nav .menu-links > a:not(.btn) { display: flex; align-items: center; min-height: 48px; font-size: 1.15rem; font-weight: 700; text-decoration: none; border-bottom: 1px solid var(--hair); }
+.nav .menu-links > a[aria-current] { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 5px; text-decoration-color: var(--sun); }
+.nav .menu-links .btn { display: flex; justify-content: center; margin-top: 8px; min-height: 50px; }
+.menu-more { margin: 14px 0 0; font-weight: 700; color: var(--ink-2); }
+.menu-small { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+.menu-small a { display: flex; align-items: center; min-height: 44px; font-weight: 600; }
+@media (max-width: 1120px) { .nav .links, .nav-right > .nav-demo { display: none; } .nav .menu { display: block; } }
+@media (max-width: 700px) {
+  .nav .wrap { height: 62px; padding: 0 16px; gap: 10px; }
+  .nav-right { gap: 8px; }
+  .nav-right > .nav-buy, .lang-long { display: none; }
+  .lang-short { display: inline; }
+  .nav summary { padding: 0 12px; }
+}
+
+/* the footer */
+.footer { background: var(--ink); color: #FFF6E6; padding: 52px 0 44px; font-size: .97rem; }
+.footer .wrap { display: grid; grid-template-columns: 1.4fr repeat(4, 1fr); gap: 30px 26px; max-width: 1240px; padding: 0 24px; }
+.footer h2 { color: var(--sun); font-size: 1rem; letter-spacing: 0; line-height: 1.3; margin: 0 0 6px; }
+.footer .foot-busy p { color: #D9D3C5; margin: 12px 0 0; max-width: 34ch; }
+.footer ul { list-style: none; margin: 0; padding: 0; }
+.footer li a, .footer li button { display: inline-flex; align-items: center; min-height: 36px; color: #FFF6E6; font-weight: 500; text-decoration: none; }
+.footer li a { padding: 4px 0; line-height: 1.35; }
+.footer li a:hover, .footer li button:hover, .footer .langs a:hover { text-decoration: underline; }
+.site .footer a:focus-visible, .site .footer button:focus-visible { outline-color: var(--sun); }
+.footer .brandmark .blob { color: var(--ink); }
+.footer .langs { grid-column: 1 / -1; margin: 0; padding-top: 18px; border-top: 1px solid #4A4566; gap: 0 20px; font-size: .97rem; }
+.footer .langs a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; color: #D9D3C5; }
+.footer .langs a[aria-current] { color: var(--sun); }
+@media (max-width: 980px) { .footer .wrap { grid-template-columns: 1fr 1fr; } .footer .foot-busy { grid-column: 1 / -1; } .footer li a, .footer li button { min-height: 44px; } }
+@media (max-width: 360px) { .footer .wrap { grid-template-columns: 1fr; } }
+
+/* the cookie bar (site_extras.py): one line on a wide screen, two on a phone */
+.consent { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; display: flex; align-items: center; justify-content: center; gap: 8px 24px; padding: 10px 24px; background: #fff; color: var(--ink); border-top: 2px solid var(--ink); }
+.consent[hidden] { display: none; }
+.consent p { margin: 0; font-weight: 600; font-size: .97rem; }
+.consent-buttons { display: flex; gap: 10px; }
+.consent .btn { padding: 6px 18px; min-width: 104px; }
+@media (max-width: 700px) { .consent { flex-direction: column; padding: 8px 16px 10px; } .consent p { font-size: .87rem; text-align: center; } .consent-buttons, .consent .btn { flex: 1; } .consent-buttons { width: 100%; } }
+
+/* ---------- the cards that lead on (suite_pages.py): the games' hand-off and the end block of a page about one job ---------- */
+.end-wrap { margin-top: 20px; margin-bottom: 50px; }
+.end-card { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 28px; align-items: center; margin: 40px 0 20px; padding: 30px 32px; border: 2px solid var(--ink); border-radius: 18px; background: #fff; box-shadow: 5px 5px 0 var(--ink); text-align: left; }
+.end-wrap .end-card { margin: 0; }
+.end-card.one { grid-template-columns: minmax(0, 1fr) auto; }
+.end-card h2 { margin: 0; font-size: clamp(1.4rem, 2.4vw, 1.9rem); line-height: 1.15; text-wrap: balance; }
+.end-card p { margin: 10px 0 0; color: var(--ink-2); }
+.end-card .end-eyebrow { margin: 0 0 6px; font-weight: 700; }
+.end-card .end-small { font-size: .92rem; }
+.end-card .btn { min-height: 48px; text-align: center; white-space: normal; }
+.end-card.one .btn { max-width: 300px; background: var(--sun); }
+.end-buttons { display: flex; flex-wrap: wrap; gap: 12px; }
+.end-tiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.end-tiles a { display: block; height: 100%; min-height: 44px; padding: 13px 15px; border: 1.5px solid var(--ink); border-radius: 12px; color: var(--ink); text-decoration: none; }
+.end-tiles a:hover { background: var(--bg); }
+.end-tiles b, .end-tiles span { display: block; }
+.end-tiles span { font-size: .92rem; color: var(--ink-2); }
+.game-page .end-card { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 800px) { .end-card, .end-card.one { grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 20px; } .end-card.one .btn { max-width: none; } }
+@media (max-width: 400px) { .end-tiles { grid-template-columns: minmax(0, 1fr); } }
+.about-apps { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 12px; }
+.about-apps li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; padding: 14px 18px; border: 2px solid var(--ink); border-radius: 14px; background: #fff; }
+.about-apps h3 { margin: 0; font-size: 1.2rem; }
+.about-apps h3 a { color: var(--ink); }
+.about-apps p { margin: 2px 0 0; color: var(--ink-2); }
+.about-price { font-weight: 700; }
+.about-price span { margin-right: 10px; }
+.about-price a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); }
+/* links and questions are easy to hit with a thumb */
+.crumbs { display: inline-flex; align-items: center; min-height: 44px; }
+.faq summary { min-height: 44px; align-items: center; }
+.about-price a, .foot-links a { display: inline-flex; align-items: center; min-height: 44px; }

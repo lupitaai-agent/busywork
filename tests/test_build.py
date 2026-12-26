@@ -76,35 +76,97 @@ class LeakCheck(unittest.TestCase):
             build.leak_check()
 
 
-class Homepage(unittest.TestCase):
-    def test_paths_block_sync_is_stable(self):
-        tmp = Path(tempfile.mkdtemp())
-        saved = build.SITE
-        try:
-            (tmp / "business").mkdir()
-            shutil.copy(ROOT / "website" / "business" / "index.html", tmp / "business" / "index.html")
-            build.SITE = tmp
-            build.sync_homepage_paths()
-            once = (tmp / "business" / "index.html").read_text()
-            build.sync_homepage_paths()
-            self.assertEqual(once, (tmp / "business" / "index.html").read_text())
-            self.assertIn("paths:start", once)
-        finally:
-            build.SITE = saved
-            shutil.rmtree(tmp)
+TOOLS = json.loads(build.TOOLS_JSON.read_text())
+SUITES = {k: w for k, w in {"wren": "Rentals", "ivy": "Growth", "juno": "Home", "sal": "Kitchen"}.items() if k in build.PRODUCTS}  # Rentals and Kitchen have a price only when they are live
 
-    def test_missing_marker_is_an_error(self):
-        tmp = Path(tempfile.mkdtemp())
-        saved = build.SITE
-        try:
-            (tmp / "business").mkdir()
-            (tmp / "business" / "index.html").write_text("<html></html>")
-            build.SITE = tmp
-            with self.assertRaises(SystemExit):
-                build.sync_homepage_paths()
-        finally:
-            build.SITE = saved
-            shutil.rmtree(tmp)
+
+class FirstPages(unittest.TestCase):
+    """The five pages people decide on (first_pages.py), written with every suite live and with only Busy Business."""
+
+    def written(self, live):
+        """{address: html} of the five pages, with the other suites on sale or not."""
+        b = build.SimpleNamespace(**{**vars(build), **{f"{w.upper()}_LIVE": live for w in SUITES.values()}})
+        fp = build.FP
+        return {"index.html": fp.home_page(b, TOOLS), "business/index.html": fp.business_page(b, TOOLS), "business/olaf.html": fp.assistant_page(b, TOOLS),
+                "pricing.html": fp.pricing_page(b, TOOLS), "business/download.html": fp.download_page(b, TOOLS)}
+
+    def main(self, t):
+        return re.search(r"<main.*?</main>", t, re.S).group(0)
+
+    def test_the_other_paid_apps_are_there_only_when_they_are_on_sale(self):
+        on, off = self.written(True), self.written(False)
+        for page in ("index.html", "pricing.html", "business/download.html"):
+            for key, word in SUITES.items():
+                self.assertIn(build.EXPERT_PAGE[key], self.main(on[page]), f"{page} links to Busy {word}")
+                self.assertNotIn(build.EXPERT_PAGE[key], self.main(off[page]), f"{page} is silent about Busy {word} until it is on sale")
+
+    def test_every_buy_button_names_the_product_and_its_price(self):
+        for page, t in self.written(True).items():
+            for url, words in re.findall(r'<a class="btn[^"]*\bout\b[^"]*" href="([^"]+)" target="_blank" rel="noopener"><span>(.*?)</span>', self.main(t)):
+                key = next(k for k, p in build.PRODUCTS.items() if html.escape(p["url"]) == url)
+                self.assertIn(build.PRODUCTS[key]["price"], words, page)
+                self.assertIn(build.PRODUCTS[key]["suite"].replace("Busy ", ""), words, page)
+                self.assertNotIn("itch.io", words, page)
+        self.assertIn(html.escape(build.PRODUCTS["olaf"]["url"]), self.main(self.written(True)["business/olaf.html"]))
+
+    def test_the_promise_is_the_true_one(self):
+        """The assistant saves drafts by itself, so no page may say that saving waits for a yes."""
+        for page, t in self.written(True).items():
+            self.assertNotRegex(t, r"(?i)nothing is saved|made by your assistant", page)
+            self.assertNotIn("\u2014", self.main(t), f"{page} has an em dash")
+        self.assertIn(build.FP.YES, self.written(True)["index.html"])
+
+    def test_one_heading_and_the_questions_match_what_machines_read(self):
+        for page, t in self.written(True).items():
+            self.assertEqual(len(re.findall(r"<h1[ >]", t)), 1, page)
+            asked = [html.unescape(q) for q in re.findall(r"<summary>([^<]*\?)</summary>", self.main(t))]
+            told = [q["name"] for raw in re.findall(r'<script type="application/ld\+json"[^>]*>(.*?)</script>', t, re.S)
+                    for o in [json.loads(raw)] if o.get("@type") == "FAQPage" for q in o["mainEntity"]]
+            self.assertEqual(asked, told, page)
+
+
+class SuitePages(unittest.TestCase):
+    """The four other apps' own page and paid page (suite_pages.py), and the cards that end the other pages."""
+    KEYS = tuple(k for k in ("ivy", "juno", "wren", "sal") if k in build.PRODUCTS)  # Rentals and Kitchen are on sale with their switch only
+
+    @classmethod
+    def setUpClass(cls):
+        b = build.SimpleNamespace(**{**vars(build), **{f"{w.upper()}_LIVE": True for w in SUITES.values()}})
+        tools = {"ivy": build.GROWTH_TOOLS, "juno": build.HOME_TOOLS}
+        cls.b, cls.pages = b, {}
+        for k in cls.KEYS:
+            cls.pages[k, "app"] = build.SP.suite_page(b, k, tools.get(k, TOOLS))
+            cls.pages[k, "paid"] = build.SP.paid_page(b, k, tools.get(k, TOOLS))
+
+    def main(self, t):
+        return re.search(r"<main.*?</main>", t, re.S).group(0)
+
+    def test_every_page_sells_its_own_app_at_its_own_price(self):
+        for (k, kind), t in self.pages.items():
+            p = build.PRODUCTS[k]
+            self.assertIn(html.escape(p["url"]), self.main(t), (k, kind))
+            self.assertIn(p["price"], self.main(t), (k, kind))
+            self.assertNotRegex(self.main(t), r'<a class="btn[^>]*>(?:<span>)?[^<]*itch\.io', (k, kind))
+
+    def test_one_heading_true_promise_and_matching_questions(self):
+        for name, t in self.pages.items():
+            self.assertEqual(len(re.findall(r"<h1[ >]", t)), 1, name)
+            self.assertNotRegex(t, r"(?i)nothing is saved", name)
+            self.assertNotIn("\u2014", self.main(t), name)
+            asked = [html.unescape(q) for q in re.findall(r"<summary>([^<]*\?)</summary>", self.main(t))]
+            told = [q["name"] for raw in re.findall(r'<script type="application/ld\+json"[^>]*>(.*?)</script>', t, re.S)
+                    for o in [json.loads(raw)] if o.get("@type") == "FAQPage" for q in o["mainEntity"]]
+            self.assertEqual(asked, told, name)
+
+    def test_the_paid_page_says_once_what_the_assistant_is_called(self):
+        for k in self.KEYS:
+            self.assertEqual(self.main(self.pages[k, "paid"]).count("your assistant is called"), 1, k)
+
+    def test_a_games_page_ends_with_one_card(self):
+        for f in (ROOT / "website" / "games").glob("*.html"):
+            t = f.read_text()
+            if 'http-equiv="refresh"' not in t:
+                self.assertEqual(t.count('id="more-from-busy"'), 1, f.name)
 
 
 class WebsitePolicy(unittest.TestCase):
@@ -136,7 +198,7 @@ class Editions(unittest.TestCase):
     """The free download has no AI and no pretend business; the website's tools are the demo."""
 
     def test_each_suite_offers_its_own_free_app(self):
-        """One free app per audience, from the public repository's latest release, under names every
+        """One free app per audience on the suite's own page, and all of them on the download page; from the public repository's latest release, under names every
         release keeps (see the private repo's desktop/README.md). Built with every suite live."""
         rel = "https://github.com/lupitaai-agent/busywork/releases/latest/download/"
         tmp = Path(tempfile.mkdtemp())
@@ -145,7 +207,7 @@ class Editions(unittest.TestCase):
             saved = build.SITE, build.GROWTH_LIVE, build.HOME_LIVE
             build.SITE, build.GROWTH_LIVE, build.HOME_LIVE = tmp / "website", True, True
             try:
-                pages = {"business/download.html": "Business", "growth/index.html": "Growth", "home/index.html": "Home", "games/index.html": "Games"}
+                pages = {"growth/index.html": "Growth", "home/index.html": "Home", "games/index.html": "Games"}
                 (tmp / "website" / "growth" / "index.html").write_text(build.growth_page(json.loads(build.TOOLS_JSON.read_text())))
                 (tmp / "website" / "home" / "index.html").write_text(build.home_page(json.loads(build.TOOLS_JSON.read_text())))
                 (tmp / "website" / "games" / "index.html").write_text(build.games_hub())
@@ -160,6 +222,11 @@ class Editions(unittest.TestCase):
                 build.SITE, build.GROWTH_LIVE, build.HOME_LIVE = saved
         finally:
             shutil.rmtree(tmp)
+        every = build.FP.download_page(build.SimpleNamespace(**{**vars(build), **{f"{w.upper()}_LIVE": True for w in SUITES.values()}}), TOOLS)
+        for word in ["Business", *SUITES.values()]:
+            for system in ("Mac.dmg", "Windows.exe"):
+                self.assertIn(f'href="{rel}Busy-{word}-Beta-{system}"', every, "the download page has every app, for both systems")
+        self.assertIn("Open Anyway", every)
         self.assertIn('href="../downloads/busy.zip"', (ROOT / "website" / "business" / "download.html").read_text(), "the browser version stays available")
 
     def test_free_download_has_no_ai_and_no_example_business(self):
@@ -232,18 +299,6 @@ class GrowthLaunch(unittest.TestCase):
         build.make_growth_zip()
         self.assertFalse((self.tmp / "downloads" / "busy-growth.zip").exists(), "switched off, the download goes")
 
-    def test_the_homepage_words_switch_both_ways(self):
-        home = (ROOT / "website" / "index.html").read_text()
-        (self.tmp / "index.html").write_text(home)
-        build.sync_growth_launch()
-        live = (self.tmp / "index.html").read_text()
-        self.assertNotIn("soon career growth", live)
-        self.assertNotIn("Busy Growth is coming soon", live)
-        self.assertIn("Live · 9 tools", live)
-        build.GROWTH_LIVE = False
-        build.sync_growth_launch()
-        self.assertEqual((self.tmp / "index.html").read_text(), home, "and back again, word for word")
-
     def test_the_growth_page_offers_the_download_and_the_demo(self):
         tools = json.loads((ROOT / "website" / "content" / "tools.json").read_text())
         page = build.growth_page(tools)
@@ -268,7 +323,7 @@ class GrowthLaunch(unittest.TestCase):
             t = p.read_text()
             for b in ["Try it in your browser", "Try it online", "Try it now", "Add your own Claude key for AI", "just try it out"]:
                 self.assertNotIn(b, t, f"{p.name}: {b}")
-        self.assertIn("See the demo", (ROOT / "website" / "business" / "index.html").read_text())
+        self.assertIn("Try the demo", (ROOT / "website" / "business" / "index.html").read_text())
 
 
 
@@ -315,17 +370,6 @@ class HomeLaunch(unittest.TestCase):
         build.HOME_LIVE = False
         build.make_home_zip()
         self.assertFalse((self.tmp / "downloads" / "busy-home.zip").exists(), "switched off, the download goes")
-
-    def test_the_homepage_words_switch_both_ways(self):
-        home = (ROOT / "website" / "index.html").read_text()
-        (self.tmp / "index.html").write_text(home)
-        build.sync_home_launch()
-        live = (self.tmp / "index.html").read_text()
-        self.assertIn(f"Live · {len(build.HOUSE_APPS)} tools", live)
-        self.assertNotIn("Busy Home is on its way", live)
-        build.HOME_LIVE = False
-        build.sync_home_launch()
-        self.assertEqual((self.tmp / "index.html").read_text(), home, "and back again, word for word")
 
     def test_the_home_page_offers_the_download_and_the_demo_only_when_live(self):
         tools = json.loads((ROOT / "website" / "content" / "tools.json").read_text())
@@ -449,10 +493,12 @@ class Visibility(unittest.TestCase):
                 self.assertIn(f'data-game="{g}"', t)
         home = (self.SITE / "index.html").read_text()
         self.assertIn('id="games-today"', home, "the homepage has a brain games section")
-        for g in ["index"] + [x["id"] for x in build.GAMES]:
-            self.assertIn('href="games/"' if g == "index" else f'href="games/{g}.html"', home)
+        self.assertIn('href="games/"', home)
+        hub = (self.SITE / "games" / "index.html").read_text()
+        for g in build.GAMES:
+            self.assertIn(f'href="{g["id"]}.html"', hub, "the hub links to every game")
         for p in build.site_pages():
-            self.assertRegex(p.read_text(), r'href="((\.\./|/)?games/|\./)">🧩 Games</a>', f"{p.name} links to the games")
+            self.assertRegex(p.read_text(), r'href="((\.\./|/)?games/|\./)">Busy Games</a>', f"{p.name} links to the games")
 
     def test_suites_old_addresses_forward_and_the_sitemap_lists_only_real_pages(self):
         """Busy is one brand with suites. The business pages moved to /business/ in October 2026;
@@ -478,8 +524,8 @@ class Visibility(unittest.TestCase):
             self.assertIn(f'href="{rel}"', home)
         for p in build.site_pages():
             t = p.read_text()
-            for label in ["💼 Business", "🌱 Growth", "🧩 Games"]:
-                self.assertIn(f">{label}</a>", t, f"{p.name}: the nav shows every suite")
+            for label in ["Business", "Apps &amp; pricing", "Download", "About", "Busy Growth", "Busy Games"]:
+                self.assertRegex(t, rf"(?s)<header.*>{re.escape(label)}</a>.*</header>", f"{p.name}: the top bar has {label}")
 
     def test_busy_is_described_as_suites_everywhere_machines_read(self):
         for word in ["Busy Business", "Busy Games", "Busy Growth", "Olaf", "Ivy"]:
@@ -493,14 +539,6 @@ class Visibility(unittest.TestCase):
         growth = (self.SITE / "growth" / "index.html").read_text()
         self.assertNotIn("Email me when Olaf", growth, "Busy Growth never signs people up for Olaf's list")
         self.assertIn('id="ivy"', growth)
-
-    def test_a_root_page_moved_into_business_keeps_its_links(self):
-        moved = build.to_business('<a href="tools/invoices.html">x</a><a href="tools/index.html#top">x</a><a href="olaf.html#get">x</a>'
-                                  '<a href="business/download.html">x</a><img src="assets/a.svg"><a href="privacy.html">x</a>'
-                                  '<a href="#faq">x</a><a href="https://x.example/">x</a><a href="../games/index.html">x</a>')
-        for want in ['href="invoices.html"', 'href="tools.html#top"', 'href="olaf.html#get"', 'href="download.html"', 'src="../assets/a.svg"',
-                     'href="../privacy.html"', 'href="#faq"', 'href="https://x.example/"', 'href="../games/index.html"']:
-            self.assertIn(want, moved)
 
     def test_the_name_is_busy_with_the_old_name_and_the_namesake_explained(self):
         """Busy is a common word and another company's name; every machine-readable place says which Busy."""

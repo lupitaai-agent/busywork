@@ -464,7 +464,7 @@ def pages(d: dict, ctx: dict) -> dict:
                 + f'\n<body class="site">\n{ctx["nav"](pre)}\n<main id="main">\n'
                 + f'  <section class="tool-hero"><div class="wrap"><p class="kicker">{e(kicker)}</p><h1>{e(title)}</h1><p class="lead">{e(lead)}</p>'
                 + f'<div class="ctas"><a class="btn btn-primary btn-big" href="{pre}{s["get"]}">{e(t("get", name=s["name"]))}</a></div></div></section>\n'
-                + body + "\n" + cta + "\n<!--more-->\n</main>\n" + f'{ctx["footer"](pre, ctx["tools"])}\n<script src="{pre}assets/site.js"></script>\n</body>\n</html>\n')
+                + body + "\n" + cta + "\n<!--more-->\n" + ctx["end_block"](suite, pre) + "\n</main>\n" + f'{ctx["footer"](pre, ctx["tools"])}\n<script src="{pre}assets/site.js"></script>\n</body>\n</html>\n')
         (SITE / rel).parent.mkdir(parents=True, exist_ok=True)
         (SITE / rel).write_text(page)
         made[suite].append((rel, title))

@@ -4,9 +4,6 @@
   const $ = (s, el) => (el || document).querySelector(s);
   const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // Light or dark as chosen in the tools (kept in this browser): the website follows it, as its pages did while they
-  // still loaded the tools' own script (app/shared/core.js) for the confetti.
-  try { const look = localStorage.getItem('bw.theme'); if (look) document.documentElement.dataset.theme = look; } catch (e) { /* private window */ }
   // ---------- the Olaf waitlist ----------
   // Posts to the form service set at build time (form action). Without one, it says so plainly.
   $$('form[data-waitlist]').forEach((f) => f.addEventListener('submit', async (ev) => {
@@ -62,15 +59,6 @@
     });
   }
   ads();
-
-  // ---------- nav and progress bar ----------
-  const nav = $('.nav'), bar = $('.progress');
-  const onScroll = () => {
-    const max = document.documentElement.scrollHeight - innerHeight;
-    if (bar) bar.style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`;
-    if (nav) nav.classList.toggle('solid', scrollY > 20);
-  };
-  addEventListener('scroll', onScroll, { passive: true }); onScroll();
 
   // ---------- hero: the word that keeps changing ----------
   const swap = $('[data-swap]');
@@ -265,15 +253,14 @@
   const $ = (s, el) => (el || document).querySelector(s);
   const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
 
-  // The menu is a <details>, so it opens and closes without this script. With it: a tap outside, a link in it,
-  // Escape (focus goes back to the button) or tabbing out of it closes it.
-  const menu = $('.nav .menu');
-  if (menu) {
-    const shut = (focus) => { if (!menu.open) return; menu.open = false; if (focus) $('summary', menu).focus(); };
-    document.addEventListener('click', (e) => { if (!menu.contains(e.target) || e.target.closest('a')) shut(false); });
+  // The menu and the language switch are <details>, so they open and close without this script. With it: a tap
+  // outside, a link in it, Escape (focus goes back to the button) or tabbing out of it closes it.
+  $$('.nav details').forEach((box) => {
+    const shut = (focus) => { if (!box.open) return; box.open = false; if (focus) $('summary', box).focus(); };
+    document.addEventListener('click', (e) => { if (!box.contains(e.target) || e.target.closest('a')) shut(false); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') shut(true); });
-    menu.addEventListener('focusout', (e) => { if (e.relatedTarget && !menu.contains(e.relatedTarget)) shut(false); });
-  }
+    box.addEventListener('focusout', (e) => { if (e.relatedTarget && !box.contains(e.relatedTarget)) shut(false); });
+  });
 
   // Which computer this is: its download button keeps the colour (site.css reads data-os). A phone or tablet is neither.
   const ua = navigator.userAgent || '', plat = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';

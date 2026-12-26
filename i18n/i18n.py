@@ -425,6 +425,8 @@ def translate_html(text: str, lang: str, rel: str, pages: set, site_url: str) ->
         target = posixpath.normpath(posixpath.join(here, u.split("#")[0].split("?")[0])) if u.split("#")[0] else rel
         if target in pages or target == "." or target + "/index.html" in pages or (u.split("#")[0] == "" ):
             return u  # a page: the same page in this language, one folder down as well
+        if here and not u.startswith("../"):  # a neighbour that has no version in this language: the English one, out of this language's folder
+            return "../" * (here.count("/") + 2) + here + "/" + u
         return "../" + u
 
     def ld(obj):

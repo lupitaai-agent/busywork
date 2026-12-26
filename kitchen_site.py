@@ -282,7 +282,7 @@ def pages(d: dict, ctx: dict) -> list:
 
     def shell(rel, title, desc, body, ld):
         page = (ctx["head"](title, desc, rel, pre, extra=MARK + "\n" + ld, image="og-kitchen.png")
-                + f'\n<body class="site app-sun">\n{ctx["nav"](pre, ("🍳 Open free", "index.html#get"))}\n<main id="main">\n{body}\n</main>\n'
+                + f'\n<body class="site app-sun">\n{ctx["nav"](pre)}\n<main id="main">\n{body}\n{ctx["end_block"]("kitchen", pre)}\n</main>\n'
                 + f'{ctx["footer"](pre, ctx["tools"])}\n<script src="{pre}assets/site.js"></script>\n</body>\n</html>\n')
         (SITE / rel).write_text(page)
         out.append(rel)

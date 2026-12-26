@@ -307,7 +307,7 @@ def pages(ctx: dict) -> list:
         title, desc = EN[f"{key}_title"], EN[f"{key}_desc"]
         ld = ctx["jsonld"](extra_ld or {"@context": "https://schema.org", "@type": "WebPage", "name": title, "description": desc, "url": f"{ctx['SITE_URL']}/{rel}"})
         page = (ctx["head"](title, desc, rel, pre, extra=MARK + "\n" + ld, image=image)
-                + f'\n<body class="site">\n{ctx["nav"](pre)}\n<main id="main">\n{body}\n{more(rel.split("/")[1])}</main>\n'
+                + f'\n<body class="site">\n{ctx["nav"](pre)}\n<main id="main">\n{body}\n{more(rel.split("/")[1])}<div class="wrap">{ctx["handoff"](pre)}</div>\n</main>\n'
                 + f'{ctx["footer"](pre, ctx["tools"])}\n<script src="{pre}assets/site.js"></script>\n</body>\n</html>\n')
         (SITE / rel).write_text(page)
         out.append(rel)

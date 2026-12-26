@@ -22,6 +22,7 @@ import subprocess
 import zipfile
 from datetime import date
 from pathlib import Path
+from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parent
 APP = ROOT / "app"
@@ -242,7 +243,6 @@ def make_home_zip() -> None:
             else:
                 z.write(p, name)
     print(f"website/downloads/{out.name}: {len(files) + 1} files, {out.stat().st_size // 1024} KB")
-
 
 
 RENTALS_START_HERE = """Busy Rentals - free rental management for people who let one home or a few.
@@ -518,12 +518,9 @@ CLAUDE_LINE = "Runs on your own computer (32 GB of memory or more), or via your 
 # Busy 3.0 (December 2026): the words every page shares about where the AI runs, the Busy browser and Groundwork
 # (launch-kit-3.0/site, one text unit each, so one translation serves every page).
 OWN_AI = "on your own computer, Ollama or Claude"  # the short form, where a line used to say "on your own Claude"
-AI_RUNS = ("Where the AI runs", "On your own computer (32 GB of memory or more), via your Ollama account, or via your Claude account. On your own computer, "
-           "what the expert reads stays there. Via an account, it goes to Ollama or Anthropic under your own account. Nothing goes through Busy.")
 EXPERT_RUNS = ("On your own computer, if it has 32 GB of memory or more, through the free Ollama app: what the expert reads then stays on your computer. "
                "Or via your Ollama account, or via your Claude account, under their own plans and prices. You choose when you connect the expert, "
                "and you can switch any time. The free app is complete on its own.")
-BROWSER_IN_APPS = "The Busy browser is part of the apps for Mac and Windows."
 GROUNDWORK_PAID = "In the paid apps, the expert follows the same recipes and ticks the same checklist."
 FAQ_3 = [("Can the expert work without paying for AI?", "Yes, on a computer with 32 GB of memory or more. The expert then runs on your own computer through the free Ollama app, "
           "with a model of about 23 GB to download once, and what it reads stays on your computer. You still buy the expert once. On a computer with less memory, "
@@ -555,8 +552,6 @@ def itch_button(key: str, label: str = None, big: bool = False, primary: bool = 
     x = PRODUCTS[key]
     cls = "btn" + (" btn-big" if big else "") + (" btn-primary" if primary else "") + " out"
     return f'<a class="{cls}" href="{e(x["url"])}" target="_blank" rel="noopener">{e(label or "Get it on itch.io")} · {x["price"]} <span aria-hidden="true">↗</span></a>'
-
-
 
 
 def claude_line(cls: str = "") -> str:
@@ -597,61 +592,6 @@ NEW3 = {
                 "expert": ("🧂", "Sal works beside you", "In Busy Kitchen with Sal, your chef follows the same recipes in this browser. He fills the supermarket basket from your list, tells you what he could not find and stops before checkout. You pay yourself, always."),
                 "meet": ("sal.html", "Meet Sal →")},
 }
-# Pictures for a band, only where a plain caption fits what the picture shows (the test pictures were taken on local
-# test pages): (file in assets/shots/, width, height, caption).
-NEW3_PICTURES = {"business": ("olaf-analytics-test.jpg", 1600, 1035, "Olaf marks a key event on a test Analytics page, with the plan ticked off step by step.")}
-
-
-def new3_band(suite: str) -> str:
-    """The "New in Busy 3.0" band on a suite's page."""
-    x = NEW3[suite]
-    em, title, text = x["expert"]
-    cards = [("🌐", "The Busy browser", x["browser"], ""), ("✅", "Groundwork", x["groundwork"], ""),
-             (em, title, text, claude_line() + f'<p style="margin-top:10px"><a class="btn" href="{x["meet"][0]}">{e(x["meet"][1])}</a></p>')]
-    feats = "".join(f'<div class="card feat reveal pop" style="transition-delay:{i * .06:.2f}s"><span class="fe">{c[0]}</span><h3>{e(c[1])}</h3><p>{e(c[2])}</p>{c[3]}</div>'
-                    for i, c in enumerate(cards))
-    pic, film3 = "", FILM_3_OF.get(suite)
-    if film3 in FILMS:  # the 3.0 film: the expert at work in the Busy browser (our own file, nothing loads until play)
-        who = {"business": "Olaf", "growth": "Ivy", "home": "Juno", "rentals": "Wren", "kitchen": "Sal"}[suite]
-        pic = (f'<figure class="film reveal" style="margin-top:26px"><video controls playsinline preload="none" poster="../assets/films/{film3}.jpg" '
-               f'src="../assets/films/{film3}.mp4" aria-label="{e(FILMS[film3][0])}"></video>'
-               f'<figcaption class="center faint"><span>{e(f"{film_seconds(film3)} seconds: {who} at work in the Busy browser.")}</span> <span>{e(FILM_NOTE)}</span> '
-               f'<a href="../films/{film3}.html">The film on its own page →</a></figcaption></figure>')
-    elif suite in NEW3_PICTURES:
-        f, w, h, cap = NEW3_PICTURES[suite]
-        pic = (f'<figure class="tool-room reveal" style="margin-top:26px"><img src="../assets/shots/{f}" alt="{e(cap)}" width="{w}" height="{h}" loading="lazy">'
-               f'<figcaption class="center faint" style="margin-top:8px">{e(cap)}</figcaption></figure>')
-    return f"""<section class="section" id="new-3"><div class="wrap">
-    <div class="center reveal"><p class="kicker">New in Busy 3.0</p><h2 class="big">{e(x["h2"])}</h2><p class="lead">{e(x["lead"])}</p></div>
-    <div class="feats">{feats}</div>
-    <p class="center faint reveal" style="margin-top:14px">{BROWSER_IN_APPS}</p>{pic}
-  </div></section>"""
-
-
-# Busy 3.0 on each expert's own page: the expert in the Busy browser, beside you (after "One job, done").
-BROWSER_SECTION = {
-    "olaf": ("Olaf works in the Busy browser, beside you.", "Olaf understands your brand, helps you build it and does the technical marketing for you.",
-             [("🗺️", "A plan first", "Olaf shows the steps before he starts, and ticks them off as he goes. When he is done you see what changed, how to check it and how to undo it."),
-              ("🔐", "You stay in charge", "You sign in yourself, and Olaf never types a password, a code or a card number. He waits for your yes before anything is saved, sent, published or paid. Every step goes into a log in your folder."),
-              ("👉", "Two ways to work", "Do it with me: Olaf clicks and types. Show me where: Olaf points, and you click.")],
-             "The groundwork he does with you: Google Analytics on your website, Google Search Console, the results that matter as key events, your own visits left out, Bing Webmaster Tools, and alerts when people write about you. The same recipes are free in the app, as a checklist you follow yourself."),
-}
-for _k, _who, _she, _He in (("ivy", "Ivy", "she", "She"), ("juno", "Juno", "she", "She"), ("wren", "Wren", "she", "She"), ("sal", "Sal", "he", "He")):
-    BROWSER_SECTION[_k] = (f"{_who} works in the Busy browser, beside you.", NEW3[{"ivy": "growth", "juno": "home", "wren": "rentals", "sal": "kitchen"}[_k]]["expert"][2],
-                           [("🗺️", "A plan first", f"{_who} shows the steps before {_she} starts, and ticks them off as {_she} goes. When {_she} is done you see what changed and how to check it."),
-                            ("🔐", "You stay in charge", f"You sign in yourself, and {_who} never types a password, a code or a card number. {_He} waits for your yes before anything is saved, sent, published or paid. "
-                             + (f"On money sites (your bank, the tax office, payment and checkout pages) {_who} only guides: {_she} points, you click. " if _k in ("juno", "wren") else "")
-                             + "Every step goes into a log in your folder."),
-                            ("👉", "Two ways to work", f"Do it with me: {_who} clicks and types. Show me where: {_who} points, and you click.")], "")
-
-
-def browser_section(key: str) -> str:
-    h2, lead, cards, more = BROWSER_SECTION[key]
-    feats = "".join(f'<div class="card feat reveal pop" style="transition-delay:{i * .06:.2f}s"><span class="fe">{em}</span><h3>{e(n)}</h3><p>{e(d)}</p></div>' for i, (em, n, d) in enumerate(cards))
-    return f"""<section class="section" id="browser"><div class="wrap">
-    <div class="center reveal"><p class="kicker">New in Busy 3.0</p><h2 class="big">{e(h2)}</h2><p class="lead">{e(lead)}</p></div>
-    <div class="feats">{feats}</div>{f'<p class="center reveal" style="margin-top:18px;max-width:760px;margin-left:auto;margin-right:auto">{e(more)}</p>' if more else ""}
-  </div></section>"""
 
 
 def film(key: str, prefix: str = "../", label: str = None) -> str:
@@ -754,32 +694,9 @@ def paths_block(prefix: str, on_olaf: bool = False) -> str:
 """
 
 
-def olaf_strip(prefix: str = "../") -> str:
-    return f"""  <section class="wrap olaf-strip reveal"><div class="card">
-    <span class="e">🧭</span>
-    <div><b>With Olaf, your brand consultant · {PRODUCTS["olaf"]["price"]} once</b><p>Olaf, our brand consultant, looks at your business, plans what comes next and checks in every week to do the work with you.</p>{claude_line()}</div>
-    <a class="btn" href="{prefix}business/olaf.html">Meet Olaf →</a>
-  </div></section>"""
-
-
-SIBLINGS = ("olaf.html", "download.html")  # business pages that sit next to each other in /business/
-
-
-def to_business(html_text: str) -> str:
-    """A page written for the site root, moved into /business/: links to the root get ../, business
-    pages stay siblings, and old /tools/ addresses become their /business/ ones."""
-    def fix(m):
-        attr, url = m.group(1), m.group(2)
-        if re.match(r"(?:[a-z]+:|#|/|\.\./|data:|mailto:)", url):
-            return m.group(0)
-        if url.startswith("tools/"):
-            url = "tools.html" + url[len("tools/index.html"):] if url.startswith("tools/index.html") else url[len("tools/"):]
-        elif url.startswith("business/"):
-            url = url[len("business/"):]
-        elif not url.split("#")[0] in SIBLINGS:
-            url = "../" + url
-        return f'{attr}="{url}"'
-    return re.sub(r'\b(href|src)="([^"]*)"', fix, html_text)
+def end_block(folder: str, prefix: str = "../") -> str:
+    """The calm block near the end of a page: the matching app with an AI assistant, when it is on sale."""
+    return SP.end_block(SimpleNamespace(**globals()), folder, prefix) if SP.KEY_OF[folder] in PRODUCTS else ""
 
 
 FORWARD = '<meta name="busy-forward"'
@@ -789,7 +706,7 @@ def forward_page(new_rel: str, depth: int) -> str:
     """An old address, kept working: forwards at once (keeping #part), and names the new page as canonical."""
     rel = "../" * depth + new_rel
     return f"""<!doctype html>
-<html lang="en"><head><meta charset="utf-8">{FORWARD} content="{new_rel}">
+<html lang="en" data-theme="light"><head><meta charset="utf-8">{FORWARD} content="{new_rel}">
 <title>Moved to {SITE_URL}/{new_rel}</title>
 <link rel="canonical" href="{SITE_URL}/{new_rel}">
 <meta http-equiv="refresh" content="0; url={rel}">
@@ -808,174 +725,62 @@ def site_pages(forwards: bool = False) -> list:
 
 # The hand-written homepage says "soon" about Busy Growth until it launches. Each pair is (soon, live);
 # the build writes whichever matches the switch, so turning it off again puts the old words back.
-HOMEPAGE_GROWTH = [
-    ("and soon Busy Growth for your career", "and Busy Growth for your career"),
-    ("Busy Growth is coming soon.", "Start with Busy Growth."),
-    ('<li>Job tracker, CV builder, interview stories</li>', '<li>Job tracker, CVs, stories and contacts</li>'),
-    ('<span class="chip chip-grey">Coming soon</span><span class="expert-chip ivy">', f'<span class="chip chip-mint">Live · {len(GROWTH_APPS)} tools</span><span class="expert-chip ivy">'),
-]
-
-
-# The same for Busy Home.
-HOMEPAGE_HOME = [
-    ('<span class="chip chip-grey">Soon</span><span class="expert-chip juno">', f'<span class="chip chip-tomato">Live · {len(HOUSE_APPS)} tools</span><span class="expert-chip juno">'),
-    ("Drowning in household paperwork? Busy Home is on its way.", "Drowning in household paperwork? Busy Home."),
-]
-
-
-def sync_home_launch() -> None:
-    page = SITE / "index.html"
-    text = page.read_text()
-    # The live chip counts Home's tools; a count from an older build is brought up to date first.
-    text = re.sub(r'(<span class="chip chip-tomato">Live · )\d+( tools</span><span class="expert-chip juno">)', lambda m: f"{m.group(1)}{len(HOUSE_APPS)}{m.group(2)}", text)
-    for soon, live in HOMEPAGE_HOME:
-        old, new = (soon, live) if HOME_LIVE else (live, soon)
-        text = text.replace(old, new)
-        if new not in text:
-            raise SystemExit(f"website/index.html lost the Busy Home words: {new!r}")
-    page.write_text(text)
-
-
-def sync_growth_launch() -> None:
-    page = SITE / "index.html"
-    text = page.read_text()
-    for soon, live in HOMEPAGE_GROWTH:
-        old, new = (soon, live) if GROWTH_LIVE else (live, soon)
-        text = text.replace(old, new)
-        if new not in text:
-            raise SystemExit(f"website/index.html lost the Busy Growth words: {new!r}")
-    page.write_text(text)
-
-
-# The same for Busy Rentals: the homepage's own descriptions (for search and for sharing) count the apps. Each pair
-# is (three apps, four apps); the hero's line is written by street_card() from the same words (APPS_COUNT, APPS_FOR).
-HOMEPAGE_RENTALS = [
-    ("three free, private apps for your brand, your growth and your home, and daily brain games.",
-     "four free, private apps for your brand, your growth, your home and the home you let, and daily brain games."),
-    ("three free apps for your brand, your growth and your home. The boring part made easy",
-     "four free apps for your brand, your growth, your home and the home you let. The boring part made easy"),
-]
-
-
-HOMEPAGE_KITCHEN = [
-    ("four free, private apps for your brand, your growth, your home and the home you let, and daily brain games.",
-     "five free, private apps for your brand, your growth, your home, the home you let and your kitchen, and daily brain games."),
-    ("four free apps for your brand, your growth, your home and the home you let. The boring part made easy",
-     "five free apps for your brand, your growth, your home, the home you let and your kitchen. The boring part made easy"),
-]
-
-
-def sync_kitchen_launch() -> None:
-    """Five apps on the homepage while Busy Kitchen is live (with Busy Rentals); four again when it is off."""
-    if not RENTALS_LIVE:
-        return
-    page = SITE / "index.html"
-    text = page.read_text()
-    for four, five in HOMEPAGE_KITCHEN:
-        old, new = (four, five) if KITCHEN_LIVE else (five, four)
-        text = text.replace(old, new)
-    page.write_text(text)
-
-
-def sync_rentals_launch() -> None:
-    page = SITE / "index.html"
-    text = page.read_text()
-    for four, five in HOMEPAGE_KITCHEN:  # back to four first; sync_kitchen_launch() makes it five again while Kitchen is live
-        text = text.replace(five, four)
-    for three, four in HOMEPAGE_RENTALS:
-        old, new = (three, four) if RENTALS_LIVE else (four, three)
-        text = text.replace(old, new)
-        if new not in text:
-            raise SystemExit(f"website/index.html lost the words that count the apps: {new!r}")
-    page.write_text(text)
-
-
-def sync_homepage_paths() -> None:
-    page = SITE / "business" / "index.html"
-    html = page.read_text()
-    new = re.sub(r"(  <!-- paths:start \(generated by build\.py\) -->\n).*?(  <!-- paths:end -->)",
-                 lambda m: m.group(1) + paths_block("../") + m.group(2), html, flags=re.S)
-    if new == html and "paths:start" not in html:
-        raise SystemExit("website/business/index.html lost its paths:start marker")
-    page.write_text(new)
-
-
-# The hand-written pages get the same top bar and footer as the generated ones, at every build.
-HAND_WRITTEN = {"index.html": ("", "explore"), "privacy.html": ("", "explore"), "terms.html": ("", "explore"), "404.html": ("/", "explore"),
-                "business/index.html": ("../", None), "business/download.html": ("../", None)}
+HAND_WRITTEN = {"privacy.html": "", "terms.html": "", "404.html": "/"}
 
 
 def sync_chrome(tools: list) -> None:
-    for rel, (prefix, cta) in HAND_WRITTEN.items():
+    """The hand-written pages get the same header and footer as the generated ones (404 has no footer)."""
+    for rel, prefix in HAND_WRITTEN.items():
         page = SITE / rel
-        html = page.read_text()
-        bar = nav_header(prefix, explore(prefix) if cta == "explore" else None)
-        # Keep a page's own variant of the bar (the solid one on text pages); 404 has no footer.
-        new, n1 = re.subn(r'<header class="(nav[^"]*)">.*?</header>', lambda m: bar.replace('<header class="nav">', f'<header class="{m.group(1)}">', 1), html, count=1, flags=re.S)
-        new = re.sub(r'<footer class="footer[^"]*">.*?</footer>', lambda m: footer(prefix, tools), new, count=1, flags=re.S)
-        if not n1:
+        new, n = re.subn(r'<header class="nav[^"]*">.*?</header>', lambda m: nav_header(prefix), page.read_text(), count=1, flags=re.S)
+        if not n:
             raise SystemExit(f"website/{rel} has no <header class=\"nav\">")
-        page.write_text(new)
+        page.write_text(re.sub(r'<footer class="footer[^"]*">.*?</footer>', lambda m: footer(prefix, tools), new, count=1, flags=re.S))
 
 
-def explore(prefix: str) -> tuple:
-    """The nav button outside a suite: to the suites on the homepage."""
-    return ("🧰 Explore the apps", f"{prefix}index.html#suites")
-
-
-def nav_header(prefix: str, cta: tuple = None) -> str:
-    """The top bar: Busy, the suites, and one button (inside Busy Business: the free download)."""
-    label, href = cta or ("⬇️ Download free", f"{prefix}business/download.html")
-    links = f'''<a href="{prefix}business/index.html">💼 Business</a><a href="{prefix}growth/index.html">🌱 Growth</a><a href="{prefix}home/index.html">🏡 Home</a>{f'<a href="{prefix}rentals/index.html">🔑 Rentals</a>' if RENTALS_LIVE else ""}{f'<a href="{prefix}kitchen/index.html">🍳 Kitchen</a>' if KITCHEN_LIVE else ""}<a href="{prefix}games/index.html">🧩 Games</a><a href="{prefix}pricing.html">Pricing</a><a href="{prefix}about.html">About</a>'''
-    # On a narrow screen the links fold into a menu: a <details>, so it opens without scripts; site.js closes it on a
-    # tap outside and on Escape. Its links are the same ones, in the same order.
+def nav_header(prefix: str) -> str:
+    """The top bar, the same on every page: Busy, four links, the language switch, the demo and the way to buy Busy
+    Business. The language switch is filled in by translate_site() (<!--langs-top-->)."""
+    links = (f'<a href="{prefix}business/index.html">Business</a><a href="{prefix}pricing.html">Apps &amp; pricing</a>'
+             f'<a href="{prefix}business/download.html">Download</a><a href="{prefix}about.html">About</a>')
+    buy = f'<a class="btn btn-primary nav-buy" href="{prefix}business/olaf.html">Get Busy Business · {PRODUCTS["olaf"]["price"]}</a>'
+    demo = f'<a class="btn nav-demo" href="{prefix}app/index.html">Try the demo</a>'
+    # On a narrow screen the links fold into a menu. The menu and the language switch are <details>, so they open
+    # without scripts and tell a screen reader whether they are open; site.js closes them on a tap outside and on Escape.
     return f"""<header class="nav"><div class="wrap">
-  <a class="brandmark" href="{prefix}index.html"><span class="blob">✦</span><span class="word">Busy</span></a>
+  <a class="brandmark" href="{prefix}index.html"><span class="blob" aria-hidden="true">✦</span><span class="word">Busy</span></a>
   <nav class="links" aria-label="Main">{links}</nav>
-  <a class="btn btn-primary" href="{href}">{label}</a>
-  <details class="menu"><summary><span class="menu-icon" aria-hidden="true"></span><span class="menu-word">Menu</span></summary><nav class="menu-links" aria-label="Menu">{links}</nav></details>
+  <div class="nav-right"><!--langs-top-->{demo}{buy}
+  <details class="menu"><summary><span class="menu-icon" aria-hidden="true"></span><span class="p-sr">Menu</span></summary><nav class="menu-links" aria-label="Menu">{links}{demo}{buy}<p class="menu-more">More from Busy</p><div class="menu-small">{more_links(prefix)}</div></nav></details></div>
 </div></header>"""
 
 
-def nav(prefix: str, cta: tuple = None) -> str:
-    return f"""<div class="progress" aria-hidden="true"></div>
-<a class="skip" href="#main">Skip to content</a>
-{nav_header(prefix, cta)}"""
+def nav(prefix: str) -> str:
+    return f"""<a class="skip" href="#main">Skip to content</a>
+{nav_header(prefix)}"""
 
 
-# The footer stays short: per suite its two best-known tools, the way to all of them and its expert.
-FOOTER_PICKS = {"business": ["brand", "projects"], "growth": ["cv", "stories"], "house": ["upkeep", "papers"], "rentals": ["homes", "rent"], "games": ["stars", "trail"]}
+def more_links(prefix: str) -> str:
+    """More from Busy: the other suites that are live, the games and the films."""
+    rows = [("growth/index.html", "Busy Growth"), ("home/index.html", "Busy Home")]
+    rows += [("rentals/index.html", "Busy Rentals")] if RENTALS_LIVE else []
+    rows += [("kitchen/index.html", "Busy Kitchen")] if KITCHEN_LIVE else []
+    return "".join(f'<a href="{prefix}{h}">{n}</a>' for h, n in rows + [("games/index.html", "Busy Games"), ("films/index.html", "Films")])
 
 
 def footer(prefix: str, tools: list) -> str:
-    by_id = {t["id"]: t for t in tools}
-    biz = "".join(f'<li><a href="{prefix}business/{i}.html">{by_id[i]["emoji"]} {e(by_id[i]["name"])}</a></li>' for i in FOOTER_PICKS["business"] if i in by_id)
-    games = "".join(f'<li><a href="{prefix}games/{g["id"]}.html">{g["emoji"]} {e(g["name"])}</a></li>' for g in GAMES if g["id"] in FOOTER_PICKS["games"])
-
-    def suite(name, folder, live, expert):
-        if not live:
-            return f'<li><a href="{prefix}{folder}/index.html">Coming soon</a></li>{expert}'
-        ts = {t["id"]: t for t in suite_tools(folder)}
-        picks = "".join(f'<li><a href="{prefix}{folder}/{i}.html">{ts[i]["emoji"]} {e(ts[i]["name"])}</a></li>' for i in FOOTER_PICKS[name] if i in ts)
-        extra = f'<li><a href="{prefix}growth/your-review.html">Your review is coming</a></li>' if folder == "growth" else ""
-        return f'{picks}<li><a href="{prefix}{folder}/index.html#tools">All {len(ts)} tools</a></li>{extra}{expert}'
+    """The footer, the same on every page. Cookie settings is added after Privacy by site_tracking()."""
+    row = lambda items: "<ul>" + "".join(f'<li><a href="{prefix}{h}">{n}</a></li>' for h, n in items) + "</ul>"
+    live = {"olaf": True, "ivy": GROWTH_LIVE, "juno": HOME_LIVE, "wren": RENTALS_LIVE, "sal": KITCHEN_LIVE}
+    paid = [(EXPERT_PAGE[k], f'{PRODUCTS[k]["suite"][5:]} with AI assistant · {PRODUCTS[k]["price"]}') for k in ("olaf", "wren", "ivy", "juno", "sal") if live[k]]
     return f"""<footer class="footer sitemap"><div class="wrap">
-  <div><span class="brandmark"><span class="blob">✦</span>Busy</span><p class="faint">Busy with what matters.<br>Free, private tools for work and life.</p>
-    <ul><li><a href="{prefix}about.html">About Busy</a></li><li><a href="{prefix}pricing.html">Free and paid</a></li><li><a href="{prefix}updates.html">What's new</a></li><li><a href="{prefix}press.html">Press</a></li><li><a href="{prefix}films/index.html">Films</a></li><li><a href="{prefix}close-the-year.html">Close the year in an evening</a></li><li><a href="{prefix}privacy.html">Privacy</a></li><li><a href="{prefix}terms.html">Terms</a></li></ul><!--langs--></div>
-  <div><b>💼 Busy Business</b><ul>{biz}<li><a href="{prefix}business/tools.html">All {len(tools)} tools</a></li><li><a href="{prefix}business/quiet-month.html">A quiet month?</a></li><li><a href="{prefix}business/olaf.html">🧭 Olaf by Busy</a></li><li><a href="{PRODUCTS["olaf"]["url"]}" target="_blank" rel="noopener">With Olaf · {PRODUCTS["olaf"]["price"]} ↗</a></li></ul>{rentals_footer(prefix, suite) if RENTALS_LIVE else ""}{kitchen_footer(prefix) if KITCHEN_LIVE else ""}
-    <p style="margin-top:22px"><b>🧩 Busy Games</b></p><ul><li><a href="{prefix}games/tucks-errand.html">Tuck's Errand</a></li>{games}<li><a href="{prefix}games/index.html">All games</a></li><li><a href="{PRODUCTS["tuck"]["url"]}" target="_blank" rel="noopener">Tuck's Errand, the full game · {PRODUCTS["tuck"]["price"]} ↗</a></li><li><a href="{PRODUCTS["street3d"]["url"]}" target="_blank" rel="noopener">Busy Street 3D · {PRODUCTS["street3d"]["price"]} ↗</a></li></ul></div>
-  <div><b>🌱 Busy Growth</b><ul>{suite("growth", "growth", GROWTH_LIVE, f'<li><a href="{prefix}growth/ivy.html">🌿 Ivy by Busy</a></li><li><a href="{PRODUCTS["ivy"]["url"]}" target="_blank" rel="noopener">With Ivy · {PRODUCTS["ivy"]["price"]} ↗</a></li>')}</ul>
-    <p style="margin-top:22px"><b>🏡 Busy Home</b></p><ul>{suite("house", "home", HOME_LIVE, f'<li><a href="{prefix}home/juno.html">🏡 Juno by Busy</a></li><li><a href="{PRODUCTS["juno"]["url"]}" target="_blank" rel="noopener">With Juno · {PRODUCTS["juno"]["price"]} ↗</a></li>')}</ul></div>
-  <p class="foot-claude">Each expert runs on your own computer (32 GB of memory or more), or via your Ollama account, or your Claude account.</p>
+  <div class="foot-busy"><span class="brandmark"><span class="blob" aria-hidden="true">✦</span>Busy</span><p>Busy is the one place where a small business owner and their AI assistant run the business together, and the owner stays in charge.</p></div>
+  <div><h2>Busy Business</h2>{row([("business/index.html#how", "How it works"), ("business/index.html#brand-growth", "Brand growth"), ("business/tools.html", f"The {len(tools)} tools"), ("business/download.html", "Download free"), ("business/index.html#guides", "Guides and checklists")])}</div>
+  <div><h2>Paid apps</h2>{row(paid)}</div>
+  <div><h2>More from Busy</h2><ul>{re.sub(r"(<a .*?</a>)", r"<li>\1</li>", more_links(prefix))}</ul></div>
+  <div><h2>Busy</h2>{row([("about.html", "About"), ("updates.html", "What's new"), ("press.html", "Press"), ("privacy.html", "Privacy"), ("terms.html", "Terms")])}</div>
+  <!--langs-->
 </div>{download_panel(prefix)}</footer>"""
-
-
-
-def rentals_footer(prefix: str, suite) -> str:
-    """Busy Rentals in the footer, under Busy Home: only once it is live."""
-    return (f'<p style="margin-top:22px"><b>🔑 Busy Rentals</b></p><ul>'
-            + suite("rentals", "rentals", True, f'<li><a href="{prefix}rentals/wren.html">🔑 Wren by Busy</a></li><li><a href="{WREN["url"]}" target="_blank" rel="noopener">With Wren · {WREN["price"]} ↗</a></li>')
-            + "</ul>")
 
 
 # Icons the website (and crawlers) can fetch: not under app/, which robots.txt keeps out.
@@ -986,7 +791,7 @@ def head(title: str, desc: str, path: str, prefix: str, extra: str = "", image: 
     url = f"{SITE_URL}/{path}"
     img = f"{SITE_URL}/assets/{image}"
     return f"""<!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1000,6 +805,7 @@ def head(title: str, desc: str, path: str, prefix: str, extra: str = "", image: 
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="{img}"><meta name="twitter:image:alt" content="{e(IMAGES["assets/" + image][1])}">
 <meta name="theme-color" content="#FFC93C">
 {ICONS.replace("{prefix}", prefix)}
+<link rel="preload" href="{prefix}assets/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{prefix}app/shared/brand.css">
 <link rel="stylesheet" href="{prefix}assets/site.css">
 {extra}</head>"""
@@ -1133,7 +939,8 @@ def tool_page(t: dict, tools: list, scene: str) -> str:
     <div class="center reveal"><h2 class="big">Works even better with</h2><p class="lead">All {words(len(tools))} tools share your clients, your logo and your folder.</p></div>
     <div class="rel-grid">{related}</div>
   </div></section>
-{"" if t["id"] == "marketing" else olaf_strip("../")}  <section class="section" id="faq"><div class="wrap">
+{end_block("business")}
+  <section class="section" id="faq"><div class="wrap">
     <div class="center reveal"><h2 class="big">Questions</h2></div>
     <div class="faq reveal">{faq}</div>
   </div></section>
@@ -1159,7 +966,7 @@ def tools_index(tools: list) -> str:
 <main id="main" class="wrap">
   <section class="center" style="padding:70px 0 40px"><h1 class="reveal">The whole toolbox 🧰</h1><p class="lead reveal">{words(len(tools)).capitalize()} free tools that share one folder, one client list and one look. Pick one to see what it does.</p></section>
   <div class="rel-grid all">{cards}</div>
-{olaf_strip("../")}
+{end_block("business")}
   <div class="ad-slot" data-ad="tool"></div>
 </main>
 {footer("../", tools)}
@@ -1247,50 +1054,6 @@ def tool_sources(t: dict) -> str:
   </div></section>"""
 
 
-# What the suite's expert does with each tool, in one line, for the strip on the tool's page (and the one under Busy
-# Kitchen's tools). Each line is a job the expert's skills really have; none promises a result.
-EXPERT_STRIPS = {
-    "growth": {"library": "Ivy answers your questions from what you saved in your Library, and names the sources.",
-               "learning": "Ivy turns a gap in your skills into a week-by-week plan in your Learning Planner, at the hours you really have.",
-               "skills": "Ivy lays a job advert next to your Skills Map: what matches, with its proof, and what is missing.",
-               "wins": "Ivy brings back the wins you never wrote down, with a short interview, and saves each with what changed.",
-               "jobs": "Ivy reads the advert in your Job Tracker and prepares the CV, the cover letter and the interview questions for that job.",
-               "cv": "Ivy writes a CV version for one job from your real wins, and your LinkedIn headline and About from the same facts.",
-               "stories": "Ivy shapes your wins into interview stories and practises them with you, one question at a time.",
-               "contacts": "Ivy drafts the message to catch up, to ask for a referral or to say thank you. You send it.",
-               "review": "Ivy runs the weekly check-in with you: what moved, what was hard, and a small plan for next week, saved in your Weekly Review."},
-    "home": {"papers": "Juno reads the scans in your Paper Trail, gives each a clear title, its dates and its person, and says what each one asks of you.",
-             "contracts": "Juno reads the contract or the policy and fills in the cost, the term and the last day to cancel. Before it renews, she lays out keep, switch or cancel.",
-             "upkeep": "Juno plans a repair or a renovation with you, from the quotes to ask for to the order of the work, and adds the upkeep that follows.",
-             "inventory": "After water damage or a break-in, Juno lists what was lost from your Home Inventory, with values and proof, and drafts the claim letter.",
-             "letters": "Juno writes the cancellation, the complaint, the claim or the objection from the facts in your own papers, ready in Letters.",
-             "moving": "Juno plans the move back from moving day and drafts a change-of-address letter for every contract.",
-             "binder": "Juno fills in Just in Case with you, section by section, in a calm conversation. She never asks for passwords or PINs.",
-             "costs": "Juno adds this month's costs from your bills and receipts and works out who owes whom, in the fewest payments."},
-    "rentals": {"homes": "Wren reads the tenancy agreement and fills in the tenants, the dates, the rent and the deposit, and prepares each check that falls due.",
-                "rent": "Wren drafts a friendly reminder when the rent is late, checks the deposit against your country's cap and prepares the deposit letter at the end.",
-                "rentletters": "Wren drafts the welcome letter, the reply to a repair report and the note about a visit. You send them.",
-                "rentcosts": "Wren sorts a pile of bills and receipts into costs per home, and puts the year's figures together for you or your accountant."},
-    "kitchen": {"": "Sal cooks with what's left, plans your week and writes the shopping list from it, minus what is in your pantry."},
-}
-EXPERT_OF = {"growth": "ivy", "home": "juno", "rentals": "wren", "kitchen": "sal"}  # the expert of each suite's folder
-
-
-def expert_strip(folder: str, tool: str = "") -> str:
-    """One line on what the suite's expert does with this very tool, the price, the Claude sentence and the way to the
-    expert's own page (Busy Business has olaf_strip)."""
-    key = EXPERT_OF[folder]
-    x, line = PRODUCTS[key], EXPERT_STRIPS[folder].get(tool)
-    if not line:
-        return ""
-    mark = '<span class="e" aria-hidden="true">🧂</span>' if key == "sal" else f'<img src="../assets/{key}-mark.svg" alt="" width="56" height="56">'
-    return f"""  <section class="wrap expert-strip reveal"><div class="card">
-    {mark}
-    <div><b>With {x["adds"]} · {x["price"]} once</b><p>{e(line)}</p>{claude_line()}</div>
-    <a class="btn" href="{EXPERTS[key]["page"]}">Meet {x["who"]} →</a>
-  </div></section>"""
-
-
 def suite_tool_page(t: dict, ts: list, folder: str) -> str:
     x, by_id = SUITE_PAGES[folder], {i["id"]: i for i in ts}
     url = f'{SITE_URL}/{folder}/{t["id"]}.html'
@@ -1309,7 +1072,7 @@ def suite_tool_page(t: dict, ts: list, folder: str) -> str:
             f'<img class="guide" src="../app/shared/places/{x["place"]}/{x["guide"]}-point.png" alt="" width="300" height="354"></figure>')
     return f"""{head(f'{t["title"]} · {x["name"]}', t["description"], f'{folder}/{t["id"]}.html', "../", ld, image=f'og-{x["expert"]}.png')}
 <body class="site app-{t["color"]}">
-{nav("../", ("⬇️ Download free", "index.html#get"))}
+{nav("../")}
 <main id="main">
   <section class="tool-hero">
     <div class="blob" style="width:460px;height:460px;background:var(--{t["color"]});right:-140px;top:-120px"></div>
@@ -1338,7 +1101,7 @@ def suite_tool_page(t: dict, ts: list, folder: str) -> str:
     <div class="center reveal"><h2 class="big">Works even better with</h2><p class="lead">All {words(len(ts))} tools share your folder.</p></div>
     <div class="rel-grid">{related}</div>
   </div></section>
-{expert_strip(folder, t["id"])}
+{end_block(folder)}
   <section class="section" id="faq"><div class="wrap">
     <div class="center reveal"><h2 class="big">Questions</h2></div>
     <div class="faq reveal">{faq}</div>
@@ -1418,128 +1181,6 @@ OLAF_GROUP_LINES = {
 }
 
 
-def olaf_page(tools: list) -> str:
-    """Olaf's product page, with its skill list built from the library itself: the groups, how many skills each has and
-    their names. What a group does is said in one plain line of our own (OLAF_GROUP_LINES)."""
-    lib = olaf_lib()
-    n_skills = len(lib["skills"])
-    def name(i):
-        n = " ".join(w.capitalize() for w in i.split("-"))
-        for a, b in (("Icp", "ICP"), ("Seo", "SEO"), ("Geo", "GEO"), ("Pr ", "PR "), ("Ab ", "A/B ")):
-            n = n.replace(a, b)
-        return n
-    def group_line(label):
-        return next((line for k, line in OLAF_GROUP_LINES.items() if label.endswith(k)), "")
-    groups = "".join(
-        f'<details class="card sk-group reveal"{" open" if k == 0 else ""}><summary><b>{e(label)}</b><small>{len(ids)} skills</small></summary>'
-        f'<p class="sk-line">{e(group_line(label))}</p><p class="sk-names">'
-        + "".join(f"<span>{e(name(i))}</span>" for i in ids) + "</p></details>"
-        for k, (label, ids) in enumerate(lib["groups"]))
-    stages = ["Know how you grow", "Be easy to find and buy", "Own your moments and assets", "Plan always-on reach", "Show up every month", "Measure and learn"]
-    stage_why = ["Who buys, the moments they need you, what they know you by, your budget and hours.",
-                 "Google profile, opening hours, prices, reviews, booking: often the cheapest growth there is.",
-                 "Link your name to the common buying moments, and use the same colours and signs everywhere.",
-                 "A small, steady presence every month beats one big burst. Reach new buyers, not only regulars.",
-                 "Posts, newsletter, press and offers, written with you and checked before they go out.",
-                 "New customers per month from your invoices, a brand survey now and then, and what to change."]
-    feats, project_feats, faq = OLAF_FEATS, OLAF_PROJECT_FEATS, OLAF_FAQ
-    # What Olaf brings, said of Olaf alone (no other way of doing it beside him).
-    gives = [("Built on proven marketing science", "✓ In every answer"),
-             ("Knows your business and remembers results", "✓ Your profile, plan, numbers and every piece of work"),
-             ("Tells you what to do next", "✓ A 90-day plan and a weekly check-in"),
-             ("Does the work", "✓ Drafts it all; you approve"),
-             ("Reads your real sales numbers", "✓ From your Busy invoices"),
-             ("Your data", "Stays on your computer"),
-             ("Cost", f'{PRODUCTS["olaf"]["price"]} once, {OWN_AI}')]
-    ld = jsonld({"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Olaf by Busy", "applicationCategory": "BusinessApplication",
-                 "operatingSystem": WREN_RUNS_ON, "url": f"{SITE_URL}/business/olaf.html",
-                 "description": "An AI brand consultant for small businesses: a 90-day marketing plan, project plans, a weekly check-in and the work done with you, built on proven marketing science.",
-                 "offers": {"@type": "Offer", "price": PRODUCTS["olaf"]["amount"], "priceCurrency": "USD", "url": PRODUCTS["olaf"]["url"]}}) + jsonld({
-        "@context": "https://schema.org", "@type": "FAQPage",
-        "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]})
-    return f"""{head("Olaf, your brand consultant · Busy", "Olaf understands your brand, helps you build it and does the technical marketing for you, in the Busy browser beside you. Built on proven marketing science. On your own computer, Ollama or Claude.", "business/olaf.html", "", ld, image="og-olaf.png")}
-<body class="site app-grape">
-{nav("")}
-<main id="main">
-  <section class="tool-hero">
-    <div class="blob" style="width:460px;height:460px;background:var(--grape);right:-140px;top:-120px"></div>
-    <div class="wrap tool-hero-grid">
-      <div class="reveal from-left">
-        <img class="olaf-hero-mark" src="assets/olaf-mark.svg" alt="" width="96" height="96">
-        <p class="kicker">Olaf · your brand consultant · by Busy</p>
-        <h1>Be the name people think of first.</h1>
-        <p class="lead">Olaf is your brand consultant. He puts your brand on one page, plans your next 90 days and checks in every week. Then he prepares the work for your yes: the posts, the review requests, the reminders, the plan. Everything rests on decades of marketing science about how people really buy.</p>
-        <div class="ctas">{itch_button("olaf", "Get Busy Business with Olaf", big=True)}<a class="btn btn-big" href="app/apps/olaf/index.html">👀 Try the demo</a></div>
-        <p class="note">{OLAF_PRICE} · On your own computer, Ollama or Claude · Nothing is sent to us</p>
-        {claude_line()}
-      </div>
-      <div class="stage solo reveal from-right"><div class="mock" style="--active:var(--grape)"><div class="mock-bar"><i></i><i></i><i></i><b>Olaf</b></div>
-        <div class="olaf-mock">
-          <p class="om-title">Stage 2 of 6: Be easy to find and buy</p>
-          <div class="om-stages">{"".join(f'<span class="{c}">{x}</span>' for x, c in (("✓", "done"), ("2", "now"), ("3", ""), ("4", ""), ("5", ""), ("6", "")))}</div>
-          <p class="om-h">This week · about an hour</p>
-          <ul><li class="done">Add prices and photos to your Google profile</li><li>Ask five happy customers for a review</li><li>Post the two "before the weekend ride" posts</li></ul>
-          <div class="om-bubble">Your review request is ready. Send it by text on Thursday, after the morning rush. 🚲</div>
-        </div></div></div>
-    </div>
-  </section>
-  {film_top("olaf", "../")}
-  <section class="section"><div class="wrap">{expert_intro("olaf", "Rivet", "app/shared/places/workshop/rivet-hello.png", "business/index.html#upstairs", "", free="business/download.html", job=True, meet="")}</div></section>
-  {browser_section("olaf")}
-  <section class="section"><div class="wrap">
-    <div class="center reveal"><h2 class="big">What Olaf does</h2><p class="lead">The free Marketing Studio gives you the playbooks. Olaf runs them with you, week after week.</p></div>
-    <div class="feats">{"".join(f'<div class="card feat reveal pop" style="transition-delay:{i * .06:.2f}s"><span class="fe">{f[0]}</span><h3>{e(f[1])}</h3><p>{e(f[2])}</p></div>' for i, f in enumerate(feats))}</div>
-  </div></section>
-  <section class="section tint" style="--c:var(--grape)"><div class="wrap">
-    <div class="center reveal"><h2 class="big">Six stages, in the order that grows a business</h2><p class="lead">Olaf works out where you are and starts there. Most businesses keep cycling through the last two.</p></div>
-    <div class="steps six">{"".join(f'<div class="card step reveal" style="--c:var(--grape);transition-delay:{i * .06:.2f}s"><span class="num">{i + 1}</span><h3>{e(s)}</h3><p>{e(stage_why[i])}</p></div>' for i, s in enumerate(stages))}</div>
-  </div></section>
-{paths_block("", on_olaf=True)}
-  <section class="section" id="projects"><div class="wrap">
-    <div class="center reveal"><h2 class="big">Your projects, run with you</h2><p class="lead">The free Project Planner holds the plan. Olaf keeps it honest: it writes the plan with you, checks in every week and does the paperwork.</p></div>
-    <div class="feats">{"".join(f'<div class="card feat reveal pop" style="transition-delay:{i * .06:.2f}s"><span class="fe">{f[0]}</span><h3>{e(f[1])}</h3><p>{e(f[2])}</p></div>' for i, f in enumerate(project_feats))}</div>
-  </div></section>
-  <section class="section" id="skills"><div class="wrap">
-    <div class="center reveal"><h2 class="big">{n_skills} skills behind the coach</h2><p class="lead">Olaf picks the right one for each step. You can also run any of them yourself.</p></div>
-    <div class="sk-groups">{groups}</div>
-  </div></section>
-  <section class="section" id="why"><div class="wrap">
-    <div class="center reveal"><h2 class="big">An expert at your side</h2><p class="lead">What Olaf brings to your marketing, week after week.</p></div>
-    <div class="cmp gives reveal" role="region" aria-label="What Olaf brings" tabindex="0"><table>
-      <thead><tr><th></th><th>Olaf</th></tr></thead>
-      <tbody>
-        {"".join(f"<tr><td>{e(a)}</td><td>{e(b)}</td></tr>" for a, b in gives)}
-      </tbody></table></div>
-  </div></section>
-  <section class="section" id="get"><div class="wrap">
-    <div class="card get-olaf reveal">
-      <span class="e">🧭</span>
-      <div><h2>Get Olaf</h2>
-        <p>Olaf comes inside <b>{PRODUCTS["olaf"]["name"]}</b>, sold on itch.io for {PRODUCTS["olaf"]["price"]} once: an introductory price. He runs on your own computer, Ollama or Claude.</p>
-        <ul class="get-list"><li>Olaf: the growth coach, setup, dashboard, insights and content calendar</li><li>{n_skills} skills for marketing and projects, built on proven marketing science</li><li>The full Busy toolbox in the same download</li><li>Every update, no subscription</li></ul>
-        <div class="row-flex">{itch_button("olaf", big=True)}<a class="btn btn-big" href="claude-key.html">How Olaf connects</a></div>
-        {claude_line()}
-        <p class="faint" style="font-size:.88rem;margin-top:8px">The free Busy download never contains Olaf. The demo shows an example business; Olaf's work and the AI run only in the paid version.</p></div>
-    </div>
-  </div></section>
-  <section class="section" id="faq"><div class="wrap">
-    <div class="center reveal"><h2 class="big">Questions</h2></div>
-    <div class="faq reveal">{"".join(f"<details><summary>{e(q)}</summary><p>{e(a)}</p></details>" for q, a in faq)}</div>
-  </div></section>
-  <section class="final">
-    <h2 class="reveal pop">Your marketing and your projects, with an expert.</h2>
-    <p class="lead reveal" style="margin-top:14px;color:var(--ink-2);font-size:1.2rem">Try the demo with an example business, or get Olaf and keep it all in your own folder.</p>
-    <div class="row-flex" style="justify-content:center;margin-top:10px">{itch_button("olaf", "Get Busy Business with Olaf", big=True)}<a class="btn btn-big ghost-light" href="app/apps/olaf/index.html">👀 Try the demo</a></div>
-    {claude_line()}
-  </section>
-</main>
-{footer("", tools)}
-<script src="assets/site.js"></script>
-</body>
-</html>
-"""
-
-
 # ---------- brain games: free, daily, in the browser ----------
 # The puzzles themselves are made in the browser by website/assets/games/engine.js; these are the
 # pages around them. Classic puzzle types under our own names, never another site's names or art.
@@ -1610,11 +1251,11 @@ def app_download(word: str, name: str) -> str:
 # phone, where an installer is of no use) and the expert that goes with it, in one line.
 DOWNLOAD_DEMO = {"business": "app/index.html", "growth": "app/growth.html", "home": "app/home.html", "rentals": "app/rentals.html",
                  "games": "games/index.html", "tucks-errand": "games/tucks-errand.html"}
-DOWNLOAD_EXPERT = {"business": ("olaf", "He puts your brand on one page and prepares the work."),
-                   "growth": ("ivy", "She finds the words for your review, your raise and your next job."),
-                   "home": ("juno", "She reads the letter and drafts the reply."),
-                   "rentals": ("wren", "She reads the tenancy and drafts every letter."),
-                   "kitchen": ("sal", "He cooks with what is left and plans your week.")}
+DOWNLOAD_EXPERT = {"business": ("olaf", "Your AI assistant puts your brand on one page and prepares the work."),
+                   "growth": ("ivy", "Your AI assistant finds the words for your review, your raise and your next job."),
+                   "home": ("juno", "Your AI assistant reads the letter and drafts the reply."),
+                   "rentals": ("wren", "Your AI assistant reads the tenancy and drafts every letter."),
+                   "kitchen": ("sal", "Your AI assistant cooks with what is left and plans your week.")}
 if KITCHEN_LIVE:  # the free Busy Kitchen has installers too (3.0); its demo is the kitchen itself, in the browser
     DOWNLOAD_DEMO["kitchen"] = "app/kitchen.html"
 
@@ -1628,9 +1269,9 @@ def download_panel(prefix: str) -> str:
     It waits in a <template> in every page's footer, so its words are translated with the page and its links are
     right in every folder; site.js keeps the parts for this app and this system."""
     experts = "".join(
-        f'<div class="dl-expert" data-dl-expert="{suite}"><p><b>While it downloads: meet {PRODUCTS[k]["who"]}.</b> <span>{e(line)}</span> '
+        f'<div class="dl-expert" data-dl-expert="{suite}"><p><b>Want the work prepared for you?</b> <span>{e(line)}</span> '
         f'<span class="expert-chip {k}">{PRODUCTS[k]["price"]} once</span></p><p>{claude_small()}</p>'
-        f'<a class="btn" href="{prefix}{EXPERT_PAGE[k]}">Meet {PRODUCTS[k]["who"]} →</a></div>'
+        f'<a class="btn" href="{prefix}{EXPERT_PAGE[k]}">See {PRODUCTS[k]["suite"]} with your AI assistant</a></div>'
         for suite, (k, line) in DOWNLOAD_EXPERT.items() if k in PRODUCTS)
     demos = "".join(f'<a data-suite="{suite}" href="{prefix}{page}"></a>' for suite, page in DOWNLOAD_DEMO.items())
     return f"""<template id="dl-panel"><div class="dl-panel card" role="dialog" tabindex="-1">
@@ -1693,31 +1334,36 @@ def games_hub() -> str:
     faq = "".join(f"<details><summary>{e(q)}</summary><p>{e(a)}</p></details>" for q, a in questions[len(GAMES_ANSWERS):])
     ld = faq_ld(questions)
     desc = f"Free daily brain games from Busy: Stars, Duo, Trail and Six. A new logic puzzle every day and {GAME_LEVELS:,} levels each. In your browser or as an app. No account."
-    extra = ld + '<link rel="stylesheet" href="../assets/games/games.css">' + PLACE_HEAD.format(first="../assets/parlour/room-kiosk-1920.jpg")
+    extra = ld + '<link rel="stylesheet" href="../assets/games/games.css">'
     return f"""{head("Free brain games: a new puzzle every day · Busy", desc, "games/index.html", "../", extra, image="og-games.png")}
 <body class="site app-sun" data-hub>
-{nav("../", explore("../"))}
+{nav("../")}
 <main id="main">
-  {place_html("parlour", PARLOUR_STEPS, parlour_card, "The Puzzle Parlour: a tour of Busy Games", decals=PARLOUR_DECALS, model="../assets/zip/zip.glb", height=1.3)}
   <div class="wrap">
-  <figure class="film film-first reveal" id="film"><video controls playsinline preload="none" poster="../assets/films/busy-games.jpg" src="../assets/films/busy-games.mp4" aria-label="The brain games: a short film"></video><figcaption class="center">The four brain games in 24 seconds. Free, a new puzzle every day. <a href="../films/busy-games.html">The film on its own page →</a></figcaption></figure>
-  {street_block("../", wrap=False)}
+  <section class="games-hero"><h1>Brain breaks 🧩</h1><p class="lead">Four free logic puzzles. A new one every day, and {GAME_LEVELS:,} levels each when you want more. Make your coffee break fun again.</p><span class="streak" data-streak></span></section>
   <div class="game-cards" id="games">{cards}</div>
+  {street_block("../", wrap=False)}
+  <figure class="film reveal" id="film"><video controls playsinline preload="none" poster="../assets/films/busy-games.jpg" src="../assets/films/busy-games.mp4" aria-label="The brain games: a short film"></video><figcaption class="center">The four brain games in 24 seconds. Free, a new puzzle every day. <a href="../films/busy-games.html">The film on its own page →</a></figcaption></figure>
   <section class="section" id="get-app"><div class="center reveal"><h2 class="big">Play without a browser</h2>
     <p class="lead">Busy Games as a free app on your computer: the same puzzles, your streak kept, and it works offline.</p>
     {app_download("Games", "Busy Games")}</div></section>
   {in_short("Busy Games", GAMES_ANSWERS, wrap=False)}
   <section class="section" id="faq"><div class="center reveal"><h2 class="big">Questions</h2></div><div class="faq reveal">{faq}</div></section>
+  <!-- guides --><!-- /guides -->
+  {handoff("../")}
   </div>
 </main>
 {footer("../", json.loads(TOOLS_JSON.read_text()))}
 <script src="../assets/games/engine.js"></script>
 <script src="../assets/games/play.js"></script>
 <script src="../assets/site.js"></script>
-<script type="module" src="../assets/place.js"></script>
 </body>
 </html>
 """
+
+
+def handoff(prefix: str) -> str:
+    return SP.handoff(SimpleNamespace(**globals()), prefix)
 
 
 def game_page(g: dict) -> str:
@@ -1733,7 +1379,7 @@ def game_page(g: dict) -> str:
     three = '<script type="importmap">{"imports":{"three":"../assets/vendor/three/build/three.module.min.js"}}</script>'
     return f"""{head(g["title"], g["desc"], f'games/{g["id"]}.html', "../", ld + '<link rel="stylesheet" href="../assets/games/games.css">' + three, image="og-games.png")}
 <body class="site app-{g["color"]}" data-game="{g["id"]}">
-{nav("../", explore("../"))}
+{nav("../")}
 <main id="main" class="game-page">
   <a class="crumbs" href="index.html">← All games</a>
   <h1>{g["emoji"]} {e(g["h1"])}</h1>
@@ -1742,6 +1388,7 @@ def game_page(g: dict) -> str:
   <section class="game-rules card" style="padding:18px 22px"><h2>How to play</h2><ol>{rules}</ol></section>
   <section class="section" style="padding-bottom:0"><h2>More brain breaks</h2><div class="more-games">{others}</div></section>
   <section class="section" id="faq"><h2>Questions</h2><div class="faq">{faq}</div></section>
+  {handoff("../")}
 </main>
 {footer("../", json.loads(TOOLS_JSON.read_text()))}
 <script src="../assets/games/engine.js"></script>
@@ -1794,7 +1441,7 @@ def growth_page(tools: list) -> str:
         desc = "Busy Growth, coming soon: free tools to grow your career. A library of what you learn, skills, wins, job tracker and CV builder, plus Ivy, your career coach."
         return f"""{head("Busy Growth: free tools to grow your career (soon)", desc, "growth/index.html", "../", image="og-ivy.png")}
 <body class="site app-mint">
-{nav("../", explore("../"))}
+{nav("../")}
 <main id="main">
   <section class="tool-hero">
     <div class="blob" style="width:460px;height:460px;background:var(--mint);right:-140px;top:-120px"></div>
@@ -1819,54 +1466,7 @@ def growth_page(tools: list) -> str:
 </body>
 </html>
 """
-    desc = (f"Know what you’re worth. Say it well. Busy Growth is a free personal growth tool for your next review, raise and job: {len(GROWTH_TOOLS)} tools for skills, wins, CVs and more. No account. "
-            f"With Ivy, your career coach, {PRODUCTS['ivy']['price']} once.")
-    steps = [("⬇️", "Install Busy Growth", "The free app for Mac and Windows, in beta. No account, no AI."),
-             ("🌱", "Open it", "Your files stay on your computer. The browser goes only where you send it."),
-             ("📁", "Your own folder", "Your library, skills, wins and CVs are saved as plain files in Documents/Busy/Growth. Move it into Google Drive or Dropbox to sync it."),
-             ("💼", "Start from LinkedIn", "Download your own data from LinkedIn and Busy fills in your jobs, education, skills and certificates in minutes.")]
-    how = "".join(f'<div class="card feat reveal pop"><span class="fe">{em}</span><h3>{e(n)}</h3><p>{e(d)}</p></div>' for em, n, d in steps)
-    extra = PLACE_HEAD.format(first="../assets/glasshouse/room-foot-1920.jpg")
-    return f"""{head("Busy Growth: know what you’re worth, and say it well", desc, "growth/index.html", "../", extra=extra + suite_ld("growth", desc) + faq_ld(GROWTH_ANSWERS), image="og-ivy.png")}
-<body class="site app-mint">
-{nav("../", ("⬇️ Download free", "#get"))}
-<main id="main">
-  {place_html("glasshouse", GLASSHOUSE_STEPS, glasshouse_card, "The Glasshouse: a tour of Busy Growth", next_label="Up a floor ↑", decals=GLASSHOUSE_DECALS,
-             model="../assets/pim/pim.glb", height=1.25, expert="ivy")}
-  {film_top("ivy")}
-  <section class="section"><div class="wrap">{expert_intro("ivy", "Pim", "../app/shared/places/glasshouse/pim-hello.png", "#upstairs", free_line=True, job=True)}</div></section>
-  {new3_band("growth")}
-  <section class="section" id="tools"><div class="wrap">
-    <div class="center reveal"><h2 class="big">{len(GROWTH_TOOLS)} tools that work together</h2><p class="lead">A gap in your skills becomes a plan, the plan becomes a win, the win becomes a CV line and an interview story.</p></div>
-    <div class="feats">{feats}</div>
-  </div></section>
-  <section class="section"><div class="wrap">
-    <div class="card ivy-card reveal"><span style="font-size:3.4rem" aria-hidden="true">💼</span>
-      <div><p class="kicker">Works with LinkedIn, the honest way</p><h2>Your LinkedIn in, and back out</h2>
-      <p>LinkedIn lets every member download their own data. Busy reads that file on your computer and fills in your career, skills, certificates and, if you like, your connections. Then the CV Builder gives your profile back: headline, About and every job as text to paste, within LinkedIn's limits, with a checklist of what recruiters look for. No password, no extension, nothing sent anywhere.</p></div></div>
-  </div></section>
-  {in_short("Busy Growth", GROWTH_ANSWERS)}
-  <section class="section" id="get"><div class="wrap">
-    <div class="center reveal"><h2 class="big">Get Busy Growth</h2><p class="lead">Free, the whole set. No account, no subscription, nothing sent to us.</p></div>
-    <div class="feats">{how}</div>
-    <div class="center" style="margin-top:22px">{app_download("Growth", "Busy Growth")}
-      <p class="faint" style="margin-top:10px">New in 3.0: the Busy browser and Groundwork, free in the app.</p>
-      <p class="faint" style="margin-top:10px">Can’t install apps? <a href="../downloads/busy-growth.zip" download>Use the browser version (zip)</a> in Chrome or Edge.</p>
-      <p class="faint" style="margin-top:10px">Want the expert too? <a class="out" href="{PRODUCTS["ivy"]["url"]}" target="_blank" rel="noopener">{PRODUCTS["ivy"]["name"]} · {PRODUCTS["ivy"]["price"]} <span aria-hidden="true">↗</span></a></p>
-      {claude_line("center")}</div>
-  </div></section>
-  {ivy}
-  {f'''<section class="section"><div class="wrap center">
-    <h2 class="big">Want to know when Ivy is ready?</h2>
-    {signup}
-  </div></section>''' if GROWTH_WAITLIST_ENDPOINT else ""}
-</main>
-{footer("../", tools)}
-<script src="../assets/site.js"></script>
-<script type="module" src="../assets/place.js"></script>
-</body>
-</html>
-"""
+    return SP.suite_page(SimpleNamespace(**globals()), "ivy", tools)
 
 
 HOME_TOOLS = [("🗂️", "Paper Trail", "Passports, policies, contracts and warranties in one place, searchable down to the words inside a PDF, with a nudge before anything expires."),
@@ -1879,73 +1479,6 @@ HOME_TOOLS = [("🗂️", "Paper Trail", "Passports, policies, contracts and war
               ("🧮", "Shared Costs", "Who paid what, and who owes whom: split equally, by income share or your own way, between any number of people.")]
 
 
-# Tuck, the Busy Home helper, lives on the Busy Home page (assets/tuck/tuck.js, the model from the Busy Studio).
-# Not an AI: these are its lines. One per tool (said when you point at it), one per part of the page, and a few
-# for when you poke it. Moves: Idle, Waving, Happy, Victory.
-# Tuck's house: the Busy Home page as a place (assets/place.js). Each step is a room rendered in the
-# Busy Studio (Unreal Engine), with the live Tuck on top. Per step: the room it shows (plate), its title,
-# what Tuck says and does when you arrive, the card's words, and what happens when you click something in
-# the room ("acts": the spot's id from the studio's rooms.json, Tuck's move, his line, the result card, and
-# what else happens: "next", "confetti", "beep", "show:<decal>").
-# Tuck is not an AI: these are its lines. Moves: Idle, Waving, Happy, Victory, PointingGesture, Stomping,
-# Typing, JoggingWithBox, Walk.
-HOUSE_STEPS = [
-    {"id": "door", "title": "Tuck's front door", "say": "Hi, I'm Tuck! I keep a household's paperwork in order. Knock, and I'll show you around.", "move": "Waving",
-     "acts": [("door", "Happy", "Come in, come in! Mind the keys.", "", "next")]},
-    {"id": "papers", "title": "Hallway · Paper Trail", "tool": "papers", "kicker": "Paper Trail", "h": "Never miss an expiry date again",
-     "p": "Passports, policies, contracts and warranties in one place, searchable down to the words inside a PDF, with a nudge before anything expires.",
-     "task": "Tap the passport on the drawers.", "say": "The hallway. Passports, policies, warranties: I keep them all, and I can find any of them.",
-     "acts": [("passport", "PointingGesture", "This passport expires in four months. I'll nudge you now, so there's time to renew.",
-               "<b>🗂️ Passport</b><span>Expires in 4 months</span><span>⏰ Reminder set: today, with time to renew</span>", "")]},
-    {"id": "contracts", "title": "Kitchen · Contracts & Renewals", "tool": "contracts", "kicker": "Contracts & Renewals", "h": "The last day to cancel, before it renews",
-     "p": "Insurance, energy, phone, the gym: what each costs a month and the last day to cancel before it renews by itself.",
-     "task": "Tap the contract on the fridge.", "say": "The kitchen. That gym contract on the fridge renews by itself next month…",
-     "acts": [("contract", "PointingGesture", "Gym: €34.95 a month. The last day to cancel is in 12 days. Shall we?",
-               "<b>🔁 Fit Utrecht</b><span>€34.95 a month · renews by itself in 1 month</span><span><b>Last day to cancel: in 12 days</b></span>"
-               "<button type=\"button\" class=\"btn btn-primary\" data-house-do=\"stamp\">✂️ Stamp it: cancel in time</button>", ""),
-              ("stamp", "Victory", "Cancelled in time! It stops instead of renewing for another year. That's what I live for.",
-               "<b>✅ Cancelled in time</b><span>Saves €419 a year</span><span>✉️ The cancellation letter is ready in Letters</span>", "confetti")]},
-    {"id": "upkeep", "title": "Boiler cupboard · Home Upkeep", "tool": "upkeep", "kicker": "Home Upkeep", "h": "Every job around the house, on time",
-     "p": "The boiler service, smoke alarms and gutters: when each is due, when it was done, by whom and for how much.",
-     "task": "Tap the smoke alarm, or the boiler.", "say": "The boiler cupboard. Smoke alarms, the boiler, the gutters: I keep the dates.",
-     "acts": [("smoke_alarm", "Happy", "Beep! It works. The next test is in six months; it's on the list.",
-               "<b>🛠️ Smoke alarm</b><span>Tested today</span><span>Next test: in 6 months</span>", "beep"),
-              ("boiler", "PointingGesture", "The boiler service is due in three weeks. I'll remind you before the cold comes.",
-               "<b>🔥 Boiler service</b><span>Due in 3 weeks</span><span>Last time: Warm &amp; Co, €95</span>", "")]},
-    {"id": "inventory", "title": "Living room · Home Inventory", "tool": "inventory", "kicker": "Home Inventory", "h": "What you own, ready for a claim",
-     "p": "What you own, room by room, with photos, receipts and warranties. After a break-in, the claim pack is one click away.",
-     "task": "Tap the TV, then the sofa.", "say": "The living room. If something ever happens, you'll want to know what was here.",
-     "acts": [("tv", "PointingGesture", "TV: bought in 2024 for €449. Photo and receipt saved.",
-               "<b>📺 Television</b><span>€449 · bought 2024 · receipt ✓</span>", ""),
-              ("sofa", "Happy", "Sofa: €899. After a break-in, the claim pack is one click.",
-               "<b>🛋️ Sofa</b><span>€899 · bought 2023 · receipt ✓</span><span><b>Claim pack: 2 items, €1,348</b> · one PDF</span>", "")]},
-    {"id": "letters", "title": "Study · Letters", "tool": "letters", "kicker": "Letters", "h": "The letter writes itself",
-     "p": "Cancel, complain, claim, object or ask for your data: letters with your details, the company and the dates filled in.",
-     "task": "Tap the laptop.", "say": "My study. Cancel, complain, claim: the letter writes itself.",
-     "acts": [("laptop", "Typing", "Your details, the company, the dates: all filled in. You just sign.",
-               "<b>✉️ Cancellation</b><span data-type>Dear Fit Utrecht, I hereby cancel my membership (no. 2187) as of the end of the current term, 30 November. Please confirm in writing. Kind regards, Sam de Boer</span>", "")]},
-    {"id": "moving", "title": "Attic · Moving Planner", "tool": "moving", "kicker": "Moving Planner", "h": "Moving day, worked back",
-     "p": "A checklist worked back from moving day, and everyone to tell, with your contracts already on the list.",
-     "task": "Tap the boxes.", "say": "The attic. Moving house? I count back from moving day.",
-     "acts": [("boxes", "JoggingWithBox", "Eight weeks to go. Everyone to tell is on the list already, your contracts too.",
-               "<b>🚚 Moving day: in 8 weeks</b><ul class=\"house-ticks\"><li data-tick>Give notice on the rent</li><li data-tick>Tell the energy company, internet and gym</li><li data-tick>Book the van</li><li data-tick>Forward the post</li></ul>", "")]},
-    {"id": "binder", "title": "Safe corner · Just in Case", "tool": "binder", "kicker": "Just in Case", "h": "What your family would need",
-     "p": "Everything your family would need if something happened to you: people to call, where things are, wishes. One PDF.",
-     "task": "Tap the safe.", "say": "The safe corner. The binder your family would need if something happened to you.",
-     "acts": [("safe", "Victory", "People to call, where everything is, your wishes: one PDF. Important stuff.",
-               "<b>📕 Just in Case</b><span>6 people · 14 documents · wishes</span><span>One PDF for the family</span>", "confetti")]},
-    {"id": "upstairs", "plate": "juno", "title": "Upstairs · Juno", "expert": "juno",
-     "h": "Juno reads the letter and writes the reply", "task": "Tap the letter on Juno's desk.",
-     "p": "Upstairs, in the gable, works Juno: Busy Home's household assistant. She explains a letter in plain words, says what to do by when, and writes the reply, from your own Busy Home files.",
-     "say": "Hello, I'm Juno. Tuck keeps the paperwork in order; I read the letters. Hand me one.", "move": "Waving",
-     "acts": [("desk", "Thinking>Writing>Nodding", "An energy bill with a higher monthly amount. Here's what it says, and your reply.",
-               "<b>📬 The energy bill, explained</b><span>Your monthly payment goes from €118 to €142 from 1 December.</span>"
-               "<span>⏰ Send a meter reading before 14 November: the new amount may be too high.</span>"
-               "<span class=\"faint\">An example. Juno works from your own letters, on your own computer, Ollama or Claude.</span>", "")]},
-    {"id": "home", "plate": "door", "title": "Take Tuck home", "say": "That's the tour! Take me home: I'm free, for Mac and Windows.", "move": "Waving", "acts": []},
-]
-
-
 EXPERTS = {  # the paid AI experts upstairs: their room and model (busy-studio), size next to Tuck, page and price
     "olaf": {"name": "Olaf", "size": 1.45, "page": "olaf.html", "price": lambda: PRODUCTS["olaf"]["price"] + " once"},
     "ivy": {"name": "Ivy", "size": 1.28, "page": "ivy.html", "price": lambda: PRODUCTS["ivy"]["price"] + " once"},
@@ -1953,9 +1486,6 @@ EXPERTS = {  # the paid AI experts upstairs: their room and model (busy-studio),
     "wren": {"name": "Wren", "size": 1.0, "page": "wren.html", "price": lambda: WREN["price"] + " once"},
     "sal": {"name": "Sal", "size": 1.0, "page": "sal.html", "price": lambda: SAL["price"] + " once"},
 }
-
-
-FREE_AND_PAID = "Free: the boring part made easy, with no account and no AI. Paid: the boring part done for you by an expert, for a few dollars, once. That is what keeps Busy going."
 
 
 # "One job, done": one worked example per expert, shown where the price and the buy button are (the expert's own page
@@ -2013,60 +1543,6 @@ ONE_JOB = {
 }
 
 
-def one_job(key: str, buy: str = "") -> str:
-    """The two cards of an expert's worked example. buy: what stands under them (the buy button and the Claude line on
-    the expert's own page; on a suite page the two doors follow, so nothing here)."""
-    j, who = ONE_JOB[key], PRODUCTS[key]["who"]
-    paper = "".join(f"<p>{e(line)}</p>" for line in j["give"])
-    back = "".join(f"<li>{e(line)}</li>" for line in j["back"])
-    return f"""<div class="one-job" id="one-job">
-      <div class="center reveal"><p class="kicker">{who} at work</p><h2 class="big">One job, done</h2></div>
-      <div class="job-cards">
-        <article class="card job-card job-in reveal"><p class="job-tag">You hand over</p><h3>{e(j["give_h"])}</h3><div class="job-paper">{paper}</div></article>
-        <article class="card job-card job-out reveal"><p class="job-tag">{who} hands back</p><h3>{e(j["back_h"])}</h3><ul class="job-list">{back}</ul>
-          <p class="job-yes"><b>Waiting for your yes</b> <span>{e(j["yes"])}</span></p></article>
-      </div>
-      <p class="center faint job-note">{e(j["pretend"])}</p>{buy}
-    </div>"""
-
-
-# The suite's film, right under the hero: one line on what you will see and how long it is.
-FILM_CAPTIONS = {"olaf": "30 seconds: what needs you today in Busy Business, and what Olaf has ready for your yes.",
-                 "ivy": "30 seconds: your worth on one page in Busy Growth, and the words Ivy has ready for your review.",
-                 "juno": "30 seconds: ten minutes with Busy Home, and the letter Juno has ready for your yes.",
-                 "wren": "88 seconds: the homes, the rent, the landlord's year and the letters in Busy Rentals, and Wren, your property manager.",
-                 "sal": "30 seconds: tell Busy Kitchen what is in your fridge, see what's for dinner, and plan the week."}
-
-
-def film_top(key: str, prefix: str = "../") -> str:
-    """A suite's film where the decision is made: under the hero of its suite page and on its expert's page."""
-    name = PRODUCTS[key]["film"]
-    if not any((base / "assets" / "films" / f"{name}.mp4").exists() for base in (ROOT / "website", RENTALS_SITE, KITCHEN_SITE)):
-        return ""
-    return (f'<section class="section film-top" id="film"><div class="wrap"><figure class="film reveal">{film_video(key, prefix)}'
-            f'<figcaption>{e(FILM_CAPTIONS[key])} <a href="{prefix}films/{name}.html">The film on its own page →</a></figcaption></figure></div></section>')
-
-
-def expert_intro(expert: str, guide: str, guide_pic: str, tour: str, prefix: str = "../", free_line: bool = False, free: str = "#get",
-                 job: bool = False, meet: str = None) -> str:
-    """An expert on their page: in their room upstairs (rendered in the Busy Studio), a way to watch them at work in
-    the tour's last room, and the guide next to them: the guide is free and scripted, the expert is paid AI. job: the
-    expert's worked example between the picture and the two doors, so the price stands next to a finished job.
-    meet: the expert's own page, a third and quieter door ("" where this is that page)."""
-    x = EXPERTS[expert]
-    meet = x["page"] if meet is None else meet
-    return f"""<div class="expert-intro reveal">
-      <figure class="expert-pic"><img src="{prefix}assets/experts/{expert}-card.jpg" alt="{x["name"]} in the room upstairs, rendered in the Busy Studio" loading="lazy" width="1200" height="675">
-        <a class="btn btn-primary" href="{tour}">👀 See {x["name"]} at work</a></figure>
-      <div class="expert-duo">
-        <div class="card"><img src="{guide_pic}" alt="" loading="lazy"><div><b>{guide} · free</b><small>Your guide downstairs: shows you every tool. Scripted, no AI.</small></div></div>
-        <div class="card"><img src="{prefix}assets/experts/{expert}-hello.png" alt="" loading="lazy"><div><b>{x["name"]}</b><small>The expert upstairs, on your own computer, Ollama or Claude. {e(x["price"]())}.</small></div></div>
-      </div>
-    </div>{one_job(expert) if job else ""}
-    <p class="two-doors reveal"><a class="btn btn-big" href="{free}">⬇️ Download free</a>{itch_button(expert, "Get it with " + x["name"], big=True)}{f'<a class="btn btn-big" href="{meet}">Meet {x["name"]}</a>' if meet else ""}</p>
-    {claude_line("center")}{f'<p class="center lead reveal" style="margin-top:26px">{FREE_AND_PAID}</p>' if free_line else ""}"""
-
-
 # ---------- what is for sale, shown the same way everywhere ----------
 def film_video(key: str, prefix: str) -> str:
     x = PRODUCTS[key]
@@ -2087,7 +1563,7 @@ def films_block(prefix: str) -> str:
     play = ('<svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><circle cx="32" cy="32" r="31" fill="currentColor"/>'
             '<path d="M26 20l20 12-20 12z" fill="#1E1B2E"/></svg>')
     return f"""<section class="section film-band" id="films"><div class="wrap">
-    <div class="center reveal"><h2 class="big">See Busy at work</h2><p class="lead">Five free apps, the experts who do the work for you, and a game to play. In just over a minute.</p></div>
+    <div class="center reveal"><h2 class="big">See Busy at work</h2><p class="lead">Five free apps, the AI assistants that prepare the work, and a game to play. In just over a minute.</p></div>
     <figure class="yt-film reveal" data-yt="{ids}">
       <div class="yt-frame"><button type="button" class="yt-cover" data-yt-play aria-label="Play the film about Busy ({COMPANY_FILM_LENGTH})">
         <picture><source srcset="{prefix}assets/films/busy-film-800.webp 800w, {prefix}assets/films/busy-film.webp 1600w" sizes="(max-width: 1100px) 92vw, 1040px" type="image/webp"><img src="{prefix}assets/films/busy-film.jpg" alt="" width="1600" height="900" loading="lazy"></picture>
@@ -2101,37 +1577,10 @@ def new3_film(prefix: str) -> str:
     """Busy 3.0's overview film under the company film: our own file, nothing loads until play."""
     if "busy-3.0" not in FILMS:
         return ""
-    return (f'\n    <div class="center reveal" style="margin-top:40px"><p class="kicker">New in Busy 3.0</p><h3>Your websites, right here in Busy, and your expert beside you</h3></div>'
+    return (f'\n    <div class="center reveal" style="margin-top:40px"><p class="kicker">New in Busy 3.0</p><h3>Your websites, right here in Busy, and your AI assistant beside you</h3></div>'
             f'\n    <figure class="film reveal"><video controls playsinline preload="none" poster="{prefix}assets/films/busy-3.0.jpg" src="{prefix}assets/films/busy-3.0.mp4" '
             f'aria-label="{e(FILMS["busy-3.0"][0])}"></video><figcaption class="center faint"><span>{film_seconds("busy-3.0")} seconds.</span> <span>{e(FILM_NOTE)}</span> '
             f'<a href="{prefix}films/busy-3.0.html">The film on its own page →</a></figcaption></figure>')
-
-
-def offer_rows(tools: list, prefix: str) -> str:
-    rows = [("💼 Busy Business", f"{len(tools)} tools: you build your brand with the method", "Olaf, your brand consultant, builds it with you and checks in every week", "olaf"),
-            ("🌱 Busy Growth", f"{len(GROWTH_TOOLS)} tools: you keep the record and write from it", "Ivy, your career coach, writes it for you", "ivy"),
-            ("🏡 Busy Home", f"{len(HOME_TOOLS)} tools: you add it once and are told in time", "Juno, your household assistant, reads it, files it and answers it", "juno"),
-            *([("🔑 Busy Rentals", f"{len(RENTALS_TOOLS)} tools: every date, deposit, payment and receipt in order", "Wren, your property manager, reads the tenancy and drafts every letter", "wren")] if RENTALS_LIVE else []),
-            *([("🍳 Busy Kitchen", f"{KITCHEN_DISHES} dishes: you cook from what is in your fridge", "Sal, your chef, cooks with what is left and plans your week", "sal")] if KITCHEN_LIVE else []),
-            ("✂️ Busy Street: Tuck's Errand", "Six levels, in your browser or as a download", "All 24 levels: the street, nine worlds and nine cities", "tuck"),
-            ("🏙️ Busy Street 3D", "", "32 levels in 3D, for Mac with Apple silicon", "street3d"),
-            ("🧩 Brain games", "Stars, Duo, Trail and Six: a new puzzle every day", "", "")]
-    # data-label: on a phone each row is a card of its own (site.css), and the column's name stands above its words.
-    cell = lambda label, text: f'<td data-label="{label}">{e(text)}</td>' if text else '<td class="none">–</td>'
-    live = experts_live()
-    return "".join(f'<tr><td><b>{e(a)}</b></td>{cell("Free", b)}{cell("Paid, once", c)}'
-                   f'<td>{(itch_button(k, "itch.io", primary=False) + (claude_small("in-card") if k in live else "")) if k else "Free"}</td></tr>' for a, b, c, k in rows)
-
-
-def offer_block(tools: list, prefix: str) -> str:
-    """The home page's small table: what is free, what the paid edition adds, what it costs."""
-    return f"""<section class="section" id="offer"><div class="wrap">
-    <div class="center reveal"><h2 class="big">Free, or with an expert</h2><p class="lead">{FREE_AND_PAID}</p></div>
-    <div class="cmp offer reveal" role="region" aria-label="Free and paid editions" tabindex="0"><table>
-      <thead><tr><th></th><th>Free</th><th>Paid, once</th><th></th></tr></thead><tbody>{offer_rows(tools, prefix)}</tbody></table></div>
-    <p class="offer-note">{claude_small()}</p>
-    <p class="center" style="margin-top:18px"><a class="btn" href="{prefix}pricing.html">How free and paid work →</a></p>
-  </div></section>"""
 
 
 WRONG_YEAR = (("istanbul", "Istanbul, 1555"), ("amsterdam", "Amsterdam, 1637"), ("hanyang", "Hanyang, 1795"), ("deadwood", "Deadwood, 1876"), ("paris", "Paris, 1889"),
@@ -2162,148 +1611,7 @@ def street_block(prefix: str, wrap: bool = True, films: bool = True) -> str:
     return f'<section class="section" id="busy-street">{"<div class=wrap>" if wrap else ""}{inner}{"</div>" if wrap else ""}</section>'
 
 
-def sync_home_prices() -> None:
-    """The hand-written home page names the experts' prices in six places: the build writes them from PRODUCTS."""
-    page = SITE / "index.html"
-    text = page.read_text()
-    low = min(float(PRODUCTS[k]["amount"]) for k in ("olaf", "ivy", "juno"))
-    for k in ("olaf", "ivy", "juno"):
-        who, price = PRODUCTS[k]["who"], PRODUCTS[k]["price"]
-        text, n1 = re.subn(rf'(<span class="expert-chip {k}"><img [^>]*>)[^<]*</span>', rf"\g<1>With {who} · {price}</span>", text)
-        text, n2 = re.subn(rf'(<span class="expert-chip {k}">)(?!<img)[^<]*</span>', rf'\g<1>{PRODUCTS[k]["name"]} · {price}</span>', text)
-        if not (n1 and n2):
-            raise SystemExit(f"website/index.html lost {who}'s price chips")
-    # the games card's chip: the cheaper game's price, or the Z-Axis sale while it runs (PROMO_3D)
-    chip = "Busy Street · free until 1 March" if PROMO_3D else "Busy Street · from " + GAME_LIST_PRICE["tuck"]
-    text, n = re.subn(r'(<span class="expert-chip plain">)Busy Street · [^<]*</span>', rf"\g<1>{chip}</span>", text)
-    if not n:
-        raise SystemExit("website/index.html lost the games card's price chip")
-    page.write_text(text)
-
-
-# Where each expert sits, in a sentence: "Olaf in Busy Business, Ivy in Busy Growth, …"
-EXPERTS_IN = ", ".join(f'{PRODUCTS[k]["who"]} in {PRODUCTS[k]["suite"]}' for k in experts_live())
-PRICING_FAQ = [
-    ("Do the free tools stay free?", "Yes. Every tool in every suite is free, with no account, no trial and no time limit. They have no AI in them."),
-    ("What exactly do I buy?", f"The same app with its AI expert inside: {EXPERTS_IN}. You pay once and keep it. Updates are free."),
-    ("I already bought an expert. Do I get 3.0?", "Yes. Busy 3.0 is a free update for everyone who bought. Download it again from your itch.io page and install it over the old one. Your folder stays where it is."),
-    ("How does the expert run?", EXPERT_RUNS),
-    *FAQ_3_PAID,
-    ("Why itch.io?", "itch.io takes the payment and hands you the download, so we never see your card. The buttons on this site open the product's own page there in a new tab."),
-    ("Are these the final prices?", "They are introductory prices. If they change, people who already bought keep what they have."),
-    ("Which languages?", "English, Dutch, German, Spanish, Italian and Brazilian Portuguese: the apps, the experts' own screens and both games. Busy Business, Busy Growth, Busy Home, Busy Rentals, Busy Kitchen and this website are in Japanese and Korean too (beta, not yet read by a native reader)."),
-    ("Mac or Windows?", "The apps and Tuck's Errand run on Mac and Windows" + ("; the free Busy Kitchen also opens in your browser" if KITCHEN_LIVE else "") + ". Busy Street 3D is for Mac with Apple silicon. The apps are not signed yet, so your computer warns you the first time you open one."),
-]
-
-# "Which one first?": one line per expert, starting from where the visitor is, most to gain first.
-WHICH_FIRST = [("olaf", "You run a business or work freelance: start with Olaf. He puts your brand on one page and prepares the work for your yes."),
-               ("wren", "You let a home or a few: start with Wren. She reads the tenancy and drafts every letter."),
-               ("ivy", "A review or a job hunt is ahead: start with Ivy. She finds the words from your own record."),
-               ("juno", "A pile of post is waiting: start with Juno. She reads the letter and drafts the reply."),
-               ("sal", "Dinner needs deciding: start with Sal. He cooks with what is left in your fridge.")]
 INTRO_PRICES = "Introductory prices. If they change, people who already bought keep what they have."
-
-
-def which_first(prefix: str) -> str:
-    rows = "".join(f'<li><a class="card which-row {k}" href="{prefix}{EXPERT_PAGE[k]}"><span class="which-line">{e(line)}</span>'
-                   f'<span class="expert-chip {k}">{PRODUCTS[k]["price"]}</span><span class="which-go" aria-hidden="true">→</span></a></li>'
-                   for k, line in WHICH_FIRST if k in PRODUCTS)
-    return f"""<section class="section which" id="which"><div class="wrap">
-    <div class="center reveal"><h2 class="big">Which one first?</h2></div>
-    <ul class="which-list reveal">{rows}</ul>
-  </div></section>"""
-
-
-def pricing_page(tools: list) -> str:
-    """Free and paid: the one page that explains what is free, what is paid, what it costs and where to buy it."""
-    desc = "What Busy costs: the tools are free and stay free. Each suite also comes with an AI expert, paid once on itch.io. Prices, what you get and how the expert runs on your own computer, Ollama or Claude."
-    faq = "".join(f"<details><summary>{e(q)}</summary><p>{e(a)}</p></details>" for q, a in PRICING_FAQ)
-    ld = jsonld({"@context": "https://schema.org", "@type": "FAQPage",
-                 "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in PRICING_FAQ]})
-    live = experts_live()
-    suites = [PRODUCTS[k]["suite"] for k in live]
-    every_tool = "Every tool in " + ", ".join(suites[:-1]) + " and " + suites[-1]
-    # the free doors: an installer's page for each app
-    doors = {"olaf": ("business/download.html", "⬇️ Business"), "ivy": ("growth/index.html#get", "⬇️ Growth"), "juno": ("home/index.html#get", "⬇️ Home"),
-             "wren": ("rentals/index.html#get", "⬇️ Rentals"), "sal": ("kitchen/index.html#get", "⬇️ Kitchen")}
-    does = {"olaf": "<b>Olaf</b>, your brand consultant, builds your brand with you and prepares the work",
-            "ivy": "<b>Ivy</b>, your career coach, finds the words for your review, your raise and your next job",
-            "juno": "<b>Juno</b>, your household assistant, reads the letter, files it and drafts the reply",
-            "wren": "<b>Wren</b>, your property manager, reads the tenancy, keeps the landlord’s year and drafts every letter",
-            "sal": "<b>Sal</b>, your chef, cooks with what is left and plans your week"}
-    buy = {"olaf": "Business with Olaf", "ivy": "Growth with Ivy", "juno": "Home with Juno", "wren": "Rentals with Wren", "sal": "Kitchen with Sal"}
-    return f"""{head("Free and paid: what Busy costs", desc, "pricing.html", "", ld)}
-<body class="site app-sun">
-{nav("", explore(""))}
-<main id="main">
-  <section class="section pricing-top"><div class="wrap">
-    <div class="center reveal"><p class="kicker">Free and paid</p><h1 class="big">Every app is free. Its expert costs a few dollars, once.</h1>
-      <p class="lead">Free, you do the work with good tools. Paid, the expert prepares the work and you say yes.</p></div>
-    <div class="cmp offer reveal" role="region" aria-label="Free and paid editions" tabindex="0" style="margin-top:28px"><table>
-      <thead><tr><th></th><th>Free</th><th>Paid, once</th><th></th></tr></thead><tbody>{offer_rows(tools, "")}</tbody></table></div>
-    <p class="offer-note">{claude_small()}<small>{INTRO_PRICES}</small><small>Prices in US dollars, charged by itch.io.</small></p>
-  </div></section>
-  {which_first("")}
-  <section class="section"><div class="wrap">
-    <div class="paths">
-      <article class="card path reveal pop"><span class="chip chip-mint">Free</span><span class="e">🧰</span><h3>The tools</h3>
-        <ul><li>{every_tool}</li><li>The four daily brain games, and six levels of Tuck's Errand</li><li>The Busy browser and Groundwork in every app</li><li>No account, no AI, no trial: free forever</li><li>Everything is saved in a folder on your own computer</li></ul>
-        <p class="price"><b>Free</b> <small>forever</small></p>
-        <div class="row-flex">{"".join(f'<a class="btn btn-big" href="{doors[k][0]}">{doors[k][1]}</a>' for k in live)}</div></article>
-      <article class="card path featured reveal pop" style="transition-delay:.1s"><span class="chip chip-sun">Most help</span><span class="e">🧭</span><h3>The same app, with its expert</h3>
-        <ul>{"".join(f"<li>{does[k]}</li>" for k in live)}<li>Each expert works beside you in the Busy browser, and waits for your yes</li><li>Paid once on itch.io; updates are free</li></ul>
-        <p class="price"><b>From {PRODUCTS["ivy"]["price"]}</b> <small>once</small></p>
-        <div class="row-flex">{"".join(itch_button(k, buy[k]) for k in live)}</div>
-        <p class="fine">{claude_small()} <span>{INTRO_PRICES}</span></p>
-        <p class="fine">On your own computer, the expert's price is all you pay. Via your Ollama account or your Claude account, their own plans and prices apply. The free app is complete on its own. <a href="claude-key.html">How the expert connects →</a></p></article>
-    </div>
-  </div></section>
-  {street_block("", films=False)}
-  <section class="section" id="faq"><div class="wrap"><div class="center reveal"><h2 class="big">Questions</h2></div><div class="faq reveal">{faq}</div></div></section>
-</main>
-{footer("", tools)}
-<script src="assets/site.js"></script>
-</body>
-</html>
-"""
-
-
-def hero_doors(free: str, demo: str, tour: str, expert: str) -> str:
-    """The doors of a suite's hero, the way Busy Rentals has them: the free download first, the demo in the browser,
-    then the tour as the third and quieter one, and one line with what the app is and what its expert costs. On a phone
-    the demo comes first (site.css), with a line that Busy itself is for a computer."""
-    x = PRODUCTS[expert]
-    title = x["adds"].split(", ", 1)[1]  # "your brand consultant"
-    return (f'<div class="row-flex hero-doors"><a class="btn btn-primary" href="{free}">⬇️ Download free</a>'
-            f'<a class="btn hero-demo" href="{demo}">👀 Try the demo in your browser</a>{tour}</div>'
-            f'<p class="hero-note">Free app for Mac and Windows · No AI · With <a href="{EXPERTS[expert]["page"]}">{x["who"]}</a>, {title}: {x["price"]} once</p>'
-            '<p class="phone-note">Busy runs on a Mac or Windows computer. On your phone, try the demo.</p>')
-
-
-def expert_card(s: dict) -> str:
-    """The last room of a tour: upstairs, the paid expert at work (scripted here: no AI on the website)."""
-    x = EXPERTS[s["expert"]]
-    return (f'<span class="chip chip-grape">AI expert · {e(x["price"]())}</span><h2>{e(s["h"])}</h2><p>{e(s["p"])}</p>'
-            f'<p class="house-task">👉 {e(s["task"])}</p><div class="house-result" data-result hidden></div>'
-            f'<p class="house-try"><a href="{x["page"]}">Meet {x["name"]} →</a></p>')
-
-
-def house_card(s: dict) -> str:
-    """The words of one room, shown in the card next to it."""
-    if s.get("expert"):
-        return expert_card(s)
-    if s["id"] == "door":
-        return ('<span class="chip chip-tomato">Free · no account · Mac and Windows</span><p class="kicker">Busy Home</p><h1>Get your evenings back.</h1>'
-                '<p>More time with the people you love. Busy Home takes care of the boring part: the contracts, the renewals, the letters and the upkeep. '
-                'Free, in your own folder. Tuck shows you around.</p>'
-                + hero_doors("#get", "../app/home.html", '<button type="button" class="btn btn-quiet" data-house-do="door">🚪 Knock to come in</button>', "juno")
-                + '<div class="house-result" data-result hidden></div>')
-    if s["id"] == "home":
-        return (f'<p class="kicker">The end of the tour</p><h2>Take Tuck home</h2><p>All {len(HOME_TOOLS)} tools, free. No account, no subscription, nothing sent to us.</p>'
-                f'{app_download("Home", "Busy Home")}<p class="faint"><a href="juno.html">Want help with the scary letters? Meet Juno →</a></p>')
-    return (f'<p class="kicker">{e(s["kicker"])}</p><h2>{e(s["h"])}</h2><p>{e(s["p"])}</p><p class="house-task">👉 {e(s["task"])}</p>'
-            f'<div class="house-result" data-result hidden></div>'
-            f'<p class="house-try"><a href="../app/apps/{s["tool"]}/index.html">Try {e(s["kicker"])} for real →</a></p>')
 
 
 # What a page with a place needs in its head: three.js for the live guide (once it has one) and the first room early.
@@ -2319,7 +1627,6 @@ WORDED_SIGNS = {"street", "parlour"}
 
 # The places' films as videos for search engines (VideoObject on the page, and the video sitemap): which page shows
 # which place's film, and what to call it. The film with words on its signs comes in each language.
-PAGE_FILM = {"": "street", "business/index.html": "workshop", "growth/index.html": "glasshouse", "home/index.html": "house", "games/index.html": "parlour"}
 FILM_TEXT = {"street": ("Busy Street", "A short film of Busy Street, where every Busy suite has its own building. Rendered in the Busy Studio."),
              "workshop": ("The Workshop", "A short film of the Workshop, the home of Busy Business: free tools for small businesses. Rendered in the Busy Studio."),
              "glasshouse": ("The Glasshouse", "A short film of the Glasshouse, the home of Busy Growth: free tools to grow your career. Rendered in the Busy Studio."),
@@ -2428,10 +1735,6 @@ def place_html(place: str, steps: list, card, label: str, model: str = "", next_
   {film_ld(place, root)}<div class="house-rooms">{rooms}</div>"""
 
 
-def house_html() -> str:
-    return place_html("house", HOUSE_STEPS, house_card, "Tuck's house: a tour of Busy Home", model="../assets/tuck/tuck.glb", expert="juno")
-
-
 def tool_cards(rows: list, folder: str, live: bool) -> str:
     """A suite's tools as cards; live, each card opens the tool's own page."""
     ids = [t["id"] for t in suite_tools(folder)]
@@ -2450,71 +1753,27 @@ HOME_ANSWERS = [
 
 
 def home_page(tools: list) -> str:
-    feats = tool_cards(HOME_TOOLS, "home", HOME_LIVE)
-    buy = (f'<p class="row-flex" style="margin-top:14px">{itch_button("juno", "Get Busy Home with Juno")} ' + ('<a class="btn" href="juno.html">Meet Juno</a> ' if HOME_LIVE else "")
-           + f'<a class="btn" href="../claude-key.html">How Juno connects</a></p>{claude_line()}{"" if HOME_LIVE else film("juno")}')
-    juno = f"""<section class="section" id="juno"><div class="wrap">
-    <div class="card ivy-card juno-card reveal"><img src="../assets/juno-mark.svg" alt="" width="96" height="96">
-      <div><p class="kicker">Juno by Busy · {PRODUCTS["juno"]["price"]} once</p><h2>Your household assistant</h2>
-      <p>Attach the letter you've been avoiding and Juno tells you what it means and what to do by when, with the reply already drafted. It reads your contracts and policies, says when to keep, switch or cancel, sorts a pile of scans, helps with a claim or a move, and sends you a short briefing each month. It works on your own folder and never gives legal advice: it tells you when to ask a professional.</p>
-      <p style="margin-top:10px">{e(NEW3["home"]["expert"][2])}</p>
-      <ul class="get-list" style="margin-top:12px"><li>New in 2.1: tax time, a fair split for the household, pet care and the renewal check</li><li>Explains letters, bills and decisions, and spots scams</li><li>Writes cancellations, complaints, claims and objections in the recipient's language</li><li>Keeps every renewal, expiry and upkeep date in view</li></ul>
-      {buy}</div></div>
-  </div></section>"""
-    steps = [("⬇️", "Install Busy Home", "The free app for Mac and Windows, in beta. No account, no AI."),
-             ("🏡", "Open it", "Your files stay on your computer. The browser goes only where you send it."),
-             ("📁", "Your own folder", "Your documents, scans and photos are saved as plain files in Documents/Busy/Home. Move it into Google Drive or Dropbox to share it with your partner."),
-             ("🪪", "Start with your passports", "Add them with their expiry dates. Then your contracts: Busy shows the last day to cancel each one.")]
-    how = "".join(f'<div class="card feat reveal pop"><span class="fe">{em}</span><h3>{e(n)}</h3><p>{e(d)}</p></div>' for em, n, d in steps)
-    get = f"""<section class="section" id="get"><div class="wrap">
-    <div class="center reveal"><h2 class="big">Get Busy Home</h2><p class="lead">Free, the whole set. No account, no subscription, nothing sent to us.</p></div>
-    <div class="feats">{how}</div>
-    <div class="center" style="margin-top:22px">{app_download("Home", "Busy Home")}
-      <p class="faint" style="margin-top:10px">New in 3.0: the Busy browser and Groundwork, free in the app.</p>
-      <p class="faint" style="margin-top:10px">Can’t install apps? <a href="../downloads/busy-home.zip" download>Use the browser version (zip)</a> in Chrome or Edge.</p>
-      <p class="faint" style="margin-top:10px">Want the expert too? <a class="out" href="{PRODUCTS["juno"]["url"]}" target="_blank" rel="noopener">{PRODUCTS["juno"]["name"]} · {PRODUCTS["juno"]["price"]} <span aria-hidden="true">↗</span></a></p>
-      {claude_line("center")}</div>
-  </div></section>""" if HOME_LIVE else """<section class="section" id="get"><div class="wrap center">
-    <h2 class="big">On its way</h2><p class="lead">Busy Home is nearly ready. Meanwhile, keep your brain busy with <a href="../games/index.html">today's puzzles</a>.</p></div></section>"""
-    title = "Busy Home: get your evenings back from household paperwork" if HOME_LIVE else "Busy Home: free tools for your household paperwork (soon)"
-    desc = (f"Get your evenings back. Busy Home takes care of household paperwork: documents, contracts with the last day to cancel, upkeep and letters. {len(HOME_TOOLS)} free tools, no account. "
-            f"With Juno, your household assistant, {PRODUCTS['juno']['price']} once."
-            if HOME_LIVE else "Busy Home, coming soon: free tools for household paperwork. Documents, contracts with the last day to cancel, upkeep, inventory, letters and moving.")
-    three = ('<script type="importmap">{"imports":{"three":"../assets/vendor/three/build/three.module.min.js"}}</script>'
-             '<link rel="preload" href="../assets/house/room-door-1920.jpg" as="image">') if HOME_LIVE else ""
-    top = house_html() if HOME_LIVE else f"""<section class="tool-hero">
-    <div class="blob" style="width:460px;height:460px;background:var(--tomato);right:-140px;top:-120px"></div>
-    <div class="wrap center" style="padding:70px 16px 30px;display:block;text-align:center">
-      <span class="chip chip-grey">Coming soon</span>
-      <h1 class="reveal" style="margin-top:12px">Busy Home 🏡</h1>
-      <p class="lead reveal" style="max-width:680px;margin:0 auto">Free tools for the paperwork every household has: passports, policies, contracts, upkeep, the things you own and the letters you need to send. Everything in your own folder, no account, like the rest of Busy.</p>
-    </div>
-  </section>"""
-    return f"""{head(title, desc, "home/index.html", "../", extra=three + suite_ld("home", desc) + (faq_ld(HOME_ANSWERS) if HOME_LIVE else ""), image="og-juno.png")}
+    if HOME_LIVE:
+        return SP.suite_page(SimpleNamespace(**globals()), "juno", tools)
+    desc = "Busy Home, coming soon: free tools for household paperwork. Documents, contracts with the last day to cancel, upkeep, inventory, letters and moving."
+    return f"""{head("Busy Home: free tools for your household paperwork (soon)", desc, "home/index.html", "../", extra=suite_ld("home", desc), image="og-juno.png")}
 <body class="site app-tomato">
-{nav("../", ("⬇️ Download free", "#get") if HOME_LIVE else explore("../"))}
+{nav("../")}
 <main id="main">
-  {top}
-  {film_top("juno") if HOME_LIVE else ""}
-  {'<section class="section"><div class="wrap">' + expert_intro("juno", "Tuck", "../app/shared/places/house/tuck-hello.png", "#upstairs", free_line=True, job=True) + "</div></section>" if HOME_LIVE else ""}
-  {new3_band("home") if HOME_LIVE else ""}
+  <section class="tool-hero"><div class="wrap center" style="padding:70px 16px 30px;display:block;text-align:center">
+      <span class="chip chip-grey">Coming soon</span>
+      <h1 style="margin-top:12px">Busy Home 🏡</h1>
+      <p class="lead" style="max-width:680px;margin:0 auto">Free tools for the paperwork every household has: passports, policies, contracts, upkeep, the things you own and the letters you need to send. Everything in your own folder, no account, like the rest of Busy.</p>
+  </div></section>
   <section class="section" id="tools"><div class="wrap">
-    <div class="center reveal"><h2 class="big">{len(HOME_TOOLS)} tools that work together</h2><p class="lead">A contract knows its cancellation letter, the move knows your contracts, and the Just in Case binder knows where every document is.{' <a href="../app/home.html">Try them all in the demo →</a>' if HOME_LIVE else ''}</p></div>
-    <div class="feats">{feats}</div>
+    <div class="center"><h2 class="big">{len(HOME_TOOLS)} tools that work together</h2></div>
+    <div class="feats">{tool_cards(HOME_TOOLS, "home", False)}</div>
   </div></section>
-  {home_new() if HOME_LIVE else ""}
-  <section class="section"><div class="wrap">
-    <div class="card ivy-card reveal"><span style="font-size:3.4rem" aria-hidden="true">🔒</span>
-      <div><p class="kicker">The most private paperwork you have</p><h2>Your passports never leave your folder</h2>
-      <p>IDs, insurance policies, contracts, the family's plans: this is the most sensitive paperwork a household has. Busy Home keeps all of it as plain files in a folder you choose. There is no Busy account and no Busy server, so there is nothing to hack and nothing to sell.</p></div></div>
-  </div></section>
-  {in_short("Busy Home", HOME_ANSWERS) if HOME_LIVE else ""}
-  {get}
-  {juno}
+  <section class="section" id="get"><div class="wrap center">
+    <h2 class="big">On its way</h2><p class="lead">Busy Home is nearly ready. Meanwhile, keep your brain busy with <a href="../games/index.html">today's puzzles</a>.</p></div></section>
 </main>
 {footer("../", tools)}
 <script src="../assets/site.js"></script>
-{'<script type="module" src="../assets/place.js"></script>' if HOME_LIVE else ''}
 </body>
 </html>
 """
@@ -2633,7 +1892,7 @@ WREN_FEATS = [("📄", "Reads the tenancy", "The dates, the rent, the deposit an
               ("🔑", "A new tenant", "What to hand over and record in your country, the welcome letter, and the check-in report ready to fill in."),
               ("🛡️", "Check-out and the deposit", "Check-out compared with check-in, room by room, and the deposit letter drafted within your country's deadline."),
               ("🔧", "A repair message", "A calm reply, the repair logged, and a short brief for the tradesperson."),
-              ("📈", "The rent review", "The rent history, your country's rule and the earliest date. She explains; she never picks a figure for you."),
+              ("📈", "The rent review", "The rent history, your country's rule and the earliest date, explained. You pick the figure."),
               ("🧾", "The tax year", "Costs sorted per home and by kind, and the year's figures ready for you or your accountant."),
               ("📰", "What changed for me", "Which rules marked as changing touch your homes, with the source and the date it was checked.")]
 WREN_FAQ = [("Is Wren a person?", "No. Wren is an AI property manager. She runs on your own computer, via your Ollama account or via your Claude account. She works only from your own records and your country's rules in Busy, and shows the source for each rule."),
@@ -2645,115 +1904,8 @@ WREN_FAQ = [("Is Wren a person?", "No. Wren is an AI property manager. She runs 
             ("Is Wren in the free download?", "No. The free Busy Rentals has every tool and no AI. Wren comes in her own download when you buy her, with Busy Rentals included.")] + FAQ_3_PAID
 
 
-def rentals_countries() -> str:
-    mark = lambda changing, optional: (' <span class="chip chip-grey">Changing</span>' if changing else "") + (' <span class="chip chip-grey">Applies to some homes</span>' if optional else "")
-    cards = "".join(f'<div class="card feat reveal pop"><span class="fe">{flag}</span><h3>{e(name)}</h3><ul class="get-list">'
-                    + "".join(f'<li>{e(t)}{mark(ch, opt)} ' + " ".join(f'<a class="out" href="{e(u)}" target="_blank" rel="noopener">Official page ↗</a>' for u in links) + "</li>"
-                              for t, links, ch, opt in rentals_facts(name, facts)) + "</ul></div>"
-                    for flag, name, facts in RENTALS_COUNTRIES)
-    return f"""<section class="section" id="countries"><div class="wrap">
-    <div class="center reveal"><h2 class="big">Your country's landlord year, built in</h2><p class="lead">A few of the dates Busy keeps for you. Every duty in the app links its official page and shows when Busy last checked it. Rules marked as changing are checked again before each release.</p></div>
-    <div class="feats">{cards}</div>
-    <p class="center faint reveal" style="margin-top:14px">{rentals_checked_line()}</p>
-  </div></section>"""
-
-
 def rentals_page(tools: list) -> str:
-    """Busy Rentals' front page: the promise, the answers, the tools, the countries, free and paid, the download, Wren."""
-    feats = tool_cards(RENTALS_TOOLS, "rentals", True)
-    answers = "".join(f'<div class="card feat reveal pop"><h3>{e(q)}</h3><p>{e(a)}</p></div>' for q, a in RENTALS_ANSWERS)
-    faq = "".join(f"<details><summary>{e(q)}</summary><p>{e(a)}</p></details>" for q, a in RENTALS_ANSWERS + RENTALS_MORE_FAQ)
-    desc = (f"{RENTALS_WHAT} Every certificate, deposit, payment and receipt in your own folder, with the landlord's year for England, the Netherlands and Germany built in. "
-            f"Free, no AI. With Wren, your property manager, {WREN['price']} once.")
-    ld = suite_ld("rentals", desc) + jsonld({"@context": "https://schema.org", "@type": "FAQPage",
-        "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in RENTALS_ANSWERS + RENTALS_MORE_FAQ]})
-    rows = [("Every date, certificate, deposit and payment, in your own folder", True, True),
-            ("Your country's landlord year: England, the Netherlands, Germany", True, True),
-            ("Check-in and check-out reports, letters to tenants, the tax year", True, True),
-            ("Reads the tenancy agreement and fills in the dates", False, True),
-            ("A monthly briefing, and the certificate round prepared", False, True),
-            ("Drafts the deposit letter, the repair reply and the rent review", False, True)]
-    cmp = "".join(f'<tr><td>{e(a)}</td><td>{"✓" if f else "–"}</td><td>{"✓" if p else "–"}</td></tr>' for a, f, p in rows)
-    steps = [("⬇️", "Install Busy Rentals", "The free app for Mac and Windows, in beta. No account, no AI."),
-             ("🏠", "Add the home you let", "Its address and its country: Busy loads that country's duties."),
-             ("📁", "Your own folder", "Your homes, tenancies, certificates and receipts are saved as plain files in a folder you choose."),
-             ("📋", "Record what is done", "The last gas check or energy label, the rent, the deposit: Busy keeps every next date.")]
-    how = "".join(f'<div class="card feat reveal pop"><span class="fe">{em}</span><h3>{e(n)}</h3><p>{e(d)}</p></div>' for em, n, d in steps)
-    return f"""{head("Busy Rentals: be the landlord people hope for", desc, "rentals/index.html", "../", extra=ld, image="og-wren.png")}
-<body class="site app-sky">
-{nav("../", ("⬇️ Download free", "#get"))}
-<main id="main">
-  <section class="tool-hero">
-    <div class="blob" style="width:460px;height:460px;background:var(--sky);right:-140px;top:-120px"></div>
-    <div class="wrap tool-hero-grid">
-      <div class="reveal from-left">
-        <span class="em big" style="--c:var(--sky)">🔑</span>
-        <p class="kicker">Busy Rentals · free, private, no account</p>
-        <h1>{e(RENTALS_PROMISE)}</h1>
-        <p class="lead">{e(RENTALS_WHAT)} Good tenants stay where a home is well looked after.</p>
-        <div class="ctas"><a class="btn btn-primary btn-big" href="#get">⬇️ Download free</a><a class="btn btn-big" href="../app/rentals.html">👀 See it in the demo</a></div>
-        <p class="note">Free app for Mac and Windows · No AI · Nothing is sent to us · With Wren, your property manager: {WREN["price"]} once</p>
-      </div>
-      <div class="stage solo reveal from-right"><figure class="tool-room"><img src="../assets/shots/rentals-today.jpg" alt="Busy Rentals: This month, with the demo’s example landlord" width="1280" height="720"></figure></div>
-    </div>
-  </section>
-  {film_top("wren")}
-  <section class="section" id="in-short"><div class="wrap">
-    <div class="center reveal"><h2 class="big">Busy Rentals in short</h2></div>
-    <div class="feats">{answers}</div>
-  </div></section>
-  {new3_band("rentals")}
-  <section class="section" id="tools"><div class="wrap">
-    <div class="center reveal"><h2 class="big">{len(RENTALS_TOOLS)} tools that work together</h2><p class="lead">This month shows at most three things to do. The landlord's year shows every date. <a href="../app/rentals.html">Try them all in the demo →</a></p></div>
-    <div class="feats">{feats}</div>
-  </div></section>
-  {rentals_countries()}
-  <section class="section" id="free-and-paid"><div class="wrap">
-    <div class="center reveal"><h2 class="big">Free, or with Wren</h2><p class="lead">{FREE_AND_PAID}</p></div>
-    <div class="cmp offer reveal" role="region" aria-label="Busy Rentals, free and with Wren" tabindex="0"><table>
-      <thead><tr><th></th><th>Busy Rentals<br><small>free</small></th><th>With Wren<br><small>{WREN["price"]} once</small></th></tr></thead><tbody>{cmp}
-      <tr><td>AI</td><td>None</td><td>On your own computer (32 GB of memory or more), via your Ollama account, or via your Claude account</td></tr></tbody></table></div>
-  </div></section>
-  <section class="section"><div class="wrap">
-    <div class="card ivy-card reveal"><span style="font-size:3.4rem" aria-hidden="true">🔒</span>
-      <div><p class="kicker">Your tenants' details stay yours</p><h2>Everything in your own folder</h2>
-      <p>Tenancies, deposits, certificates and receipts are kept as plain files in a folder you choose. There is no Busy account and no Busy server, so there is nothing to hack and nothing to sell.</p></div></div>
-  </div></section>
-  <section class="section" id="get"><div class="wrap">
-    <div class="center reveal"><h2 class="big">Get Busy Rentals</h2><p class="lead">Free, the whole set. No account, no subscription, no AI, nothing sent to us.</p></div>
-    <div class="feats">{how}</div>
-    <div class="center" style="margin-top:22px">{app_download("Rentals", "Busy Rentals")}
-      <p class="faint" style="margin-top:10px">New in 3.0: the Busy browser and Groundwork, free in the app.</p>
-      <p class="faint" style="margin-top:10px">Can’t install apps? <a href="../downloads/busy-rentals.zip" download>Use the browser version (zip)</a> in Chrome or Edge.</p>
-      <p class="faint" style="margin-top:10px">Want the expert too? <a class="out" href="{WREN["url"]}" target="_blank" rel="noopener">{WREN["name"]} · {WREN["price"]} <span aria-hidden="true">↗</span></a></p>
-      {claude_line("center")}</div>
-  </div></section>
-  <section class="section" id="wren"><div class="wrap">
-    <div class="card ivy-card wren-card reveal"><img src="../assets/wren-mark.svg" alt="" width="96" height="96">
-      <div><p class="kicker">Wren by Busy · {WREN["price"]} once</p><h2>Your property manager</h2>
-      <p>Drop in the tenancy agreement and Wren fills in the dates, the rent and the deposit. She keeps the landlord's year, prepares the certificate round, compares check-out with check-in and drafts every letter to your tenants. Each one waits for your yes. She never gives legal or tax advice: she tells you when to ask a professional.</p>
-      <p style="margin-top:10px">{e(NEW3["rentals"]["expert"][2])}</p>
-      <ul class="get-list" style="margin-top:12px"><li>Reads the tenancy and keeps every date</li><li>Drafts the letters, the deposit statement and the rent review</li><li>Fair to tenants and landlords alike</li></ul>
-      <p class="row-flex" style="margin-top:14px">{itch_button("wren", "Get Busy Rentals with Wren")} <a class="btn" href="wren.html">More about Wren</a></p>
-      {claude_line()}</div></div>
-    {one_job("wren")}
-  </div></section>
-  <section class="section" id="faq"><div class="wrap">
-    <div class="center reveal"><h2 class="big">Questions</h2></div>
-    <div class="faq reveal">{faq}</div>
-  </div></section>
-  <section class="final">
-    <h2 class="reveal pop">{e(RENTALS_PROMISE)}</h2>
-    <p class="lead reveal" style="margin-top:14px;color:var(--ink-2);font-size:1.2rem">Busy Rentals is free. Wren does the boring part for you.</p>
-    <div class="row-flex" style="justify-content:center;margin-top:10px"><a class="btn btn-big" href="#get">⬇️ Download free</a>{itch_button("wren", "With Wren", big=True)}</div>
-    {claude_line()}
-  </section>
-</main>
-{footer("../", tools)}
-<script src="../assets/site.js"></script>
-</body>
-</html>
-"""
+    return SP.suite_page(SimpleNamespace(**globals()), "wren", tools)
 
 
 # ---------- a page of their own for Ivy, Juno, Wren and Sal ----------
@@ -2768,13 +1920,7 @@ IVY_FEATS = [("📃", "Your worth on a page", "What you can do, what you achieve
              ("📈", "Review and raise", "Your year in a short pack for the review, and the case for a raise: the reasons from your own results and a range with its sources."),
              ("🗓️", "A learning plan", "A gap in your skills becomes a week-by-week plan in the Learning Planner, at the hours you really have, free resources first."),
              ("💼", "Your LinkedIn profile", "Headline, About and experience rewritten from your real wins, within LinkedIn's limits, ready to copy.")]
-IVY_FAQ = [("Is Ivy a person?", "No. Ivy is an AI career coach. She runs on your own computer, via your Ollama account or via your Claude account. She works only from your own record in Busy Growth and from what you tell her."),
-           ("What does she cost?", f"Ivy comes in Busy Growth with Ivy: {PRODUCTS['ivy']['price']} once on itch.io. The AI runs on your own computer (32 GB of memory or more), or via your Ollama account, or your Claude account. On your own computer, there is nothing more to pay."),
-           ("Does Ivy make things up for my CV?", "No. Ivy never invents experience, skills, results or numbers. Every line comes from your own wins, career and learning, and she says plainly where a role asks for something you have not done yet."),
-           ("Does Ivy apply for jobs or send messages?", "In the Busy browser, Ivy can fill in an application form or a message with you, from your own records. Nothing is sent without your yes: you sign in yourself, and the yes card shows the words that go in."),
-           ("Where is my career record?", "In your own Growth folder on your computer, and it stays there. What Ivy needs for a job goes only to the AI you chose: a model on your own computer (nothing leaves it), your Ollama account, or your Claude account (Anthropic). Nothing goes to us."),
-           ("Is Ivy in the free download?", "No. The free Busy Growth has every tool and no AI. Ivy comes in her own download when you buy her, with Busy Growth included.")] + FAQ_3_PAID
-JUNO_FEATS = [("📬", "Explains the letter", "Who it is from, what it means and what must happen by when, with the reply drafted. She also points out the signs of a scam."),
+JUNO_FEATS = [("📬", "Explains the letter", "Who it is from, what it means and what must happen by when, with the reply drafted, and the signs of a scam pointed out."),
               ("🧾", "Checks the bill", "A bill or a yearly statement read next to your contract and last time: what changed, whether it adds up, and when to pay."),
               ("📑", "Reads the contract", "A policy, an energy or phone contract, a lease: the cost, the term, the notice period and the last day to cancel, filled in."),
               ("🔁", "Keep, switch or cancel", "Before a contract renews: what it costs, how the price changed and what to compare. The cancellation is drafted if you choose to stop."),
@@ -2782,13 +1928,7 @@ JUNO_FEATS = [("📬", "Explains the letter", "Who it is from, what it means and
               ("🗂️", "Sorts the pile", "Scans and photos, also from your phone: each one read, named, dated and filed, with what it asks of you."),
               ("🗓️", "The monthly briefing", "What is coming in the next eight weeks: last days to cancel, renewals, papers that expire and upkeep that falls due."),
               ("🧮", "Tax time and fair shares", "The papers for the yearly return gathered, with what is still missing, and who owes whom in the household, in the fewest payments.")]
-JUNO_FAQ = [("Is Juno a person?", "No. Juno is an AI household assistant. She runs on your own computer, via your Ollama account or via your Claude account. She works only from your own papers and contracts in Busy Home, and quotes the document when it matters."),
-            ("What does she cost?", f"Juno comes in Busy Home with Juno: {PRODUCTS['juno']['price']} once on itch.io. The AI runs on your own computer (32 GB of memory or more), or via your Ollama account, or your Claude account. On your own computer, there is nothing more to pay."),
-            ("Does Juno give legal or financial advice?", "No. Juno explains what a letter, a contract or a policy says and drafts the reply. For advice she tells you who to ask: a legal advice desk, your insurer, a tax adviser or debt counselling."),
-            ("Does Juno send letters or cancel contracts?", "Only after your yes. Juno drafts and prepares, and before anything is sent, signed or cancelled she shows it to you and waits for your yes. On your bank's site and the government's, you sign in yourself."),
-            ("Where are my papers?", "In your own Home folder on your computer, and it stays there. What Juno needs for a job goes only to the AI you chose: a model on your own computer (nothing leaves it), your Ollama account, or your Claude account (Anthropic). Nothing goes to us."),
-            ("Is Juno in the free download?", "No. The free Busy Home has every tool and no AI. Juno comes in her own download when you buy her, with Busy Home included.")] + FAQ_3_PAID
-SAL_FEATS = [("🍳", "Cook with what's left", "Tonight's dinner from what is in the fridge, the food that goes off first on top. When no dish fits, a new one of his own, marked as new."),
+SAL_FEATS = [("🍳", "Cook with what's left", "Tonight's dinner from what is in the fridge, the food that goes off first on top. When no dish fits, a new one, marked as new."),
              ("🗓️", "Plan my week", "The coming dinners around your evenings, your allergies and diets, your budget and what needs using up, with a kitchen to travel to now and then."),
              ("🛒", "The shopping run", "The list from the week plan, minus what is already in the pantry, grouped the way your shop is laid out."),
              ("🥗", "Make it for", "Any recipe made vegetarian, vegan, without dairy or gluten among the ingredients, or for two instead of six, with the allergens checked again."),
@@ -2796,160 +1936,11 @@ SAL_FEATS = [("🍳", "Cook with what's left", "Tonight's dinner from what is in
              ("🎉", "Guests are coming", "A menu for the number at the table and their allergies, with a timeline for the day, so the cook sits down too."),
              ("🧯", "Fix this dish", "Too salty, too thin, split or burnt at the bottom: what to do now, step by step, and what to do next time."),
              ("👩‍🍳", "Teach me", "One technique explained step by step, a white sauce or a risotto, with why each step matters and a dish to practise on.")]
-SAL_FAQ = [("Is Sal a person?", "No. Sal is an AI chef. He runs on your own computer, via your Ollama account or via your Claude account. He works from Busy Kitchen's dishes and from your own recipes, pantry and week plan."),
-           ("What does he cost?", f"Sal comes in Busy Kitchen with Sal: {SAL['price']} once on itch.io. The AI runs on your own computer (32 GB of memory or more), or via your Ollama account, or your Claude account. On your own computer, there is nothing more to pay."),
-           ("Are Sal's own recipes tested?", "No. A recipe Sal creates or adapts is new: it is marked as Sal's new recipe, not yet cooked by us. Busy's house recipes are checked against written rules, and are also not yet cooked by us."),
-           ("Does Sal give diet or medical advice?", "No. Sal cooks: he can leave gluten or dairy out of the ingredients, and he lists the allergens. Managing an allergy, an illness or a diet is for a dietitian or a doctor."),
-           ("Does Sal order the shopping?", "Sal can fill your supermarket basket from the shopping list in the Busy browser. Ordering and paying are always yours: you sign in yourself, and Sal stops before checkout."),
-           ("Where are my recipes?", "In your own kitchen folder on your computer, and it stays there. What Sal needs for a job goes only to the AI you chose: a model on your own computer (nothing leaves it), your Ollama account, or your Claude account (Anthropic). Nothing goes to us."),
-           ("Is Sal in the free download?", "No. The free Busy Kitchen has the six kitchens and every tool, and no AI. Sal comes in his own download when you buy him, with Busy Kitchen included.")] + FAQ_3_PAID
-
-
-def expert_pages() -> dict:
-    """What each expert's page says. The words that differ per expert; the shape is expert_page()."""
-    return {
-        "wren": {"folder": "rentals", "suite": "Busy Rentals", "color": "sky", "image": "og-wren.png", "category": "BusinessApplication", "promise": RENTALS_PROMISE,
-                 "title": "Wren by Busy: your property manager",
-                 "desc": (f"Wren reads the tenancy, keeps the landlord's year and drafts every letter to your tenants, and works beside you in the Busy browser. "
-                          f"She never gives legal advice, and anything she saves or sends waits for your yes. Busy Rentals with Wren, {WREN['price']} once on itch.io."),
-                 "h1": "Wren, your property manager.",
-                 "lead": "She reads the tenancy, keeps the landlord's year and drafts every letter to your tenants. Each one waits for your yes.",
-                 "note": "Mac and Windows · On your own computer, Ollama or Claude · Never gives legal or tax advice · Every send waits for your yes",
-                 "picture": '<img src="../assets/wren-mark.svg" alt="The Wren logo: a sky-blue key" width="260" height="260" style="width:260px;height:260px">',
-                 "feats_lead": "From your own records in Busy Rentals and your country's rules, with the official source for each.", "feats": WREN_FEATS,
-                 "claude": AI_RUNS[1],
-                 "never": ("⚖️", "Fair to both sides", "Wren never helps to refuse a tenant unlawfully, to skip a required check or to pressure someone out of their home. Letters are polite, clear and specific. She says when to ask a solicitor, an accountant or the tribunal."),
-                 "faq": WREN_FAQ, "final": f"Busy Rentals with Wren: {WREN['price']} once on itch.io. The tools alone are free."},
-        "ivy": {"folder": "growth", "suite": "Busy Growth", "color": "mint", "image": "og-ivy.png", "category": "BusinessApplication", "promise": "Know what you’re worth. Say it well.",
-                "title": "Ivy by Busy: your career coach",
-                "desc": (f"Ivy turns what you learned and did into your worth on a page, a CV for one job and the words for your review, and works beside you in the Busy browser. "
-                         f"She never invents experience. Busy Growth with Ivy, {PRODUCTS['ivy']['price']} once on itch.io."),
-                "h1": "Ivy, your career coach.",
-                "lead": "Know what you’re worth. Say it well. Ivy reads your skills, your wins and what you learned, and finds the words for a review, a raise or a job application. Every line waits for your yes.",
-                "note": "Mac and Windows · On your own computer, Ollama or Claude · Never invents experience · Every send waits for your yes",
-                "picture": '<figure class="tool-room expert-room"><img src="../assets/experts/ivy-card.jpg" alt="Ivy in the room upstairs, rendered in the Busy Studio" width="1200" height="675"></figure>',
-                "feats_lead": "From your own record in Busy Growth: your skills, your wins, what you learned and the adverts you saved.", "feats": IVY_FEATS,
-                "claude": AI_RUNS[1],
-                "never": ("🌱", "Only what is true", "Ivy never invents experience, skills, results or numbers: every line comes from your own record or from what you tell her. Where a role asks for something you have not done yet, she says so plainly. A salary range comes with its sources and is never a guarantee. She sends only after your yes."),
-                "faq": IVY_FAQ, "final": f"Busy Growth with Ivy: {PRODUCTS['ivy']['price']} once on itch.io. The tools alone are free."},
-        "juno": {"folder": "home", "suite": "Busy Home", "color": "tomato", "image": "og-juno.png", "category": "LifestyleApplication", "promise": "Get your evenings back.",
-                 "title": "Juno by Busy: your household assistant",
-                 "desc": (f"Juno explains the letter, drafts the reply and keeps every renewal in view, and works beside you in the Busy browser. "
-                          f"She never gives legal or financial advice. Busy Home with Juno, {PRODUCTS['juno']['price']} once on itch.io."),
-                 "h1": "Juno, your household assistant.",
-                 "lead": "Get your evenings back. Juno reads the letter you have been avoiding, says what to do by when and drafts the reply. Each step waits for your yes.",
-                 "note": "Mac and Windows · On your own computer, Ollama or Claude · Never gives legal or financial advice · Every send waits for your yes",
-                 "picture": '<figure class="tool-room expert-room"><img src="../assets/experts/juno-card.jpg" alt="Juno in the room upstairs, rendered in the Busy Studio" width="1200" height="675"></figure>',
-                 "feats_lead": "From your own papers, contracts and dates in Busy Home.", "feats": JUNO_FEATS,
-                 "claude": AI_RUNS[1],
-                 "never": ("⚖️", "Where Juno's help ends", "Juno explains and drafts. She never gives legal, tax, financial, insurance or medical advice, and never recommends an insurer, a bank or a loan. When the stakes are high she says so and names who to ask. She never asks for passwords or PINs."),
-                 "faq": JUNO_FAQ, "final": f"Busy Home with Juno: {PRODUCTS['juno']['price']} once on itch.io. The tools alone are free."},
-        "sal": {"folder": "kitchen", "suite": "Busy Kitchen", "color": "sun", "image": "og-kitchen.png", "category": "LifestyleApplication", "promise": KITCHEN_PROMISE,
-                "title": "Sal by Busy: your chef",
-                "desc": (f"Sal cooks with what is left, plans your week and fills your supermarket basket from the list, beside you in the Busy browser. "
-                         f"He never gives medical or diet advice. Busy Kitchen with Sal, {SAL['price']} once on itch.io."),
-                "h1": "Sal, your chef.",
-                "lead": "Bring the world to your table. Sal knows all six kitchens, cooks with what is in your fridge and plans the week around who is home. He prepares; you decide.",
-                "note": "Mac and Windows · On your own computer, Ollama or Claude · Never gives medical or diet advice · Every change waits for your yes",
-                "picture": '<span class="expert-emoji" aria-hidden="true">🧂</span>',
-                "feats_lead": f"From Busy Kitchen's {KITCHEN_DISHES} dishes and your own Recipe Box, pantry and week plan.", "feats": SAL_FEATS,
-                "claude": AI_RUNS[1],
-                "never": ("🧂", "What Sal never does", "Sal gives no medical or diet advice and makes no health claims: for that, a dietitian or a doctor is the right person. A recipe he creates or adapts is marked new and not yet cooked by us. He lists the allergens and never calls a dish safe for an allergy: always check the labels of what you buy. He fills a basket and stops before checkout: you order and pay yourself."),
-                "faq": SAL_FAQ, "final": f"Busy Kitchen with Sal: {SAL['price']} once on itch.io. Busy Kitchen alone is free.",
-                "nav": ("🍳 Open free", "index.html#get")},
-    }
 
 
 def expert_page(key: str, tools: list) -> str:
-    """An expert's own page: what they do, one job done, how they run, what they never do, and where to get them.
-    The page's own words (p[...]) are ours and go in as they are; Wren's are byte for byte those of her first page."""
-    p, x = expert_pages()[key], PRODUCTS[key]
-    who, rel = x["who"], f'{EXPERTS[key]["page"]}'
-    path = f'{p["folder"]}/{rel}'
-    feats = "".join(f'<div class="card feat reveal pop" style="transition-delay:{i * .05:.2f}s"><span class="fe">{em}</span><h3>{e(n)}</h3><p>{e(d)}</p></div>' for i, (em, n, d) in enumerate(p["feats"]))
-    faq = "".join(f"<details><summary>{e(q)}</summary><p>{e(a)}</p></details>" for q, a in p["faq"])
-    ld = jsonld({"@context": "https://schema.org", "@type": "SoftwareApplication", "name": f"{who} by Busy", "applicationCategory": p["category"],
-                 "operatingSystem": WREN_RUNS_ON, "url": f"{SITE_URL}/{path}", "description": p["desc"],
-                 "offers": {"@type": "Offer", "price": x["amount"], "priceCurrency": "USD", "url": x["url"]}}) + jsonld({
-        "@context": "https://schema.org", "@type": "FAQPage",
-        "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in p["faq"]]})
-    buy = f'<div class="job-buy reveal"><p class="row-flex">{itch_button(key, "Get " + x["name"], big=True)}</p>{claude_line()}</div>'
-    em, never_h, never = p["never"]
-    return f"""{head(p["title"], p["desc"], path, "../", ld, image=p["image"])}
-<body class="site app-{p["color"]}">
-{nav("../", p.get("nav", ("⬇️ Download free", "index.html#get")))}
-<main id="main">
-  <section class="tool-hero">
-    <div class="blob" style="width:460px;height:460px;background:var(--{p["color"]});right:-140px;top:-120px"></div>
-    <div class="wrap tool-hero-grid">
-      <div class="reveal from-left">
-        <a class="crumbs" href="index.html">← {p["suite"]}</a>
-        <p class="kicker">{who} by Busy · in {x["name"]} · {x["price"]} once</p>
-        <h1>{p["h1"]}</h1>
-        <p class="lead">{p["lead"]}</p>
-        <div class="ctas">{itch_button(key, "Get " + x["name"], big=True)}<a class="btn btn-big" href="index.html#get">⬇️ The free app, without AI</a></div>
-        <p class="note">{p["note"]}</p>
-        {claude_line()}
-      </div>
-      <div class="reveal from-right" style="display:grid;place-items:center;min-height:320px">{p["picture"]}</div>
-    </div>
-  </section>
-  <section class="section" style="padding-top:20px"><div class="wrap">{one_job(key, buy)}</div></section>
-  {browser_section(key)}
-  <section class="section"><div class="wrap">
-    <div class="center reveal"><h2 class="big">What {who} does</h2><p class="lead">{p["feats_lead"]}</p></div>
-    <div class="feats">{feats}</div>
-  </div></section>
-  {film_top(key)}
-  <section class="section"><div class="wrap">
-    <div class="paths">
-      <article class="card path reveal pop"><span class="e">☁️</span><h3>{AI_RUNS[0]}</h3>
-        <p>{p["claude"]}</p></article>
-      <article class="card path reveal pop" style="transition-delay:.1s"><span class="e">{em}</span><h3>{never_h}</h3>
-        <p>{never}</p></article>
-    </div>
-  </div></section>
-  <section class="section" id="faq"><div class="wrap">
-    <div class="center reveal"><h2 class="big">Questions</h2></div>
-    <div class="faq reveal">{faq}</div>
-  </div></section>
-  <section class="final" id="get">
-    <h2 class="reveal pop">{e(p["promise"])}</h2>
-    <p class="lead reveal" style="margin-top:14px;color:var(--ink-2);font-size:1.2rem">{p["final"]}</p>
-    <div class="row-flex" style="justify-content:center;margin-top:10px">{itch_button(key, "Get it on itch.io", big=True)}<a class="btn btn-big ghost-light" href="index.html#get">⬇️ Download free</a></div>
-    {claude_line()}
-  </section>
-</main>
-{footer("../", tools)}
-<script src="../assets/site.js"></script>
-</body>
-</html>
-"""
-
-
-def wren_page(tools: list) -> str:
-    """Wren's own page (the template's first)."""
-    return expert_page("wren", tools)
-
-
-def suite_film(page: str, film: str) -> str:
-    """Under a suite card on the homepage: the way to its film, which plays on the suite's own page."""
-    s = FILM_SECONDS.get(film, 30)
-    return f'<a class="suite-film" href="{page}#film"><span aria-hidden="true">▶</span> Watch the film <span class="suite-film-time">{s // 60}:{s % 60:02d}</span></a>'
-
-
-def rentals_suite_card() -> str:
-    return (f'<article class="card suite reveal pop" style="--c:var(--sky);transition-delay:.2s">\n'
-            f'          <span class="e">🔑</span><h3><a href="rentals/">Busy Rentals</a></h3><span class="d">{e(RENTALS_PROMISE)}</span>\n'
-            f'          <ul><li>Every certificate and deposit, with its date</li><li>England, the Netherlands and Germany built in</li><li>Rent, letters and the tax year</li></ul>\n'
-            f'          {suite_film("rentals/", "busy-rentals")}\n'
-            f'          <span class="foot"><span class="chip chip-sky">New · {len(RENTALS_TOOLS)} tools</span><span class="expert-chip wren"><img src="assets/wren-mark.svg" alt="" width="20" height="20">With Wren · {WREN["price"]}</span></span>\n'
-            f'        </article>')
-
-
-def rentals_expert_card() -> str:
-    return (f'<a class="card expert wren reveal from-right" href="rentals/wren.html"><img src="assets/wren-mark.svg" alt="" width="84" height="84">\n'
-            f'          <span><b>Wren by Busy</b><span>Your property manager. She reads the tenancy, keeps the landlord’s year and drafts every letter, for your yes.</span><span class="expert-chip wren">{WREN["name"]} · {WREN["price"]}</span></span></a>')
+    """The paid page of an app: the app with its AI assistant (suite_pages.py)."""
+    return SP.paid_page(SimpleNamespace(**globals()), key, tools)
 
 
 def rentals_llms(b: str) -> list:
@@ -2990,178 +1981,6 @@ HOME_NEW_LINKS = {"The whole household": "../app/home-people.html", "Shared Cost
                   "Tax time": "../app/home-tax.html", "Drop here": "../app/home-tray.html", "The renewal check": "contracts.html"}
 
 
-def home_new() -> str:
-    # each card opens what it describes: Shared Costs has its own page, the others their place in the demo
-    cards = "".join(f'<a class="card feat reveal pop" href="{HOME_NEW_LINKS[n]}"><span class="fe">{em}</span><h3>{e(n)}</h3><p>{e(d)}</p></a>' for em, n, d, _ in HOME_NEW)
-    shots = "".join(f'<figure class="tool-room reveal"><img src="../assets/shots/{s}.jpg" alt="{e(n)} in Busy Home, with the demo’s example household" width="1280" height="720" loading="lazy"><figcaption class="faint">{e(n)}</figcaption></figure>'
-                    for _, n, _, s in HOME_NEW if s)
-    return f"""<section class="section" id="new"><div class="wrap">
-    <div class="center reveal"><p class="kicker">New in Busy Home 2.1</p><h2 class="big">For a household of any size</h2><p class="lead">Free, like the rest. Juno, in the paid edition, does the boring part of each for you.</p></div>
-    <div class="feats">{cards}</div>
-    <div class="feats" style="margin-top:18px">{shots}</div>
-  </div></section>"""
-
-
-# The Workshop: the Busy Business page as a place (assets/place.js, rooms from the Busy Studio's
-# places/workshop.py). The tour follows one job of the demo's pretend studio (Studio Noor's sign for Café
-# Morgenrood) through the shop: the hours, the invoice, paid, the receipts, where you stand. The guide
-# (Rivet) comes later; until then the lines float where Rivet will stand. Same step format as HOUSE_STEPS.
-WORKSHOP_SWATCHES = (("#FF6B4A", "", "Tomato"), ("#2FD18C", "Georgia, serif", "Mint, classic letters"),
-                     ("#9B6BFF", "'Courier New', monospace", "Grape, typewriter"), ("#1E1B2E", "Georgia, serif", "Ink, classic letters"))
-WORKSHOP_STEPS = [
-    {"id": "front", "title": "The shop front · Brand Kit", "tool": "brand", "kicker": "Brand Kit",
-     "say": "Welcome to Studio Noor's workshop. The sign above the door is still blank: shall we paint it?", "move": "Waving",
-     "acts": [("sign", "PointingGesture", "Your brand, your colours. Pick one and watch the sign.",
-               "<b>🎨 Brand Kit</b><span>Pick the colour and letters for the sign:</span><div class=\"house-swatches\">"
-               + "".join(f'<button type="button" class="btn" data-house-do="painted" data-paint="{c}" data-font="{e(f)}"><i style="background:{c}"></i>{e(n)}</button>'
-                         for c, f, n in WORKSHOP_SWATCHES) + "</div>", ""),
-              ("painted", "Victory", "Looking sharp! The same colours go on your invoices, your email signature and your business cards.",
-               "<b>✅ Sign painted</b><span>The same colours and logo on every invoice and quote</span><span>An email signature for every mail app, business cards with a QR code</span>"
-               "<button type=\"button\" class=\"btn btn-primary\" data-house-next>🔑 Open up →</button>", "")]},
-    {"id": "bench", "title": "Workbench · Time Tracker", "tool": "time", "kicker": "Time Tracker, Project Board & Planner", "h": "Every hour counted, every job on track",
-     "p": "One big button for the hours, a board for every job and a planner for the dates. The hours go straight onto the invoice.",
-     "task": "Tap the big clock, then the board.", "say": "The workbench. Today: the new sign for Café Morgenrood. Start the clock.",
-     "acts": [("clock", "Happy", "The clock's running. Two and a half hours on the Café Morgenrood sign.",
-               "<b>⏱️ Signage for Café Morgenrood</b><span>2 h 30 m today · billable</span><span>This week: 11 of 40 planned hours</span>", ""),
-              ("board", "Victory", "Into Done it goes, confetti and all. Next: the invoice.",
-               "<b>🗂️ Signage for Café Morgenrood</b><ul class=\"house-ticks\"><li data-tick>Measure the walls</li><li data-tick>Three sketch directions</li><li data-tick>Paint the sign</li></ul>"
-               "<span>3 of 3 done · the planner moves the install date forward</span>", "confetti")]},
-    {"id": "counter", "title": "The counter · Invoices & Quotes", "tool": "invoices", "kicker": "Invoices & Quotes, Client Book", "h": "From hours to paid, in one click",
-     "p": "Pick a client and the hours are already there. The maths, the numbering, the PDF, a QR code to pay and the reminder are done for you.",
-     "task": "Tap the till, or the client cards.", "say": "The counter. The hours from the workbench are waiting to become an invoice.",
-     "acts": [("till", "PointingGesture", "Ding! The hours became an invoice: numbered, VAT added, with a QR code to pay.",
-               "<b>🧾 Invoice 2026-014 · Café Morgenrood</b><span>Signage: 2.5 hours × €75 = €187.50</span><span>VAT 21%: €39.38 · <b>total €226.88</b></span>"
-               "<span>📱 QR code to pay · reminder set for day 30</span><button type=\"button\" class=\"btn btn-primary\" data-house-do=\"paid\">📱 Sam scans and pays</button>", ""),
-              ("paid", "Victory", "Paid! Sam scanned the code. The nicest sound in the shop.",
-               "<b>✅ Paid</b><span>€226.88 from Café Morgenrood, two days after sending</span><span>The Money Dashboard knows already</span>", "confetti"),
-              ("cards", "Happy", "The client book: what Café Morgenrood paid, what's open, and the little things worth remembering.",
-               "<b>📇 Café Morgenrood · Sam Okafor</b><span>Rotterdam · pays within 30 days</span><span>Paid this year: €2,840 · open: €0</span><span>📝 Opening night on the 14th: send flowers</span>", "")]},
-    {"id": "office", "title": "Back office · Receipts & Money", "tool": "expenses", "kicker": "Receipts, Money Dashboard & Subscriptions", "h": "See where you stand",
-     "p": "Drop a photo of a receipt and it's filed, with the VAT you claim back. The dashboard shows profit, what to put aside and who still owes you, and every little monthly bill is in one place.",
-     "task": "Tap the shoebox, then the gauge on the wall.", "say": "The back office. Everyone has a shoebox like that one…",
-     "acts": [("shoebox", "Stretch", "Sorted! Every receipt filed, with the VAT you can claim back.",
-               "<b>📸 Receipts sorted</b><ul class=\"house-ticks\"><li data-tick>Paint and brushes · €84.20 · materials</li><li data-tick>Oak boards · €126.00 · materials</li>"
-               "<li data-tick>Train to Rotterdam · €12.40 · travel</li></ul><span>VAT to claim back: <b>€37.84</b></span>", ""),
-              ("gauge", "PointingGesture", "Here's where you stand: profit, what to keep aside, and who still owes you.",
-               "<b>📈 This quarter</b><span>Profit so far: €6,420</span><span>Keep aside: €1,180 VAT and €1,350 income tax</span><span>Still to come in: €1,045 from 2 clients</span>"
-               "<span>🔁 Subscriptions: €47 a month · one renews in 9 days</span>", "")]},
-    {"id": "desk", "title": "Writing desk · Document Maker", "tool": "docs", "kicker": "Document Maker", "h": "Quotes and contracts, filled in",
-     "p": "Pick a template and a client. Names, addresses, dates and bank details are filled in; you add the good bits and save a PDF with your logo.",
-     "task": "Tap the laptop.", "say": "The writing desk. Café Morgenrood wants lettering on the side window too. A quote?",
-     "acts": [("laptop", "Happy", "Names, addresses, dates and bank details: all filled in. Your logo on top.",
-               "<b>📝 Quote: window lettering</b><span data-type>Dear Sam, thank you for asking us about lettering for the side window. Below is our quote for the design and two sessions of hand lettering, materials included. Valid until the end of the month. Kind regards, Noor Visser, Studio Noor</span>"
-               "<span>📄 Saved as a PDF with your logo</span>", "")]},
-    {"id": "stock", "title": "Stockroom · Stock Keeper", "tool": "stock", "kicker": "Stock Keeper", "h": "Never run out halfway through a job",
-     "p": "Tap plus and minus as things come in and go out. Busy warns you before the shelf runs empty and keeps a history of every change.",
-     "task": "Tap the stack of oak boards.", "say": "The stockroom. Those oak boards go fast.",
-     "acts": [("boards", "Stomp", "Three boards out for the sign. Only four left: time to order.",
-               "<b>📦 Oak boards</b><span>7 → 4 left (3 for Café Morgenrood)</span><span><b>⚠️ Running low: order 10 before Friday</b></span><span>Every change kept in the history</span>", "")]},
-    {"id": "yard", "title": "The yard · Trip Log", "tool": "trips", "kicker": "Trip Log", "h": "Every kilometre counts at tax time",
-     "p": "Log a trip in seconds, tap your usual routes, and see what your kilometres are worth at tax time.",
-     "task": "Tap the van.", "say": "The yard. The sign's ready: off to Rotterdam!",
-     "acts": [("van", "Waving", "Logged! Utrecht to Rotterdam and back, one tap on the usual route.",
-               "<b>🚗 Utrecht → Rotterdam · Café Morgenrood</b><span>114 km return, logged in one tap</span><span>Worth <b>€26.22</b> at tax time (€0.23 a km)</span><span>This year: 3,480 km, worth €800.40</span>", "")]},
-    {"id": "window", "title": "Shop window · Marketing Studio", "tool": "marketing", "kicker": "Marketing Studio", "h": "Marketing that keeps going",
-     "p": "A brand profile, a year plan that's always on, a content calendar, and what your own invoices say about your best clients. Plan it, make it, see what works.",
-     "task": "Tap the poster in the window.", "say": "The shop window. What does the street get to see this week?",
-     "acts": [("poster", "PointingGesture", "This week's post, in your colours. The calendar already has the next three.",
-               "<b>📣 This week: Café Morgenrood opens</b><span>Instagram · Thursday · a photo of the finished sign</span><ul class=\"house-ticks\">"
-               "<li data-tick>Next week: behind the scenes of the lettering</li><li data-tick>In two weeks: a customer story</li><li data-tick>In three weeks: open studio day</li></ul>", "show:poster"),
-              ("chalkboard", "Happy", "Your own invoices say it: your best clients come through recommendations. So ask for them!",
-               "<b>💡 From your invoices</b><span>4 of your 5 best clients came through a recommendation</span><span>Idea: a small thank-you for every referral</span>", "")]},
-    {"id": "upstairs", "plate": "olaf", "title": "Upstairs · Olaf", "expert": "olaf",
-     "h": "Olaf plans your marketing and does the work with you", "task": "Tap the plan on Olaf's desk.",
-     "p": "Upstairs in the Workshop works Olaf: Busy Business's brand consultant. He works out where you stand, makes a plan you can keep up with, checks in every week and does the work with you.",
-     "say": "Good evening, I'm Olaf. Rivet runs the shop; I plan how people find it.", "move": "Waving",
-     "acts": [("desk", "Thinking>Writing>Nodding", "Studio Noor's next step: be easy to find. Three jobs for this week.",
-               "<b>🧭 This week, for Studio Noor</b><span>☐ Opening hours, prices and six photos on your Google listing · 40 min</span>"
-               "<span>☐ Ask your last five clients for a review · 20 min</span><span>☐ Two short posts about the new sign · 15 min</span>"
-               "<span class=\"faint\">An example. Olaf works from your own business, on your own computer, Ollama or Claude.</span>", "")]},
-    {"id": "end", "plate": "front", "title": "Take the workshop home", "say": "That's the workshop! Take it home: free, for Mac and Windows.", "acts": []},
-]
-# The order of the tour is the order of what Busy Business is for: grow the brand (the sign, the shop window, Olaf
-# upstairs), deliver the work (the workbench), run the money and admin (the counter and the rooms behind it).
-WORKSHOP_STEPS = [next(s for s in WORKSHOP_STEPS if s["id"] == i) for i in ("front", "window", "upstairs", "bench", "counter", "office", "desk", "stock", "yard", "end")]
-WORKSHOP_DECALS = {"sign": ("Studio Noor", False), "van": ("Studio Noor", True),
-                   "poster": ("<b>Now open</b><span>Café Morgenrood</span><span>A new sign by Studio Noor</span>", False)}
-
-
-def workshop_card(s: dict) -> str:
-    """The words of one room of the Workshop, shown in the card next to it."""
-    if s.get("expert"):
-        return expert_card(s)
-    if s["id"] == "front":
-        return ('<span class="chip chip-sun">Free · no account · Mac and Windows</span><p class="kicker">Busy Business</p><h1>Be the name people think of first.</h1>'
-                f'<p>Brand management for small businesses, from brand strategy to daily operations. Free, and everything stays in your own folder. Walk round the workshop to see how.</p>'
-                + hero_doors("download.html", "../app/index.html", '<button type="button" class="btn btn-quiet" data-house-next>Take the tour →</button>', "olaf")
-                + '<p class="house-task">👉 Tap the blank sign above the door.</p><div class="house-result" data-result hidden></div>')
-    if s["id"] == "end":
-        return (f'<p class="kicker">The end of the tour</p><h2>Take the workshop home</h2><p>All 13 tools, free. No account, no subscription, nothing sent to us.</p>'
-                f'{app_download("Business", "Busy Business")}<p class="faint"><a href="olaf.html">Want an expert alongside you? Meet Olaf, your brand consultant →</a></p>')
-    return (f'<p class="kicker">{e(s["kicker"])}</p><h2>{e(s["h"])}</h2><p>{e(s["p"])}</p><p class="house-task">👉 {e(s["task"])}</p>'
-            f'<div class="house-result" data-result hidden></div>'
-            # the tour tells the pretend studio's story, so its rooms open the demo on that studio; every other
-            # way into the demo opens on Busy itself (website/assets/demo.js)
-            f'<p class="house-try"><a href="../app/apps/{s["tool"]}/index.html?example=studio">Try it for real →</a></p>')
-
-
-# Busy Business in short, and the page's other questions. Both are written into the hand-made page (the "in-short"
-# and "faq" blocks) and into its structured data (the "ld" block in its head), so the two always say the same.
-BUSINESS_ANSWERS = [
-    ("What is Busy Business?", "Busy Business is a free app for Mac and Windows with thirteen tools for a small business: a marketing studio and a brand kit, a project planner and a board, invoices and quotes, time, clients, documents, receipts, a money dashboard, subscriptions, trips and stock. Everything is saved in a folder on your own computer."),
-    ("Who is it for?", "Busy Business is for freelancers, shops, makers and small studios of up to about ten people, who run the business themselves and want one place for the brand, the projects and the admin."),
-    ("What does it cost?", f"Busy Business is free, with no account and no subscription. Olaf, the AI brand consultant, comes in the paid edition: Busy Business with Olaf, {PRODUCTS['olaf']['price']} once on itch.io."),
-    ("Is there AI in the free version?", "No. The free Busy Business has no AI. Busy sends nothing about you anywhere, and the browser goes only where you send it. Only Olaf, in the paid edition, uses AI: on your own computer, via your Ollama account or via your Claude account."),
-    ("Where is my data?", "Busy Business saves plain files in a folder you choose on your own computer. Put the folder in Google Drive, Dropbox or OneDrive for backups and syncing. We have no copy and no way to see it."),
-    ("Which languages?", "Busy Business is in English, Dutch, German, Spanish, Italian and Brazilian Portuguese, and in Japanese and Korean (beta, not yet read by a native reader). Invoices and quotes can be made in any of them."),
-]
-BUSINESS_MORE_FAQ = [
-    ("What is Olaf?", f"Olaf is the AI brand consultant in Busy Business with Olaf. He works out where your business stands, makes a 90-day plan, runs your projects with you and prepares the work each step needs: posts, review requests, your newsletter, your local listing. Olaf is built on proven marketing science. In the Busy browser he sets up your marketing sites with you, step by step, after your yes. {CLAUDE_LINE}"),
-    ("What is the difference between the free Marketing Studio and Olaf?", "The Studio gives you the tools to do your own marketing: a brand profile, a year plan, a content calendar and insights from your invoices. You do the work, and there is no AI in it. Olaf is our AI brand consultant, right inside Busy: it works out where your business stands, makes a 90-day plan, checks in with you every week, and does the work each step needs. Both use the same marketing science."),
-    ("Do I need Olaf to use the tools?", "No. Every tool, the Marketing Studio included, is free and complete on its own. Olaf is for owners who would rather be guided than figure out their marketing alone."),
-    ("Where does my data go when I use Olaf?", "On your own computer, what Olaf reads stays there. Via your Ollama account or your Claude account, it goes to Ollama or Anthropic under your own account, and nowhere else. Your files stay in your own folder, and the free tools have no AI."),
-    ("Can I use Google Drive?", "Yes. Install Google Drive for desktop and pick a folder inside it. Drive backs it up and keeps it in sync across your computers."),
-    ("Which computers?", "Busy Business is an app for Mac and Windows, in beta. Without installing, a folder that runs in Chrome or Edge is there too. The demo on this site shows every tool with a pretend business."),
-    ("Can I work on it with my team?", "Share the folder through Google Drive and everyone sees the same clients and invoices. Team Mode is on the workbench."),
-    ("Do the invoices meet the rules?", "They include what EU invoices need: numbers that count up, dates, both parties, VAT per rate and your VAT number. Check with your accountant for anything special."),
-] + FAQ_3_PAID
-
-
-def business_blocks(page: Path) -> None:
-    """The generated parts of the hand-made Busy Business page: the film under the hero, Olaf with his worked example
-    and the two doors, Busy Business in short, the questions, and the structured data that says the same."""
-    put_block(page, "film", film_top("olaf"))
-    put_block(page, "new-3", new3_band("business"))
-    # The free guide downstairs, the paid expert upstairs, one job done and the two doors: right after the film.
-    put_block(page, "experts", '<section class="section"><div class="wrap">' + expert_intro("olaf", "Rivet", "../app/shared/places/workshop/rivet-hello.png", "#upstairs", free="download.html", job=True) + "</div></section>")
-    put_block(page, "in-short", in_short("Busy Business", BUSINESS_ANSWERS))
-    questions = BUSINESS_ANSWERS + BUSINESS_MORE_FAQ
-    # "Busy Business in short" stands right above the questions: the list holds only the ones not answered there (the data carries all).
-    put_block(page, "faq", '<div class="faq reveal">' + "".join(f"<details><summary>{e(q)}</summary><p>{e(a)}</p></details>" for q, a in BUSINESS_MORE_FAQ) + "</div>")
-    ld = (jsonld({"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Busy Business", "applicationCategory": "BusinessApplication",
-                  "operatingSystem": "macOS, Windows, ChromeOS (in Chrome or Edge)", "description": "Thirteen free, private tools for small businesses and freelancers.",
-                  "url": f"{SITE_URL}/business/index.html", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}})
-          + jsonld({"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Olaf by Busy", "applicationCategory": "BusinessApplication",
-                    "operatingSystem": WREN_RUNS_ON, "url": f"{SITE_URL}/business/olaf.html", "description": "The paid AI expert in Busy Business, on the owner’s own computer, Ollama or Claude.",
-                    "offers": {"@type": "Offer", "price": PRODUCTS["olaf"]["amount"], "priceCurrency": "USD", "url": PRODUCTS["olaf"]["url"]}})
-          + faq_ld(questions))
-    put_block(page, "ld", ld.rstrip("\n"))
-
-
-def workshop_html() -> str:
-    return place_html("workshop", WORKSHOP_STEPS, workshop_card, "The Workshop: a tour of Busy Business", decals=WORKSHOP_DECALS, brand="#FF6B4A",
-                      model="../assets/rivet/rivet.glb", height=0.9, expert="olaf")
-
-
-def put_block(page: Path, name: str, html: str) -> None:
-    """Writes a block into a hand-made page, between its <!-- name --> and <!-- /name --> markers."""
-    text = page.read_text()
-    new, n = re.subn(rf"<!-- {name} -->.*?<!-- /{name} -->", lambda m: f"<!-- {name} -->\n  {html}\n  <!-- /{name} -->", text, count=1, flags=re.S)
-    if not n:
-        raise SystemExit(f"{page}: the <!-- {name} --> markers are missing")
-    page.write_text(new)
-
-
 # ---------- Busy Kitchen (behind KITCHEN_LIVE) ----------
 # Words from kitchen/PLAN-BUSY-KITCHEN-2026-11-17.md and the launch kit (launch-kit-kitchen/). Every number is read from
 # the app's own data (kitchen-data.js, recipes-en.js), so the page cannot say more than the app holds. No AI in the app.
@@ -3183,6 +2002,8 @@ def kitchen_data() -> dict:
 
 
 KITCHEN = kitchen_data() if KITCHEN_LIVE else {"kitchens": [], "dishes": [], "recipes": 0, "notes": 0}
+import first_pages as FP  # noqa: E402  the pages people decide on: Home, Busy Business (free and paid), pricing, download
+import suite_pages as SP  # noqa: E402  the four other apps: their own page and the paid one, and the cards that lead on
 import kitchen_site as KS  # noqa: E402  Busy Kitchen's pages for search
 KS_DATA = KS.data() if KITCHEN_LIVE else None
 import games_site as GS  # noqa: E402  the games' pages for search
@@ -3270,138 +2091,7 @@ def kitchen_img(pid: str, alt: str, prefix: str, sizes: str, lazy: bool = True) 
 
 
 def kitchen_page(tools: list) -> str:
-    """Busy Kitchen's front page: the promise, the six kitchens, the fridge, the recipes and how they were made, free."""
-    pre = "../"
-    feats = "".join(f'<div class="card feat reveal pop" style="transition-delay:{i * .05:.2f}s"><span class="fe">{em}</span><h3>{e(n)}</h3><p>{e(d)}</p></div>' for i, (em, n, d) in enumerate(KITCHEN_TOOLS))
-    extras = "".join(f'<div class="card feat reveal pop"><span class="fe">{em}</span><h3>{e(n)}</h3><p>{e(d)}</p></div>' for em, n, d in KITCHEN_EXTRAS)
-    answers = "".join(f'<div class="card feat reveal pop"><h3>{e(q)}</h3><p>{e(a)}</p></div>' for q, a in KITCHEN_ANSWERS)
-    faq = "".join(f"<details><summary>{e(q)}</summary><p>{e(a)}</p></details>" for q, a in KITCHEN_ANSWERS + KITCHEN_MORE_FAQ)
-    count = {k["id"]: sum(1 for d in KITCHEN["dishes"] if d["k"] == k["id"]) for k in KITCHEN["kitchens"]}
-    kitchens = "".join(f'<a class="card kitchen-tile reveal pop" href="{KS.PAGES[k["id"]]}.html">'
-                       f'{kitchen_img(k["pictures"][0]["id"], k["pictures"][0]["title"], pre, "(max-width: 580px) 50vw, 400px")}'
-                       f'<span class="txt"><b>{k["flag"]} {e(k["name"])}</b><span>{e(k["line"])}</span><small>{count[k["id"]]} dishes</small></span></a>'
-                       for k in KITCHEN["kitchens"] if k["pictures"])
-    desc = f"{KITCHEN_DISHES} dishes from six kitchens, matched to what's in your fridge. Free, no account, no AI, in eight languages."
-    ld = (jsonld({"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Busy Kitchen", "applicationCategory": "LifestyleApplication",
-                  "operatingSystem": "macOS, Windows, ChromeOS (in Chrome or Edge)", "description": desc, "url": f"{SITE_URL}/kitchen/index.html",
-                  "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}})
-          + jsonld({"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Sal by Busy", "applicationCategory": "LifestyleApplication",
-                    "operatingSystem": WREN_RUNS_ON, "url": f"{SITE_URL}/kitchen/sal.html", "description": "The paid AI expert in Busy Kitchen, on the owner’s own computer, Ollama or Claude.",
-                    "offers": {"@type": "Offer", "price": SAL["amount"], "priceCurrency": "USD", "url": SAL["url"]}})
-          + jsonld({"@context": "https://schema.org", "@type": "FAQPage",
-                    "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in KITCHEN_ANSWERS + KITCHEN_MORE_FAQ]}))
-    hero = KITCHEN["kitchens"][3]["pictures"][0] if len(KITCHEN["kitchens"]) > 3 else {"id": "", "title": ""}
-    steps = [("⬇️", "Install Busy Kitchen", "The free app for Mac and Windows, in beta. No account, no AI."),
-             ("📁", "Your own folder", "Choose a folder for your recipes, week plan, shopping list and pantry. In a synced folder, the list reaches your phone."),
-             ("🧊", "Tell it what you have", "Type what is in your fridge, in your own language, and see what you can cook tonight."),
-             ("🌍", "Travel tonight", "Or pick a kitchen, read its story and cook one of its dishes. Stamp your passport.")]
-    how = "".join(f'<div class="card feat reveal pop"><span class="fe">{em}</span><h3>{e(n)}</h3><p>{e(d)}</p></div>' for em, n, d in steps)
-    return f"""{head("Busy Kitchen: bring the world to your table", desc, "kitchen/index.html", pre, extra=ld, image="og-kitchen.png")}
-<body class="site app-sun">
-{nav(pre, ("🍳 Open free", "#get"))}
-<main id="main">
-  <section class="tool-hero">
-    <div class="blob" style="width:460px;height:460px;background:var(--sun);right:-140px;top:-120px"></div>
-    <div class="wrap tool-hero-grid">
-      <div class="reveal from-left">
-        <span class="em big" style="--c:var(--sun)">🍳</span>
-        <p class="kicker">Busy Kitchen · free, private, eight languages</p>
-        <h1>{e(KITCHEN_PROMISE)}</h1>
-        <p class="lead">{e(KITCHEN_WHAT)}</p>
-        <div class="ctas"><a class="btn btn-primary btn-big" href="{pre}app/kitchen.html">🍳 Open it in your browser</a><a class="btn btn-big" href="#get">⬇️ Download free</a></div>
-        <p class="note">Free · No account · No AI · Nothing is sent to us · English, Nederlands, Deutsch, Español, Italiano, Português, 日本語, 한국어 · Pictures made with AI · With Sal, your chef: {SAL["price"]} once</p>
-      </div>
-      <div class="stage solo reveal from-right"><figure class="tool-room">{kitchen_img(hero["id"], hero["title"], pre, "(max-width: 600px) 50vw, (max-width: 900px) calc(100vw - 32px), 560px", lazy=False)}</figure></div>
-    </div>
-  </section>
-  {film_top("sal", pre)}
-  <section class="section" id="in-short"><div class="wrap">
-    <div class="center reveal"><h2 class="big">Busy Kitchen in short</h2></div>
-    <div class="feats">{answers}</div>
-  </div></section>
-  {new3_band("kitchen")}
-  <section class="section" id="kitchens"><div class="wrap">
-    <div class="center reveal"><h2 class="big">Six languages, six kitchens</h2><p class="lead">The dishes each language grew up with, at home and on its feast days: {KITCHEN_DISHES} in all.</p></div>
-    <div class="kitchen-tiles">{kitchens}</div>
-    <p class="center faint" style="margin-top:12px">Pictures made with AI, to show each kitchen's places and customs.</p>
-    <h3 class="center" style="margin-top:28px">{e(KS.T["guides"]["en"])}</h3>
-    <ul class="get-list center">{"".join(f'<li><a href="{h}">{e(n)}</a></li>' for h, n in KS.links())}</ul>
-  </div></section>
-  <section class="section" id="tools"><div class="wrap">
-    <div class="center reveal"><h2 class="big">What's in your fridge, and what's for dinner</h2><p class="lead">Type what you have in any of the eight languages: aardappelen, Kartoffeln, patatas or potatoes all find the same dishes. <a href="{pre}app/kitchen.html">Try it now →</a></p></div>
-    <div class="feats">{feats}</div>
-    <div class="feats" style="margin-top:18px">{extras}</div>
-  </div></section>
-{expert_strip("kitchen")}
-  <section class="section" id="recipes"><div class="wrap">
-    <div class="card ivy-card reveal"><span style="font-size:3.4rem" aria-hidden="true">🧪</span>
-      <div><p class="kicker">{KITCHEN["recipes"]:,} recipes and {KITCHEN["notes"]} notes, in eight languages</p><h2>A recipe for every dish, not yet cooked by us</h2>
-      <p>Busy wrote every recipe in its own words, the way the dish is made at home in its region, and checked each one against written rules: the amounts, the oven, the EU's 14 allergens and how to know meat is cooked through. For a ham, a cheese or a café drink there is a short note on how to enjoy it instead. Nobody at Busy has cooked them all yet, and each recipe says so.</p>
-      <p style="margin-top:10px">Cooked one? <a class="out" href="{KITCHEN_FEEDBACK}" target="_blank" rel="noopener">Tell us how it went, in the comments <span aria-hidden="true">↗</span></a></p></div></div>
-  </div></section>
-  <section class="section"><div class="wrap">
-    <div class="card ivy-card reveal"><span style="font-size:3.4rem" aria-hidden="true">🔒</span>
-      <div><p class="kicker">Your kitchen stays yours</p><h2>Everything in your own folder</h2>
-      <p>Your recipes, the family's cards, the week plan and the pantry are kept as plain files in a folder you choose. There is no Busy account and no Busy server, so there is nothing to hack and nothing to sell.</p></div></div>
-  </div></section>
-  <section class="section" id="get"><div class="wrap">
-    <div class="center reveal"><h2 class="big">Get Busy Kitchen</h2><p class="lead">Free, the whole kitchen. No account, no subscription, no AI, nothing sent to us.</p></div>
-    <div class="feats">{how}</div>
-    <div class="center" style="margin-top:22px">{app_download("Kitchen", "Busy Kitchen")}
-      <p class="faint" style="margin-top:10px">New in 3.0: the Busy browser and Groundwork, free in the app.</p>
-      <p class="faint" style="margin-top:10px">Can’t install apps? <a href="{pre}downloads/busy-kitchen.zip" download>Use the browser version (zip)</a> in Chrome or Edge.</p>
-      <p class="faint" style="margin-top:10px">Want the chef too? <a class="out" href="{SAL["url"]}" target="_blank" rel="noopener">{SAL["name"]} · {SAL["price"]} <span aria-hidden="true">↗</span></a></p>
-      {claude_line("center")}</div>
-  </div></section>
-  <section class="section" id="sal"><div class="wrap">
-    <div class="card ivy-card reveal"><span style="font-size:3.4rem" aria-hidden="true">🧂</span>
-      <div><p class="kicker">Sal by Busy · {SAL["price"]} once</p><h2>Sal, your chef</h2>
-      <p>Sal knows all six kitchens. He cooks with what's left when no recipe fits, plans your week around who is home, the allergies and what goes off first, and turns a photo of a handwritten family recipe into a recipe in your Recipe Box. He prepares; you decide.</p>
-      <ul class="get-list" style="margin-top:12px"><li>Cook with what's left, and leftovers into lunch</li><li>Plan my week, a shopping run, guests are coming</li><li>Make it vegetarian, gluten-free or for two</li><li>Fix this dish, and teach me a technique</li></ul>
-      <p style="margin-top:10px">{e(NEW3["kitchen"]["expert"][2])}</p>
-      <p style="margin-top:10px" class="faint">Sal never gives medical or diet advice, and every recipe he creates is marked new and not yet cooked by us.</p>
-      <p class="row-flex" style="margin-top:14px">{itch_button("sal", "Get Busy Kitchen with Sal")} <a class="btn" href="sal.html">Meet Sal</a></p>
-      {claude_line()}</div></div>
-    {one_job("sal")}
-  </div></section>
-  <section class="section" id="faq"><div class="wrap">
-    <div class="center reveal"><h2 class="big">Questions</h2></div>
-    <div class="faq reveal">{faq}</div>
-  </div></section>
-  <section class="final">
-    <h2 class="reveal pop">{e(KITCHEN_PROMISE)}</h2>
-    <p class="lead reveal" style="margin-top:14px;color:var(--ink-2);font-size:1.2rem">{KITCHEN_DISHES} dishes, six kitchens, one fridge. Free.</p>
-    <div class="row-flex" style="justify-content:center;margin-top:10px"><a class="btn btn-big btn-primary" href="{pre}app/kitchen.html">🍳 Open it in your browser</a>{itch_button("sal", "With Sal", big=True)}</div>
-    {claude_line()}
-  </section>
-</main>
-{footer(pre, tools)}
-<script src="{pre}assets/site.js"></script>
-</body>
-</html>
-"""
-
-
-def kitchen_suite_card() -> str:
-    return (f'<article class="card suite reveal pop" style="--c:var(--sun);transition-delay:.25s">\n'
-            f'          <span class="e">🍳</span><h3><a href="kitchen/">Busy Kitchen</a></h3><span class="d">{e(KITCHEN_PROMISE)}</span>\n'
-            f'          <ul><li>{KITCHEN_DISHES} dishes from six kitchens</li><li>Matched to what is in your fridge</li><li>A recipe for every dish, in eight languages</li></ul>\n'
-            f'          {suite_film("kitchen/", "busy-kitchen")}\n'
-            f'          <span class="foot"><span class="chip chip-sun">New · {len(KITCHEN_TOOLS)} tools</span><span class="expert-chip sal">🧂 With Sal · {SAL["price"]}</span></span>\n'
-            f'        </article>')
-
-
-def kitchen_expert_card() -> str:
-    """Sal among the experts on the homepage, only while Busy Kitchen is live. He has no drawn mark yet: the salt shaker stands in."""
-    return (f'<a class="card expert sal reveal from-left" href="{EXPERT_PAGE["sal"]}"><span class="expert-emoji" aria-hidden="true">🧂</span>\n'
-            f'          <span><b>Sal by Busy</b><span>Your chef. He cooks with what is left, plans your week and reads the family’s handwritten recipes. He prepares; you decide.</span><span class="expert-chip sal">{SAL["name"]} · {SAL["price"]}</span></span></a>')
-
-
-def kitchen_footer(prefix: str) -> str:
-    return (f'<p style="margin-top:22px"><b>🍳 Busy Kitchen</b></p><ul><li><a href="{prefix}kitchen/index.html#tools">What is in your fridge</a></li>'
-            f'<li><a href="{prefix}kitchen/index.html#kitchens">The six kitchens</a></li><li><a href="{prefix}kitchen/christmas-food.html">{e(KS.T["x_h1"]["en"])}</a></li>'
-            f'<li><a href="{prefix}kitchen/what-to-cook.html">{e(KS.T["f_h1"]["en"])}</a></li><li><a href="{prefix}app/kitchen.html">Open it free</a></li>'
-            f'<li><a href="{prefix}kitchen/sal.html">🧂 Sal by Busy</a></li><li><a href="{SAL["url"]}" target="_blank" rel="noopener">With Sal · {SAL["price"]} ↗</a></li></ul>')
+    return SP.suite_page(SimpleNamespace(**globals()), "sal", tools)
 
 
 def kitchen_update() -> dict:
@@ -3431,149 +2121,6 @@ def kitchen_llms_full(b: str) -> list:
     return out
 
 
-def put_switched_block(page: Path, name: str, html: str, before: str = "", after: str = "") -> None:
-    """A block that is on a hand-made page only while its switch is on. Off: the block and its markers are gone, so the
-    page carries no trace of it. On: the block stands between its markers, right before (or after) a line that is
-    always there."""
-    text = re.sub(rf"[ \t]*<!-- {name} -->.*?<!-- /{name} -->\n?", "", page.read_text(), flags=re.S)
-    if html:
-        block = f"        <!-- {name} -->\n        {html}\n        <!-- /{name} -->\n"
-        m = re.search(before or after, text, flags=re.S)
-        if not m:
-            raise SystemExit(f"{page}: the place for the {name} block is missing")
-        at = text.rfind("\n", 0, m.start()) + 1 if before else text.index("\n", m.end()) + 1
-        text = text[:at] + block + text[at:]
-    page.write_text(text)
-
-
-def put_place(page: Path, html: str) -> None:
-    """Writes a place into a hand-made page, between its <!-- place --> and <!-- /place --> markers."""
-    src = page.read_text()
-    a, b = src.index("<!-- place -->") + len("<!-- place -->"), src.index("<!-- /place -->")
-    page.write_text(src[:a] + "\n  " + html + "\n  " + src[b:])
-
-
-# The Glasshouse: the Busy Growth page as a place (assets/place.js, rooms from the Busy Studio's
-# places/glasshouse.py). You climb from the roots (the Library) to the roof garden (the weekly review),
-# following the demo's pretend person, Lena, a customer service lead moving into data analysis. The guide
-# (Pim) comes later; until then the lines float where Pim will stand. Same step format as HOUSE_STEPS.
-GLASSHOUSE_STEPS = [
-    {"id": "foot", "title": "The Glasshouse", "say": "Welcome to the Glasshouse. Ring the bell: we climb from the roots to the roof.", "move": "Waving",
-     "acts": [("bell", "Waving", "Ding! Up we go, one floor at a time.", "", "next")]},
-    {"id": "roots", "title": "The roots · Library", "tool": "library", "kicker": "Library", "h": "Everything you learn, findable",
-     "p": "Files, links and notes from everything you read and learn, tagged and searchable down to the words inside a PDF.",
-     "task": "Tap the shelf.", "say": "The roots: everything Lena reads ends up here.",
-     "acts": [("shelf", "PointingGesture", "Tagged and findable. Search 'SQL' and three things light up.",
-               "<b>📚 A friendly guide to SQL window functions</b><span>Tags: SQL · data analysis</span><span>🔎 'SQL' finds 3 things: a course, an article and her notes</span>", "")]},
-    {"id": "potting", "title": "Potting bench · Learning planner", "tool": "learning", "kicker": "Learning planner", "h": "Plant a course, watch it grow",
-     "p": "Courses, books and projects with goals, dates and the hours a week you can give them.",
-     "task": "Tap the seed tray.", "say": "The potting bench: every course starts as a seed.",
-     "acts": [("tray", "Happy", "Planted: three hours a week, done before the summer.",
-               "<b>🗓️ SQL for data analysis</b><span>3 hours a week · 40% done</span><span><b>Done by 12 December</b> at this pace</span>", "show:label")]},
-    {"id": "trellis", "title": "The trellis · Skills map & Wins", "tool": "skills", "kicker": "Skills map & Wins log", "h": "Every skill with its proof",
-     "p": "What you can do and how well, with the proof behind it. Wins go in as they happen, ready for your CV and your next review.",
-     "task": "Tap the jar of wins, then the trellis.", "say": "The trellis: skills grow here, and every one needs proof.",
-     "acts": [("jar", "Victory", "A win from the jar: three hours of work cut to twenty minutes.",
-               "<b>🏆 Cut the weekly ticket report from 3 hours to 20 minutes</b><span>March · at Fietsplan</span>"
-               "<button type=\"button\" class=\"btn btn-primary\" data-house-do=\"trellis\">🌿 Tie it to a skill</button>", ""),
-              ("trellis", "Backflip", "Tied to Excel as proof. The skill grows a leaf.",
-               "<b>🧠 Excel</b><span>Level 3 → 4 · proof: the three-hour report</span><span>SQL, Data visualisation and Python are growing too</span>", "show:skill")]},
-    {"id": "lookout", "title": "The lookout · Job tracker", "tool": "jobs", "kicker": "Job tracker", "h": "Paste an ad, see where you stand",
-     "p": "Paste an ad and it's on your board: the skills it asks for, the words your CV misses, who you know there, and follow-ups that don't slip.",
-     "task": "Tap an ad on the line.", "say": "The lookout: from up here you see every job on the line.",
-     "acts": [("ad", "PointingGesture", "Northwind wants a data analyst. And Lena knows someone there.",
-               "<b>🗂️ Data analyst · Northwind</b><span>Matches 7 of 9 skills · your CV misses 'Power BI'</span><span>🤝 You know Bram Peters there</span><span>⏰ Follow up on Tuesday</span>", "")]},
-    {"id": "print", "title": "The print room · CV & stories", "tool": "cv", "kicker": "CV and LinkedIn builder, Interview story bank", "h": "A CV from what you can prove",
-     "p": "CVs and cover letters from your real skills and wins, a CV check, and your LinkedIn profile from the same facts. Your best stories wait for the interview.",
-     "task": "Tap the press, or the tapes.", "say": "The print room: everything from the floors below comes together here.",
-     "acts": [("press", "Penguin", "Printed: the skills and wins from downstairs, nothing made up.",
-               "<b>📄 Data analyst CV</b><span>Customer service lead moving into data analysis</span><span>✓ 6 skills with proof · ✓ 3 wins · ✓ fits on one page</span><span>💼 The same facts as LinkedIn text, ready to paste</span>", ""),
-              ("tape", "Happy", "The interview story for 'tell me about a time you improved something'.",
-               "<b>🎤 The three-hour report</b><span>Situation, task, action, result: 3 hours became 20 minutes</span><span>Proves: Excel, SQL, process</span>", "")]},
-    {"id": "bridge", "title": "The rope bridge · Contacts", "tool": "contacts", "kicker": "Contacts", "h": "The people in your corner",
-     "p": "The people who help you along, your LinkedIn connections included, with a reminder when it's time to catch up.",
-     "task": "Tap the lantern.", "say": "The rope bridge to the next tower: people.",
-     "acts": [("lantern", "Tightrope", "The lantern glows: it's been three months since Bram.",
-               "<b>🤝 Bram Peters · Senior data analyst, Northwind</b><span>Last spoke: 3 months ago</span><span><b>Catch up this week</b> · and he works where you applied</span>", "")]},
-    {"id": "roof", "title": "The roof garden · Weekly review", "tool": "review", "kicker": "Weekly review", "h": "Ten minutes on Friday",
-     "p": "What moved, what was hard, what's next. Ten minutes at the end of the week keep the whole tower growing.",
-     "task": "Tap the bench.", "say": "The roof garden. Friday, sunset, ten minutes.",
-     "acts": [("bench", "Victory", "That was a good week.",
-               "<b>🪞 This week</b><ul class=\"house-ticks\"><li data-tick>Moved: SQL course to 40%</li><li data-tick>Hard: finding time on Wednesdays</li><li data-tick>Next: apply to Northwind, catch up with Bram</li></ul>", "confetti")]},
-    {"id": "upstairs", "plate": "ivy", "title": "The top · Ivy", "expert": "ivy",
-     "h": "Ivy turns what you did into proof", "task": "Tap Ivy's desk.",
-     "p": "At the top of the Glasshouse works Ivy: Busy Growth's career coach. She reads your library, skills and wins, and helps you learn, prove it and land the job, without inventing anything.",
-     "say": "Hi, I'm Ivy. Pim shows you the floors; I help you climb them. Show me your wins.", "move": "Waving",
-     "acts": [("desk", "Thinking>Writing>Nodding", "Three wins from the jar, three lines for your CV. All true, all yours.",
-               "<b>✨ From your wins to your CV</b><span>• Cut the weekly ticket report from 3 hours to 20 minutes with Excel and SQL</span>"
-               "<span>• Trained four colleagues on the new support dashboard</span><span>• Brought the first-reply time down to under 2 hours</span>"
-               "<span class=\"faint\">An example. Ivy works from your own wins, on your own computer, Ollama or Claude.</span>", "")]},
-    {"id": "end", "plate": "foot", "title": "Take the Glasshouse home", "say": "That's the climb! Take it home: free, for Mac and Windows.", "acts": []},
-]
-GLASSHOUSE_DECALS = {"label": ("SQL · 12 Dec", False), "skill": ("Excel ★4", False)}
-
-
-def glasshouse_card(s: dict) -> str:
-    if s.get("expert"):
-        return expert_card(s)
-    if s["id"] == "foot":
-        return ('<span class="chip chip-mint">Free · no account · Mac and Windows</span><p class="kicker">Busy Growth</p><h1>Know what you’re worth. Say it well.</h1>'
-                '<p>A personal growth tool: what you learn, what you achieve, and how you tell it. For your next review, your next raise and your next job. Climb the Glasshouse to see how.</p>'
-                + hero_doors("#get", "../app/growth.html", '<button type="button" class="btn btn-quiet" data-house-do="bell">🔔 Ring the bell</button>', "ivy")
-                + '<div class="house-result" data-result hidden></div>')
-    if s["id"] == "end":
-        return (f'<p class="kicker">The top of the climb</p><h2>Take the Glasshouse home</h2><p>All {len(GROWTH_TOOLS)} tools, free. No account, no subscription, nothing sent to us.</p>'
-                f'{app_download("Growth", "Busy Growth")}<p class="faint"><a href="ivy.html">Want a coach alongside you? Meet Ivy →</a></p>')
-    return (f'<p class="kicker">{e(s["kicker"])}</p><h2>{e(s["h"])}</h2><p>{e(s["p"])}</p><p class="house-task">👉 {e(s["task"])}</p>'
-            f'<div class="house-result" data-result hidden></div>'
-            f'<p class="house-try"><a href="../app/apps/{s["tool"]}/index.html">Try it for real →</a></p>')
-
-
-# The Puzzle Parlour: the Busy Games page as a place (rooms from the Busy Studio's places/parlour.py). A
-# kiosk with today's puzzles, then one room per game, with a board on the wall where the page draws a small
-# solved puzzle when you tap it.
-def _grid(cells, cls):
-    """A small square puzzle board: * a star, S a sun, G a grape, a digit a number, . an empty cell."""
-    n = int(len(cells) ** 0.5)
-    kinds = {"*": "star", "S": "sun", "G": "grape"}
-    return (f'<div class="mini {cls}" style="--n:{n}">'
-            + "".join(f'<i class="{kinds.get(c, "num" if c.isdigit() else "")}">{c if c.isdigit() else ""}</i>' for c in cells) + "</div>")
-
-
-PARLOUR_BOARDS = {
-    "stars": _grid("*....." "..*..." "....*." ".*...." "...*.." ".....*", "mini-stars"),
-    "duo": _grid("SGSGGS" "GSGSSG" "SSGGSG" "GGSSGS" "SGGSGS" "GSSGSG", "mini-duo"),
-    "trail": _grid("1..2.." "......" "..3..." "....4." "......" "5....6", "mini-trail"),
-    "six": _grid("123456" "456123" "231564" "564231" "312645" "645312", "mini-six"),
-}
-PARLOUR_DECALS = {"today": ("<b>Today's puzzles</b><span>Stars · Duo · Trail · Six</span>", True), **{k: (v, False) for k, v in PARLOUR_BOARDS.items()}}
-PARLOUR_STEPS = [
-    {"id": "kiosk", "title": "The puzzle kiosk", "say": "Four new puzzles every day. Pick a door, or tap the board for today's.",
-     "acts": [("today", "", "Today's four, the same for everyone. Gentle on Monday, hardest at the weekend.", "", "next")]},
-    *[{"id": g["id"], "title": f'{dict(stars="The star room", duo="The café corner", trail="The map room", six="The study")[g["id"]]} · {g["name"]}',
-       "game": g, "say": dict(stars="The star room. One star in every row, column and colour patch.", duo="The café corner. Suns and grapes, half and half.",
-                              trail="The map room. One line through every cell.", six="The study. Sudoku, on a smaller board.")[g["id"]],
-       "acts": [("board", "", "Solved! Every puzzle has exactly one answer.", f'<b>{g["emoji"]} {e(g["name"])} · solved</b><span>{e(g["rules"][0])}</span>'
-                 f'<a class="btn btn-primary" href="{g["id"]}.html">Play today\'s {e(g["name"])} →</a>', f'show:{g["id"]}')]} for g in GAMES],
-    {"id": "end", "plate": "kiosk", "title": "Take the Parlour home", "say": "That's the Parlour! Take it home: free, for Mac and Windows.", "acts": []},
-]
-
-
-def parlour_card(s: dict) -> str:
-    if s["id"] == "kiosk":
-        return ('<span class="chip chip-sun">Free · a new puzzle every day</span><h1>Brain breaks 🧩</h1>'
-                f'<p>Four free logic puzzles. A new one every day, and {GAME_LEVELS:,} levels each when you want more. Make your coffee break fun again.</p>'
-                '<div class="row-flex"><button type="button" class="btn btn-primary" data-house-do="today">🗓️ Today\'s puzzles</button><a class="btn" href="#games">Play now</a></div>'
-                '<span class="streak" data-streak></span><div class="house-result" data-result hidden></div>')
-    if s["id"] == "end":
-        return (f'<p class="kicker">The end of the tour</p><h2>Take the Parlour home</h2><p>All four games and {GAME_LEVELS:,} levels each, free, offline, your streak kept.</p>'
-                f'{app_download("Games", "Busy Games")}')
-    g = s["game"]
-    return (f'<p class="kicker">{e(g["classic"])}</p><h2>{e(g["name"])}</h2><p>{e(g["lead"])}</p><p class="house-task">👉 Tap the board on the wall.</p>'
-            f'<div class="house-result" data-result hidden></div>'
-            f'<p class="house-try"><a href="{g["id"]}.html">Play {e(g["name"])} →</a></p>')
-
-
 # Busy Street: the homepage as a place (rooms from the Busy Studio's places/street.py). One evening street with
 # every suite as a building; tap one for its close-up, then go in. Upstairs a light is on for each paid expert.
 # No guide here: each suite has its own on its own page.
@@ -3593,18 +2140,18 @@ def street_steps() -> list:
         {"id": "shop", "title": "The Workshop · Busy Business", "kicker": "Busy Business", "h": "Be the name people think of first.",
          "p": "Brand management for small businesses, from brand strategy to daily operations: your brand, your marketing, and every quote, invoice and project that carries your name.",
          "task": "Pull up the shutter.", "say": "The Workshop. Somebody's still working…",
-         "acts": [("shutter", "", "Open! Come in and walk round the shop.",
-                   '<b>🛠️ The Workshop is open</b><span>Follow one job from the workbench to the money in the bank.</span><a class="btn btn-primary" href="business/index.html">Walk round the Workshop →</a>', "enter")]},
+         "acts": [("shutter", "", "Open! Come in.",
+                   '<b>🛠️ The Workshop is open</b><span>Your brand, your projects and your admin in one place.</span><a class="btn btn-primary" href="business/index.html">See Busy Business →</a>', "enter")]},
         {"id": "glass", "title": "The Glasshouse · Busy Growth", "kicker": "Busy Growth", "h": "Know what you’re worth. Say it well.",
          "p": "For your next review, your next raise and your next job. You do the growing. Busy keeps the record and finds the words.",
          "task": "Tap the ladder.", "say": "The Glasshouse. You climb it one floor at a time.",
          "acts": [("ladder", "", "Up we go: from the roots to the roof garden.",
-                   '<b>🌱 Climb the Glasshouse</b><span>From what you know to the job you want, one floor at a time.</span><a class="btn btn-primary" href="growth/index.html">Climb the Glasshouse →</a>', "enter")]},
+                   '<b>🌱 The Glasshouse is open</b><span>Your skills, your wins and your next job in one place.</span><a class="btn btn-primary" href="growth/index.html">See Busy Growth →</a>', "enter")]},
         {"id": "house", "title": "Tuck's house · Busy Home", "kicker": "Busy Home", "h": "Get your evenings back.",
          "p": "More time with the people you love. Busy Home takes care of the boring part: the contracts, the renewals, the letters and the upkeep.",
          "task": "Knock on the door.", "say": "Tuck's house. Is he in?",
          "acts": [("door", "", "Knock knock! Tuck's home.",
-                   '<b>🏡 Tuck opens the door</b><span>Walk through his house: one room for each tool.</span><a class="btn btn-primary" href="home/index.html#door">Step inside →</a>', "enter")]},
+                   '<b>🏡 Tuck opens the door</b><span>Every paper, contract and date of your household in order.</span><a class="btn btn-primary" href="home/index.html">See Busy Home →</a>', "enter")]},
         {"id": "kiosk", "title": "The puzzle kiosk · Busy Games", "kicker": "Busy Games", "h": "Free daily brain games",
          "p": f"Stars, Duo, Trail and Six: four new puzzles every day, the same for everyone, and {GAME_LEVELS:,} levels each when you want more.",
          "task": "Tap the board.", "say": "The puzzle kiosk. Today's four are up.",
@@ -3643,10 +2190,8 @@ def street_card(s: dict) -> str:
                 else "your brand, and soon your growth and your home")
         news, news_page = hero_news()
         return (f'<span class="chip chip-sun">Free · private · no account</span> <a class="chip chip-grape" href="{news_page}">✨ {e(news)}</a>'
-                '<h1>Busy with what matters.</h1>'
-                f'<p>{APPS_COUNT.capitalize() if GROWTH_LIVE and HOME_LIVE else "Three"} free apps for {what}. The boring part made easy, or done for you by an expert. Everything stays in your own folder.</p>'
-                f'<p class="row-flex"><a class="btn btn-primary" href="#suites">🧰 Explore the apps</a><a class="btn" href="#offer">With an expert, from {FROM_PRICE}</a></p>'
-                f'<p class="house-watch"><a href="#films" data-yt-go><span class="house-watch-play" aria-hidden="true">▶</span> Watch the film <span class="house-watch-time">{COMPANY_FILM_LENGTH}</span></a></p>'
+                '<h2>Busy Street</h2>'
+                f'<p>Every Busy app has its own building here: {what}. The street has been Busy\'s home since the beginning.</p>'
                 '<p class="house-task">👉 Tap a building to look inside, or a lit window upstairs.</p>'
                 '<div class="house-result" data-result hidden></div>')
     return (f'<p class="kicker">{e(s["kicker"])}</p><h2>{e(s["h"])}</h2><p>{e(s["p"])}</p><p class="house-task">👉 {e(s["task"])}</p>'
@@ -3693,7 +2238,7 @@ def tuck_page() -> str:
     extra = ld + jsonld(game) + '<link rel="stylesheet" href="../assets/games/games.css">'
     return f"""{head("Busy Street: Tuck's Errand · A free game", desc, "games/tucks-errand.html", "../", extra, image="og-tucks-errand.png")}
 <body class="site app-sun">
-{nav("../", explore("../"))}
+{nav("../")}
 <main id="main">
   <div class="wrap">
   <section class="section"><div class="center">
@@ -3728,6 +2273,7 @@ def tuck_page() -> str:
     <p class="lead">The full game has 24 levels: the street, then nine worlds, from the Hidden Manor to the Passport Office, then nine cities, from Istanbul in 1555 to Tokyo today. And all of it exists in 3D.</p>{f'<p><b>{e(PROMO_BOTH_LINE)}</b></p>' if PROMO_3D else ""}
     <p class="two-doors">{itch_button("tuck", "The full game", big=True)}{itch_button("street3d", "Busy Street 3D for Mac", big=True, primary=False)}</p></div></section>
   <section class="section" id="faq"><div class="center"><h2 class="big">Questions</h2></div><div class="faq">{faq}</div></section>
+  {handoff("../")}
   </div>
 </main>
 {footer("../", json.loads(TOOLS_JSON.read_text()))}
@@ -3760,16 +2306,14 @@ def build_pages() -> None:
     for t in tools:
         (business / f'{t["id"]}.html').write_text(tool_page(t, tools, sc.get(t["id"], "")))
     (business / "tools.html").write_text(tools_index(tools))
-    (business / "olaf.html").write_text(to_business(olaf_page(tools)))
-    put_place(business / "index.html", workshop_html())
-    business_blocks(business / "index.html")
-    put_place(SITE / "index.html", street_html())
+    # the pages people decide on (first_pages.py)
+    b = SimpleNamespace(**globals())
+    (SITE / "index.html").write_text(FP.home_page(b, tools))
+    (business / "index.html").write_text(FP.business_page(b, tools))
+    (business / "olaf.html").write_text(FP.assistant_page(b, tools))
+    (business / "download.html").write_text(FP.download_page(b, tools))
+    (SITE / "pricing.html").write_text(FP.pricing_page(b, tools))
     (SITE / "about.html").write_text(about_page(tools))
-    (SITE / "pricing.html").write_text(pricing_page(tools))
-    put_block(SITE / "index.html", "films", films_block(""))
-    put_block(SITE / "index.html", "offer", offer_block(tools, ""))
-    put_block(SITE / "index.html", "street", street_block("", films=False))
-    sync_home_prices()
     (SITE / "press.html").write_text(press_page(tools))
     (SITE / "updates.html").write_text(updates_page(tools))
     (SITE / "feed.xml").write_text(updates_feed())
@@ -3781,7 +2325,7 @@ def build_pages() -> None:
     # The experts' own pages (Ivy, Juno; Wren and Sal with their suites below): only while the suite is live.
     expert_rels = []
     for key, live in (("ivy", GROWTH_LIVE), ("juno", HOME_LIVE), ("wren", RENTALS_LIVE), ("sal", KITCHEN_LIVE)):
-        f = SITE / expert_pages()[key]["folder"] / EXPERTS[key]["page"]
+        f = SITE / EXPERT_PAGE[key]
         if live and key not in ("wren", "sal"):
             f.write_text(expert_page(key, tools))
         elif not live and f.exists():
@@ -3792,7 +2336,7 @@ def build_pages() -> None:
     if RENTALS_LIVE:
         (SITE / "rentals").mkdir(exist_ok=True)
         (SITE / "rentals" / "index.html").write_text(rentals_page(tools))
-        (SITE / "rentals" / "wren.html").write_text(wren_page(tools))
+        (SITE / "rentals" / "wren.html").write_text(expert_page("wren", tools))
     elif (SITE / "rentals").exists():
         shutil.rmtree(SITE / "rentals")
     # Busy Kitchen: its page only while it is live; turned off again, it goes.
@@ -3801,7 +2345,7 @@ def build_pages() -> None:
         (SITE / "kitchen" / "index.html").write_text(kitchen_page(tools))
         (SITE / "kitchen" / "sal.html").write_text(expert_page("sal", tools))
         # the pages for search: each kitchen, the food calendar, Christmas, what to cook (kitchen_site.py), and their words
-        kitchen_guides = KS.pages(KS_DATA, {"head": head, "nav": nav, "footer": footer, "e": e, "jsonld": jsonld, "kitchen_img": kitchen_img,
+        kitchen_guides = KS.pages(KS_DATA, {"head": head, "nav": nav, "footer": footer, "e": e, "jsonld": jsonld, "kitchen_img": kitchen_img, "end_block": end_block,
                                             "SITE": SITE, "SITE_URL": SITE_URL, "tools": tools})
         KS.write_words(KS_DATA, ROOT / "i18n" / "data")
         I18N._cache.clear()
@@ -3811,23 +2355,18 @@ def build_pages() -> None:
     suite_guides = []
     if HOME_LIVE or RENTALS_LIVE or GROWTH_LIVE:
         made = SS.pages(SS_DATA, {"head": head, "nav": nav, "footer": footer, "e": e, "jsonld": jsonld, "SITE": SITE, "SITE_URL": SITE_URL, "tools": tools,
-                                  "home": HOME_LIVE, "rentals": RENTALS_LIVE, "growth": GROWTH_LIVE, "business": True})
+                                  "end_block": end_block, "home": HOME_LIVE, "rentals": RENTALS_LIVE, "growth": GROWTH_LIVE, "business": True})
         SS.write_words(SS_DATA, ROOT / "i18n" / "data")
         I18N._cache.clear()  # the word lists were read at the start (the apps' words): read them again with this build's
         for suite, items in made.items():
             suite_guides += [r for r, _ in items]
             idx = SITE / suite / "index.html"
             if items and idx.exists():
+                mine = [("quiet-month.html", MOMENTS["business/quiet-month.html"]["title"]), ("../close-the-year.html", MOMENTS["close-the-year.html"]["title"])] if suite == "business" else []
                 block = (f'<!-- guides -->\n  <section class="section" id="guides"><div class="wrap"><div class="center reveal"><h2 class="big">{e(SS.T["more"]["en"])}</h2></div>'
-                         + '<ul class="facts center">' + "".join(f'<li><a href="{r.split("/", 1)[1]}">{e(tl)}</a></li>' for r, tl in items) + '</ul></div></section>\n<!-- /guides -->')
+                         + '<ul class="facts center">' + "".join(f'<li><a href="{h}">{e(tl)}</a></li>' for h, tl in [(r.split("/", 1)[1], tl) for r, tl in items] + mine) + '</ul></div></section>\n<!-- /guides -->')
                 text = re.sub(r"<!-- guides -->.*?<!-- /guides -->\n?", "", idx.read_text(), flags=re.S)
                 idx.write_text(text.replace("</main>", block + "\n</main>", 1))
-    # Busy Rentals' two cards on the homepage: after Busy Home's, and only while it is live (no empty markers before)
-    put_switched_block(SITE / "index.html", "rentals-suite", rentals_suite_card() if RENTALS_LIVE else "", before=r'<!-- games-card -->')
-    put_switched_block(SITE / "index.html", "kitchen-suite", kitchen_suite_card() if KITCHEN_LIVE else "", before=r'<!-- games-card -->')
-    put_switched_block(SITE / "index.html", "rentals-expert", rentals_expert_card() if RENTALS_LIVE else "", after=r'<a class="card expert juno .*?</a>')
-    put_switched_block(SITE / "index.html", "kitchen-expert", kitchen_expert_card() if KITCHEN_LIVE else "", after=r'<!-- /rentals-expert -->' if RENTALS_LIVE else r'<a class="card expert juno .*?</a>')
-    put_block(SITE / "index.html", "trust", trust_lines(""))
     new_pages = write_new_pages(tools)
     suite_pages = []
     for folder, live in (("home", HOME_LIVE), ("growth", GROWTH_LIVE), ("rentals", RENTALS_LIVE)):
@@ -3841,7 +2380,7 @@ def build_pages() -> None:
     game_pages = build_games()
     # the games' pages for search (games_site.py): the 3D game, the characters, the worlds, the Wrong Year, how to solve each puzzle
     game_pages += GS.pages({"head": head, "nav": nav, "footer": footer, "e": e, "jsonld": jsonld, "SITE": SITE, "SITE_URL": SITE_URL, "tools": tools,
-                            "street3d_url": PRODUCTS["street3d"]["url"], "promo3d": PROMO_3D, "tuck_url": PRODUCTS["tuck"]["url"], "rules": {g["id"]: g["rules"] for g in GAMES}})
+                            "street3d_url": PRODUCTS["street3d"]["url"], "promo3d": PROMO_3D, "tuck_url": PRODUCTS["tuck"]["url"], "handoff": handoff, "rules": {g["id"]: g["rules"] for g in GAMES}})
     GS.write_words(ROOT / "i18n" / "data")
     I18N._cache.clear()
     gi = SITE / "games" / "index.html"
@@ -3850,8 +2389,7 @@ def build_pages() -> None:
         links += [(f"{slug}.html", GS.EN[f"{k}_h1"]) for k, (slug, _) in GS.PUZZLES.items()]
         block = ('<!-- guides -->\n  <section class="section" id="guides"><div class="wrap"><div class="center reveal"><h2 class="big">' + e(GS.EN["more_h"]) + '</h2></div><ul class="facts center">'
                  + "".join(f'<li><a href="{h}">{e(n)}</a></li>' for h, n in links) + '</ul></div></section>\n<!-- /guides -->')
-        text = re.sub(r"<!-- guides -->.*?<!-- /guides -->\n?", "", gi.read_text(), flags=re.S)
-        gi.write_text(text.replace("</main>", block + "\n</main>", 1))
+        gi.write_text(re.sub(r"<!-- guides -->.*?<!-- /guides -->", lambda _: block, gi.read_text(), count=1, flags=re.S))
     # The addresses from before the suites (October 2026) keep working.
     old = SITE / "tools"
     old.mkdir(exist_ok=True)
@@ -3895,7 +2433,7 @@ MOMENTS = {
                   ("🗓️", "Read your Fridays back", "If you kept the Weekly Review, the numbers and the hard weeks are already there."),
                   ("🗣️", "Turn the best wins into stories", "The Interview Story Bank shapes them as situation, task, action and result: what you say when your manager asks.")],
         "after": "Next year, log the win the day it happens. Next December's review then takes ten minutes.",
-        "expert": "ivy", "expert_line": "Ivy, your career coach, reads your wins and finds the words for your review and for the raise you want to ask for.",
+        "expert": "ivy", "expert_line": "Your assistant reads your wins and finds the words for your review and for the raise you want to ask for.",
         "get": "growth/index.html#get", "demo": "app/growth.html",
     },
     "business/quiet-month.html": {
@@ -3911,7 +2449,7 @@ MOMENTS = {
                   ("🗓️", "Plan next month on one page", "The year plan in the Marketing Studio: one thing a week, small enough to do in a busy week too."),
                   ("🧾", "Follow up the quotes that are waiting", "Invoices and quotes shows the open ones. A friendly question this week is often the next job.")],
         "after": "Be the name people think of first. A quiet week is where that starts.",
-        "expert": "olaf", "expert_line": "Olaf, your brand consultant, looks at your brand, your website and your market, and prepares the month's plan with you.",
+        "expert": "olaf", "expert_line": "Your assistant looks at your brand, your website and your market, and prepares the month's plan with you.",
         "get": "business/download.html", "demo": "app/index.html",
     },
     "close-the-year.html": {
@@ -3939,23 +2477,23 @@ def moment_page(rel: str, m: dict, tools: list) -> str:
                        f'<div class="row-flex"><a class="btn btn-primary" href="{prefix}{get}">⬇️ Free</a><a class="btn" href="{prefix}{more}">{e(more_label)}</a></div></article>'
                        for em, h, p, more, more_label, get in m["doors"])
         middle = f'<section class="section"><div class="wrap"><div class="paths">{body}</div></div></section>'
-        paid = (f'<section class="section"><div class="wrap center"><p class="lead reveal">Want it done with you? The experts, from {FROM_PRICE} once: '
-                f'<a href="{prefix}business/olaf.html">Olaf</a>, <a href="{prefix}growth/ivy.html">Ivy</a> and <a href="{prefix}home/juno.html">Juno</a>.</p>'
-                f'<p class="kicker reveal">{e(m["after"])}</p></div></section>')
+        links = " · ".join(f'<a href="{prefix}{EXPERT_HOME[k]}">{PRODUCTS[k]["suite"]} {PRODUCTS[k]["price"]}</a>' for k in ("olaf", "ivy", "juno"))
+        paid = (f'<section class="section"><div class="wrap center"><p class="lead reveal">Want it prepared for you? Each app comes with an AI assistant too, for a single payment.</p>'
+                f'<p class="row-links reveal">{links}</p><p class="kicker reveal">{e(m["after"])}</p></div></section>')
         ctas = ""
     else:
         steps = "".join(f'<li class="card reveal"><span class="e">{em}</span><div><b>{e(h)}</b><p>{e(p)}</p></div></li>' for em, h, p in m["steps"])
         middle = (f'<section class="section"><div class="wrap"><div class="center reveal"><h2 class="big">{e(m["steps_h"])}</h2></div>'
                   f'<ol class="moment-steps">{steps}</ol><p class="center lead reveal">{e(m["after"])}</p></div></section>')
         x = PRODUCTS[m["expert"]]
-        paid = (f'<section class="section"><div class="wrap"><article class="card path featured reveal"><span class="chip chip-grape">AI expert · {x["price"]} once</span>'
-                f'<h3>{e(x["name"])}</h3><p>{e(m["expert_line"])}</p>'
-                f'<div class="row-flex">{itch_button(m["expert"])}<a class="btn" href="{prefix}{EXPERT_HOME[m["expert"]]}">Meet {x["who"]}</a></div>{claude_line()}</article></div></section>')
+        name = f'{x["suite"]} with your AI assistant · {x["price"]} once'
+        paid = (f'<section class="wrap end-wrap"><div class="end-card one"><div><h2>Want this done for you?</h2><p>{e(m["expert_line"])} {SP.YES}</p><p class="end-small">{CLAUDE_LINE}</p></div>'
+                f'<a class="btn" href="{prefix}{EXPERT_HOME[m["expert"]]}">{name}</a></div></section>')
         ctas = (f'<div class="row-flex center-flex"><a class="btn btn-primary btn-big" href="{prefix}{m["get"]}">⬇️ Download free</a>'
                 f'<a class="btn btn-big" href="{prefix}{m["demo"]}">👀 See the demo</a></div>')
     return f"""{head(head_title, m["desc"], rel, prefix)}
 <body class="site app-sun">
-{nav(prefix, explore(prefix))}
+{nav(prefix)}
 <main id="main">
   <section class="section"><div class="wrap">
     <div class="center reveal"><p class="kicker">{e(m["kicker"])}</p><h1 class="big">{e(m["h1"])}</h1>
@@ -4011,11 +2549,11 @@ for _n, _f in FILMS_3.items():
         FILMS[_n] = _f
 # What stands under each film on its own page: the same two doors as the film cards on the homepage. (the product
 # whose button goes to itch.io, the free door's words, where it leads)
-FILM_DOORS = {"busy-3.0": ("", "⬇️ Download free", "download.html"), "busy-business-3.0": ("olaf", "⬇️ Download free", "business/download.html"),
-              "busy-growth-3.0": ("ivy", "⬇️ Download free", "growth/index.html#get"), "busy-home-3.0": ("juno", "⬇️ Download free", "home/index.html#get"),
-              "busy-rentals-3.0": ("wren", "⬇️ Download free", "rentals/index.html#get"), "busy-kitchen-3.0": ("sal", "⬇️ Download free", "kitchen/index.html#get"),"busy-business": ("olaf", "⬇️ Download free", "business/download.html"), "busy-growth": ("ivy", "⬇️ Download free", "growth/index.html#get"),
-              "busy-home": ("juno", "⬇️ Download free", "home/index.html#get"), "busy-rentals": ("wren", "⬇️ Download free", "rentals/index.html#get"),
-              "busy-kitchen": ("sal", "⬇️ Download free", "kitchen/index.html#get"), "busy-games": ("", "⬇️ Download free", "games/index.html#get-app"),
+FILM_DOORS = {"busy-3.0": ("", "Download free", "download.html"), "busy-business-3.0": ("olaf", "Download free", "business/download.html"),
+              "busy-growth-3.0": ("ivy", "Download free", "growth/index.html#get"), "busy-home-3.0": ("juno", "Download free", "home/index.html#get"),
+              "busy-rentals-3.0": ("wren", "Download free", "rentals/index.html#get"), "busy-kitchen-3.0": ("sal", "Download free", "kitchen/index.html#get"),"busy-business": ("olaf", "Download free", "business/download.html"), "busy-growth": ("ivy", "Download free", "growth/index.html#get"),
+              "busy-home": ("juno", "Download free", "home/index.html#get"), "busy-rentals": ("wren", "Download free", "rentals/index.html#get"),
+              "busy-kitchen": ("sal", "Download free", "kitchen/index.html#get"), "busy-games": ("", "Download free", "games/index.html#get-app"),
               "tucks-errand": ("tuck", "▶ Play six levels free", "games/tucks-errand.html"), "busy-street-3d": ("street3d", "", "")}
 
 
@@ -4046,13 +2584,17 @@ def film_watch(name: str, tools: list) -> str:
                  **({"sameAs": f"https://www.youtube.com/watch?v={yt}"} if yt else {})})
     # The two doors of the homepage's film cards: the free one, and the paid one on itch.io with its price.
     key, free_label, free = FILM_DOORS.get(name, ("", "", ""))
-    paid = itch_button(key, {"tuck": "The full game", "street3d": "Get it"}.get(key, "With " + PRODUCTS[key]["who"]), big=True, primary=not free) if key in PRODUCTS else ""
-    doors = (f'<a class="btn btn-primary btn-big" href="{prefix}{free}">{free_label}</a>' if free else "") + paid
+    if key in EXPERT_HOME:
+        paid = f'<a class="btn btn-primary btn-big" href="{prefix}{EXPERT_HOME[key]}">{PRODUCTS[key]["suite"]} with your AI assistant · {PRODUCTS[key]["price"]} once</a>'
+        doors = paid + f'<a class="btn btn-big" href="{prefix}{free}">Download the free app</a>'
+    else:
+        paid = itch_button(key, {"tuck": "The full game", "street3d": "Get it"}[key], big=True, primary=not free) if key in PRODUCTS else ""
+        doors = (f'<a class="btn btn-primary btn-big" href="{prefix}{free}">{free_label}</a>' if free else "") + paid
     if name == "busy-games":
         doors += f'<a class="btn btn-big" href="{prefix}games/index.html">🧩 Play in your browser</a>'
     return f"""{head(title + " · Busy", desc, rel, prefix, ld)}
 <body class="site app-sun">
-{nav(prefix, explore(prefix))}
+{nav(prefix)}
 <main id="main">
   <section class="section"><div class="wrap">
     <div class="center"><p class="kicker">A film by Busy</p><h1 class="big">{e(title)}</h1></div>
@@ -4074,10 +2616,10 @@ def films_index(tools: list) -> str:
     cards = "".join(f'<a class="card film-card reveal" href="{n}.html"><img src="../assets/films/{n}.jpg" alt="" loading="lazy" width="640" height="360"><b>{e(t)}</b><small>{e(d)}</small></a>'
                     for n, (t, d, *_) in FILMS.items())
     apps = sum(1 for n in FILMS if FILM_DOORS.get(n, ("",))[0] in EXPERT_HOME)  # the films of an app with its expert, as shown below
-    desc = f"The short films of Busy: the {words(apps)} apps with their experts, the brain games, and the game Busy Street in 2D and 3D."
+    desc = f"The short films of Busy: the {words(apps)} apps with their AI assistants, the brain games, and the game Busy Street in 2D and 3D."
     return f"""{head("The Busy films: every app and game in a short film", desc, "films/index.html", "../")}
 <body class="site app-sun">
-{nav("../", explore("../"))}
+{nav("../")}
 <main id="main">
   <section class="section"><div class="wrap">
     <div class="center reveal"><p class="kicker">Films</p><h1 class="big">Busy, in short films.</h1><p class="lead">{e(desc)} Also on <a href="{YOUTUBE}" target="_blank" rel="noopener">our YouTube channel ↗</a>.</p></div>
@@ -4175,18 +2717,19 @@ def settle_dates() -> None:
     print(f"page dates: {len(seen)} pages, {sum(1 for fp, d in seen.values() if d == today)} changed today")
 
 
-
 # ---------- who we are, for search engines and AI assistants ----------
 # One definition of Busy, used in the structured data, the About page, llms.txt and the web
 # manifest, so every place describes the same thing in the same words.
-ENTITY = ("Busy makes free, private tools for work and life, in suites: Busy Business (thirteen tools for small businesses and "
+ENTITY = ("Busy is the one place where a small business owner and their AI assistant run the business together, and the owner stays in charge. "
+          "The main app is Busy Business, free, or " + PRODUCTS["olaf"]["price"] + " once with an AI assistant that prepares the marketing, brand and admin work for the owner's yes. "
+          "Busy makes private tools for work and life, in suites: Busy Business (thirteen tools for small businesses and "
           "freelancers to grow and run the business: a marketing studio with a brand profile and a year plan, a brand kit, projects, "
           "invoices and quotes, time, receipts, money, clients, documents, subscriptions, trips and stock), Busy Growth (" + ("free tools to grow your career: a library, skills, wins, a job tracker, a CV and LinkedIn builder and more" if GROWTH_LIVE else "tools to grow your career, coming soon") + "), "
           "Busy Home (" + ("free tools for household paperwork: documents with expiry reminders, contracts with the last day to cancel, upkeep, a home inventory, letters, moving and a Just in Case binder" if HOME_LIVE else "tools for household paperwork, coming soon") + ")"
           + (", Busy Rentals (free rental management for people who let one home or a few: every date, certificate, deposit, rent payment and receipt, with the landlord's year for England, the Netherlands and Germany)" if RENTALS_LIVE else "")
           + (f", Busy Kitchen (a free cultural kitchen: {KITCHEN_DISHES} dishes from the kitchens of six language worlds, matched to what's in your fridge, with a recipe for every dish)" if KITCHEN_LIVE else "") +
           " and Busy Games (free daily brain games). Each suite is a free app for Mac and Windows, or runs in the browser, and keeps everything in the "
-          "owner's own folder, with no account and no subscription. Each suite also comes as a paid app with an AI expert inside, bought "
+          "owner's own folder, with no account and no subscription. Each suite also comes as a paid app with an AI assistant inside, bought "
           "once on itch.io: Olaf for business, Ivy for professional growth, Juno for household paperwork" + (", Wren for letting a home" if RENTALS_LIVE else "") + (", Sal for home cooking" if KITCHEN_LIVE else "") + ". Busy also makes the game Busy Street.")
 ORG_ID, WEBSITE_ID = "#organization", "#website"
 SECTIONS = {"business/": ("Busy Business", "business/index.html"), "games/": ("Busy Games", "games/index.html"), "growth/": ("Busy Growth", "growth/index.html"), "home/": ("Busy Home", "home/index.html"),
@@ -4202,10 +2745,10 @@ DISAMBIGUATION = ("Busy at busy.com.ai: free, private tools for work and life, f
 def page_date(rel: str, files: list = None) -> str:
     """When a page last changed, from git: its own source file, or for generated pages, what they are made from.
     Honest freshness: the date moves when the content does, not on every build."""
-    sources = {"": ["website/index.html"], "business/index.html": ["website/business/index.html"], "business/download.html": ["website/business/download.html"],
+    sources = {"": ["first_pages.py"], "business/index.html": ["first_pages.py"], "business/download.html": ["first_pages.py"], "pricing.html": ["first_pages.py"],
                "privacy.html": ["website/privacy.html"], "terms.html": ["website/terms.html"], "about.html": ["build.py", "website/content/tools.json"],
                "claude-key.html": ["build.py", "app/shared/ai.js"],
-               "business/olaf.html": ["build.py", "olaf-demo/library.js"], "growth/index.html": ["build.py"]}.get(rel, ["build.py", "website/content/tools.json"])
+               "business/olaf.html": ["first_pages.py", "olaf-demo/library.js"], "growth/index.html": ["build.py"]}.get(rel, ["build.py", "website/content/tools.json"])
     if rel.startswith("games/"):
         sources = ["build.py", "website/assets/games/engine.js", "website/assets/games/play.js"]
     if files:
@@ -4291,6 +2834,9 @@ def site_seo() -> None:
             t = re.sub(r'(<meta property="og:locale" content="en_GB">)', lambda m: m.group(1) + alts, t, count=1)
         if 'name="twitter:image"' not in t:
             t = t.replace('<meta name="twitter:card" content="summary_large_image">', f'<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="{SITE_URL}/assets/{image}"><meta name="twitter:image:alt" content="{alt}">', 1)
+        here = {"business/index.html": "Business", "pricing.html": "Apps &amp; pricing", "business/download.html": "Download", "about.html": "About"}.get(rel)
+        if here:  # the top bar marks the page you are on
+            t = re.sub(rf'(<nav class="(?:links|menu-links)"[^>]*>.*?<a href="[^"]*")(>{re.escape(here)}</a>)', r'\1 aria-current="page"\2', t, count=0, flags=re.S)
         t = re.sub(r'<link rel="icon"[^>]*>(?:<link rel="(?:icon|apple-touch-icon|manifest)"[^>]*>)*', ICONS.replace("{prefix}", prefix), t, count=1)
         # Structured data: drop an old stand-alone Organization, link products to the publisher, add the shared graph.
         def fix(m):
@@ -4302,7 +2848,7 @@ def site_seo() -> None:
             if obj.get("@type") == "Organization":
                 return ""
             if obj.get("@type") == "SoftwareApplication":
-                if re.match(r"Busy (Business|Growth|Home|Rentals|Kitchen)$|(Olaf|Ivy|Juno|Wren|Sal) by Busy$", str(obj.get("name"))):
+                if re.match(r"Busy (Business|Growth|Home|Rentals|Kitchen)( with your AI assistant)?$|(Olaf|Ivy|Juno|Wren|Sal) by Busy$", str(obj.get("name"))):
                     obj["inLanguage"] = ["en", "nl", "de", "es", "it", "pt-BR", "ja", "ko"]  # every app holds all eight
                 obj.setdefault("url", f"{SITE_URL}/{rel}")  # an app with no address of its own is the one this page is about
                 obj["publisher"] = {"@id": SITE_URL + "/" + ORG_ID}
@@ -4354,12 +2900,13 @@ def llms_summary() -> str:
         suites.append(f"Busy Kitchen ({KITCHEN_DISHES} dishes from six kitchens)"); experts.append(f"Sal {SAL['price']}")
     suites.append("Busy Games (daily brain games)")
     prices = experts[0] if len(experts) == 1 else f"{', '.join(experts[:-1])} and {experts[-1]}"
-    return (f"Busy (busy.com.ai) makes free, private apps for work and life, in suites: {', '.join(suites[:-1])} and {suites[-1]}. "
+    return ("Busy (busy.com.ai) is the one place where a small business owner and their AI assistant run the business together, and the owner stays in charge. "
+            f"It makes free, private apps for work and life, in suites: {', '.join(suites[:-1])} and {suites[-1]}. "
             "The free apps have no account, no subscription and no AI, and nothing is sent to Busy. "
-            f"Each suite except Busy Games also has a paid AI expert, bought once on itch.io: {prices}. "
-            "The experts run on the buyer's own computer (32 GB of memory or more), via their Ollama account, or via their Claude account. "
-            "Since Busy 3.0 (December 2026) every app has the Busy browser and Groundwork for free, and the expert works in that browser beside the owner, "
-            "with the owner's yes before anything is saved, sent, published or paid.")
+            f"Each suite except Busy Games also has a paid edition with an AI assistant, bought once on itch.io: {prices}. "
+            "The assistants run on the buyer's own computer (32 GB of memory or more), via their Ollama account, or via their Claude account. "
+            "Since Busy 3.0 (December 2026) every app has the Busy browser and Groundwork for free, and the assistant works in that browser beside the owner, "
+            "with the owner's yes before anything is sent, published or paid.")
 
 
 def write_llms(tools: list) -> None:
@@ -4518,7 +3065,7 @@ def claude_key_page(tools: list) -> str:
     cards = "".join(f'<div class="card feat reveal pop"><span class="fe">{em}</span><h3>{e(n)}</h3><p>{e(d)}</p></div>' for em, n, d in ways)
     return f"""{head("How a Busy expert connects", desc, "claude-key.html", "")}
 <body class="site app-grape">
-{nav("", explore(""))}
+{nav("")}
 <main class="page">
   <h1 class="reveal">Connect your expert</h1>
   <p class="lead reveal">{", ".join(names[:-1])} and {names[-1]} think with an AI. You choose where it runs: on your own computer, via your Ollama account, or via your Claude account. You can switch any time in AI settings.</p>
@@ -4553,6 +3100,10 @@ def claude_key_page(tools: list) -> str:
 """
 
 
+# Busy Street, the brand's own place, stands on the About page since December 2026: three.js for Tuck, and its rooms' script.
+STREET_HEAD = '<script type="importmap">{"imports":{"three":"/assets/vendor/three/build/three.module.min.js"}}</script>\n'
+
+
 def about_page(tools: list) -> str:
     """What Busy is, in plain facts: the page search engines and AI assistants read to describe us."""
     live = experts_live()
@@ -4564,48 +3115,41 @@ def about_page(tools: list) -> str:
               + f" Busy Games: four free daily logic puzzles with {GAME_LEVELS:,} levels each.")
     who = ("People who would rather spend their time on what matters: small business owners and freelancers, " + ("" if GROWTH_LIVE else "soon ") + "anyone growing their career"
            + (", households with paperwork to keep" if HOME_LIVE else "") + (", people who let a home" if RENTALS_LIVE else "") + (", home cooks" if KITCHEN_LIVE else "") + ", and anyone who likes a daily puzzle.")
-    facts = [("What it is", ENTITY),
-             ("The suites", suites),
+    facts = [("The suites", suites),
              ("Who it is for", who),
-             ("What it costs", f"Every suite's tools are free. A paid edition of each suite adds its AI expert, bought once on itch.io: {prices}. Each expert runs on your own computer (32 GB of memory or more), or via your Ollama account, or your Claude account."),
+             ("What it costs", f"Every app is free. A paid edition of each app adds an AI assistant, bought once on itch.io: {prices}. The assistant runs on your own computer (32 GB of memory or more), or via your Ollama account, or your Claude account."),
              ("Where the data lives", "In a folder the owner chooses on their own computer, as plain files. There is no account and no server, so nothing is sent to us. The games keep your streak in your browser."),
              ("What it runs on", "Busy is desktop apps for Mac (macOS 13 or newer) and Windows (10 or 11), each with a demo that runs in the browser." + (" The free Busy Kitchen also opens in the browser." if KITCHEN_LIVE else "") + " The games run in any modern browser."),
              ("How the marketing tools work", "Busy Business's Marketing Studio and Olaf are built on proven marketing science: reach more buyers, be the business people think of in the moments they need you, and be easy to find and buy from."),
              ("Languages", "English, Dutch, German, Spanish, Italian and Brazilian Portuguese, and Japanese and Korean (beta). Invoices and quotes can be made in any of them."),
              ("The name", f"Busy, {DESCRIPTOR}, at busy.com.ai. Called Busywork until October 2026. Not related to BUSY accounting software.")]
     desc = "What Busy is: free, private tools for work and life, in suites for business, household paperwork, " + ("career growth and brain games" if GROWTH_LIVE else "brain games and soon career growth") + ". Your files stay yours."
-    # the suites after Busy Business and Busy Growth: each tool with the words its own page uses (so they are translated already)
-    tool_list = lambda folder, rows, links=True: '<ul class="about-tools">' + "".join(
-        (f'<li><a href="{folder}/{t["id"]}.html"><span aria-hidden="true">{t["emoji"]}</span> {e(t["name"])}</a><span>{e(t["description"])}</span></li>' if links
-         else f'<li><b><span aria-hidden="true">{t[0]}</span> {e(t[1])}</b><span>{e(t[2])}</span></li>') for t in rows) + "</ul>"
-    more = ""
-    if HOME_LIVE:
-        more += (f'<h2>🏡 Busy Home</h2>{tool_list("home", suite_tools("home"))}'
-                 f'<p style="margin-top:14px"><a class="btn btn-primary" href="home/index.html#get">⬇️ Download free</a> <a class="btn" href="app/home.html">👀 See the demo</a> <a class="btn" href="{EXPERT_PAGE["juno"]}">Meet Juno →</a></p>')
-    if RENTALS_LIVE:
-        more += (f'<h2>🔑 Busy Rentals</h2>{tool_list("rentals", suite_tools("rentals"))}'
-                 f'<p style="margin-top:14px"><a class="btn btn-primary" href="rentals/index.html#get">⬇️ Download free</a> <a class="btn" href="app/rentals.html">👀 See the demo</a> <a class="btn" href="{EXPERT_PAGE["wren"]}">Meet Wren →</a></p>')
-    if KITCHEN_LIVE:
-        more += (f'<h2>🍳 Busy Kitchen</h2>{tool_list("kitchen", KITCHEN_TOOLS, links=False)}'
-                 f'<p style="margin-top:14px"><a class="btn btn-primary" href="kitchen/index.html#get">⬇️ Download free</a> <a class="btn" href="app/kitchen.html">🍳 Open it in your browser</a> <a class="btn" href="{EXPERT_PAGE["sal"]}">Meet Sal →</a></p>')
-    return f"""{head("About Busy: free, private tools for work and life", desc, "about.html", "")}
+    rows = [("olaf", f"{len(tools)} tools for your brand, your projects and your admin."), ("wren", "Every date, deposit, payment and receipt of the homes you let."), ("ivy", "Your skills, your wins and your next job in one place."),
+            ("juno", "Every paper, contract and date of your household in order."), ("sal", f"{KITCHEN_DISHES} dishes from six kitchens, matched to your fridge.")]
+    apps = "".join(f'<li><div><h3><a href="{SP.KEY_FOLDER[k]}/index.html">{PRODUCTS[k]["suite"]}</a></h3><p>{e(line)}</p></div><p class="about-price"><span>Free app</span> <a href="{EXPERT_PAGE[k]}">With your AI assistant · {PRODUCTS[k]["price"]} once</a></p></li>' for k, line in rows if k in live)
+    apps += f'<li><div><h3><a href="games/index.html">Busy Games</a></h3><p>Stars, Duo, Trail and Six: a new puzzle every day, free in your browser.</p></div><p class="about-price"><span>Free</span></p></li>'
+    return f"""{head("About Busy: free, private tools for work and life", desc, "about.html", "", STREET_HEAD)}
 <body class="site app-sun">
-{nav("", explore(""))}
-<main class="page">
-  <h1 class="reveal">About Busy</h1>
-  <p class="lead reveal">{APPS_COUNT.capitalize()} free apps for {APPS_FOR}. The boring part made easy, or done for you by an expert. Everything stays in your own folder.</p>
+{nav("")}
+<main id="main">
+  <div class="page">
+  <h1>About Busy</h1>
+  <p class="lead">{FP.PROMISE}</p>
+  <p class="lead">Every Busy app is free, for {APPS_FOR}. The paid edition adds an AI assistant that prepares the work for your yes. {FP.YES} Everything stays in a folder on your own computer.</p>
+  <h2>The apps</h2>
+  <ul class="about-apps">{apps}</ul>
+  <p style="margin-top:18px"><a class="btn btn-primary" href="pricing.html">See apps and pricing</a></p>
+  <h2>The facts</h2>
   <dl class="about-facts">{"".join(f"<dt>{e(k)}</dt><dd>{e(v)}</dd>" for k, v in facts)}</dl>
-  <h2>💼 Busy Business</h2>
-  <ul>{"".join(f'<li><a href="business/{t["id"]}.html">{t["emoji"]} {e(t["name"])}</a>: {e(t["description"])}</li>' for t in tools)}</ul>
-  <p style="margin-top:14px"><a class="btn btn-primary" href="business/download.html">⬇️ Download all {len(tools)} tools</a> <a class="btn" href="app/index.html">👀 See the demo</a> <a class="btn" href="business/olaf.html">🧭 Meet Olaf</a></p>
-  <h2>🌱 Busy Growth</h2>
-  {'<p><a href="growth/index.html">Free tools to grow your career</a>: ' + ", ".join(e(n).lower().replace("cv ", "CV ").replace("linkedin", "LinkedIn") if i else e(n) for i, (_, n, _) in enumerate(GROWTH_TOOLS)) + '. <a class="btn" href="growth/index.html#get">⬇️ Download Busy Growth</a></p>' if GROWTH_LIVE else '<p>Coming soon: <a href="growth/index.html">free tools to grow your career, and Ivy, an AI coach</a>.</p>'}
-  {more}
-  <h2>🧩 Busy Games</h2>
-  <ul>{"".join(f'<li><a href="games/{g["id"]}.html">{g["emoji"]} {e(g["name"])}</a>: {e(g["lead"])}</li>' for g in GAMES)}</ul>
+  <h2>In the open</h2>
+  <ul class="checks">{trust_lines("")}</ul>
+  </div>
+  {films_block("")}
+  <div id="street">{street_html()}</div>
 </main>
 {footer("", tools)}
 <script src="assets/site.js"></script>
+<script type="module" src="assets/place.js"></script>
 </body>
 </html>
 """
@@ -4641,7 +3185,7 @@ def updates_page(tools: list) -> str:
     desc = "What's new in Busy: every release of the free apps and the website, newest first."
     return f"""{head("What's new in Busy: every update", desc, "updates.html", "")}
 <body class="site app-sun">
-{nav("", explore(""))}
+{nav("")}
 <main class="page">
   <h1 class="reveal">What's new</h1>
   <p class="lead reveal">Every release of Busy, newest first.</p>
@@ -4698,7 +3242,7 @@ def press_page(tools: list) -> str:
     desc = "Press and partners: what Busy is in a few lines, with its logos, characters, pictures and films to download."
     return f"""{head("Press kit: logos, pictures and films · Busy", desc, "press.html", "")}
 <body class="site app-sun">
-{nav("", explore(""))}
+{nav("")}
 <main class="page">
   <h1 class="reveal">Press and partners</h1>
   <p class="lead reveal">Writing about Busy, or listing it? Everything here is yours to use with that, as it is.</p>
@@ -4737,8 +3281,7 @@ def apply_site_url() -> None:
 def site_tracking() -> None:
     """Google Analytics through Tag Manager (site_extras.py): Google's tag after <head> with Consent Mode set to denied
     until the visitor says yes, the consent banner and the
-    Cookie settings link on every website page, the privacy page's section, and one product card per page for the paid
-    edition that fits it. Never under app/: those pages are not site_pages(). site.js loads Tag Manager after a yes."""
+    Cookie settings link on every website page, and the privacy page's section. Never under app/: those pages are not site_pages(). site.js loads Tag Manager after a yes."""
     import site_extras as SE
     for f in site_pages():
         rel = f.relative_to(SITE).as_posix()
@@ -4746,9 +3289,6 @@ def site_tracking() -> None:
         t = re.sub(r"<!-- (card|consent|gtag) -->.*?<!-- /\1 -->\n?", "", f.read_text(), flags=re.S)
         if GTM_ID and "<head>" in t:
             t = t.replace("<head>", "<head>\n" + SE.head_tag(GTM_ID, e), 1)
-        key = SE.card_for(rel)
-        if key and "expert-strip" not in t and "</main>" in t:
-            t = t.replace("</main>", SE.card(key, pre, {**PRODUCTS, "wren": WREN, "sal": SAL}, e, claude_line) + "\n</main>", 1)
         if GTM_ID and "</body>" in t:
             t = t.replace("</body>", SE.banner(pre, GTM_ID, e) + "\n</body>", 1)
         if "data-consent-open" not in t:
@@ -4896,7 +3436,7 @@ def short_title(text: str, limit: int = 60) -> str:
 
 
 def lang_links(rel: str, here: str, text: str = "") -> tuple:
-    """(hreflang tags, the footer's language links) for one page, seen from the version in language `here`."""
+    """(hreflang tags, the footer's language links, the top bar's language switch) for one page, seen from the version in language `here`."""
     full = rel
     rel = rel[:-len("index.html")] if rel.endswith("/index.html") else rel  # a suite's front page is its folder
     url = lambda lang: f"{SITE_URL}/" + ("" if lang == "en" else lang + "/") + ("" if rel == "index.html" else rel)
@@ -4909,7 +3449,12 @@ def lang_links(rel: str, here: str, text: str = "") -> tuple:
     page = "" if rel == "index.html" else rel
     links = "".join(f'<a href="{(up + ("" if l == "en" else l + "/") + page) or "./"}" data-lang="{l}" hreflang="{"en" if l == "en" else I18N.HTML_LANG[l]}"{current if l == here else ""}>{LANG_LABEL[l]}</a>'
                     for l in have)
-    return tags, f'<nav class="langs" aria-label="Language">🌐 {links}</nav>'
+    label = e(I18N.translate_text("Language", here) if here != "en" else "Language")
+    beta = lambda l: ' <small>beta</small>' if l in I18N.ASIA else ""
+    rows = "".join(f'<a href="{(up + ("" if l == "en" else l + "/") + page) or "./"}" data-lang="{l}" lang="{"en" if l == "en" else I18N.HTML_LANG[l]}" hreflang="{"en" if l == "en" else I18N.HTML_LANG[l]}"{current if l == here else ""}>{LANG_LABEL[l]}{beta(l)}</a>' for l in have)
+    top = (f'<details class="lang"><summary><span class="p-sr">{label}: </span><span class="lang-long">{LANG_LABEL[here].split(" (")[0]}</span><span class="lang-short" aria-hidden="true">{here[:2].upper()}</span></summary>'
+           f'<nav class="langs lang-list" aria-label="{label}">{rows}</nav></details>')
+    return tags, f'<nav class="langs" aria-label="{label}">{links}</nav>', top
 
 
 # Which of a room's two pictures a screen gets: the 1920 one where the screen shows more than 1400 points across (its
@@ -4981,6 +3526,18 @@ def webp_pictures() -> None:
     print(f"webp: {n} pictures served as WebP first, {lazy} film posters fetched when they come near")
 
 
+def english_only_links(text: str, lang: str, rel: str, only: set) -> str:
+    """A link to a page that has no version in this language says so: "(English)" after its words, and hreflang."""
+    here = os.path.dirname(f"{lang}/{rel}")
+
+    def mark(m):
+        href = re.search(r'\shref="([^"#?]*)', m.group(1))
+        if not href or "hreflang=" in m.group(1) or os.path.normpath(os.path.join(here, href.group(1))) not in only:
+            return m.group(0)
+        return f'<a hreflang="en"{m.group(1)}>{m.group(2)} <small lang="en">(English)</small></a>'
+    return re.sub(r"<a(\s[^>]*)>(.*?)</a>", mark, text, flags=re.S)
+
+
 def translate_site() -> None:
     pages = {f.relative_to(SITE).as_posix(): f for f in site_pages()}
     for d in I18N.LANGS:
@@ -4993,8 +3550,8 @@ def translate_site() -> None:
         english[rel] = re.sub(r"\n?" + re.escape(LANG_REDIRECT), "", t)
     have = {lang: {rel for rel, text in english.items() if I18N.has_page(text, lang, rel)} for lang in I18N.LANGS}
     for rel, text in english.items():
-        tags, langs = lang_links(rel, "en", text)
-        en = re.sub(r"<title>(.*?)</title>", lambda m: "<title>" + html.escape(short_title(html.unescape(m.group(1))), quote=False) + "</title>", text.replace("<!--langs-->", langs), count=1, flags=re.S)
+        tags, langs, top = lang_links(rel, "en", text)
+        en = re.sub(r"<title>(.*?)</title>", lambda m: "<title>" + html.escape(short_title(html.unescape(m.group(1))), quote=False) + "</title>", text.replace("<!--langs-->", langs).replace("<!--langs-top-->", top), count=1, flags=re.S)
         en = re.sub(r'(<meta name="description" content=")([^"]*)(")', lambda m: m.group(1) + html.escape(short_description(html.unescape(m.group(2))), quote=True) + m.group(3), en, count=1)
         if rel != "404.html":
             en = re.sub(r'(<link rel="canonical"[^>]*>)', lambda m: m.group(1) + "\n" + tags + "\n" + LANG_REDIRECT, en, count=1)
@@ -5002,9 +3559,11 @@ def translate_site() -> None:
         for lang in I18N.LANGS:
             if not I18N.has_page(text, lang, rel):
                 continue
-            tags_l, langs_l = lang_links(rel, lang, text)
-            out = I18N.translate_html(text, lang, rel, have[lang], SITE_URL).replace("<!--langs-->", langs_l)
+            tags_l, langs_l, top_l = lang_links(rel, lang, text)
+            out = I18N.translate_html(text, lang, rel, have[lang], SITE_URL).replace("<!--langs-->", langs_l).replace("<!--langs-top-->", top_l)
             out = I18N.asian_spacing(out, lang)
+            if lang in I18N.ASIA:
+                out = english_only_links(out, lang, rel, set(english) - have[lang])
             # the share image in this language (tools/share_images.py), where there is one
             out = re.sub(r"/assets/(street|parlour)/loop-day\.mp4", lambda m: f"/assets/{m.group(1)}/loop-day-{lang}.mp4" if (SITE / "assets" / m.group(1) / f"loop-day-{lang}.mp4").exists() else m.group(0), out)
             out = re.sub(r"/assets/(og-[a-z]+)\.png", lambda m: f"/assets/{m.group(1)}-{lang}.png" if (SITE / "assets" / f"{m.group(1)}-{lang}.png").exists() else m.group(0), out)
@@ -5076,11 +3635,6 @@ def main() -> None:
     sync_rentals_assets()
     sync_kitchen_assets()
     build_pages()
-    sync_growth_launch()
-    sync_home_launch()
-    sync_rentals_launch()
-    sync_kitchen_launch()
-    sync_homepage_paths()
     apply_site_url()
     image_metadata()
     site_seo()

@@ -1,6 +1,6 @@
 # Busy: the full picture
 
-Busy makes free, private tools for work and life, in suites: Busy Business (thirteen tools for small businesses and freelancers to grow and run the business: a marketing studio with a brand profile and a year plan, a brand kit, projects, invoices and quotes, time, receipts, money, clients, documents, subscriptions, trips and stock), Busy Growth (free tools to grow your career: a library, skills, wins, a job tracker, a CV and LinkedIn builder and more), Busy Home (free tools for household paperwork: documents with expiry reminders, contracts with the last day to cancel, upkeep, a home inventory, letters, moving and a Just in Case binder), Busy Rentals (free rental management for people who let one home or a few: every date, certificate, deposit, rent payment and receipt, with the landlord's year for England, the Netherlands and Germany), Busy Kitchen (a free cultural kitchen: 1,886 dishes from the six kitchens of Busy's six languages, matched to what's in your fridge, with a recipe for every dish) and Busy Games (free daily brain games). Each suite is a free app for Mac and Windows, or runs in the browser, and keeps everything in the owner's own folder, with no account and no subscription. Each suite also comes as a paid app with an AI expert inside, bought once on itch.io: Olaf for business, Ivy for professional growth, Juno for household paperwork, Wren for letting a home, Sal for home cooking. Busy also makes the game Busy Street.
+Busy is the one place where a small business owner and their AI assistant run the business together, and the owner stays in charge. The main app is Busy Business, free, or $7.99 once with an AI assistant that prepares the marketing, brand and admin work for the owner's yes. Busy makes private tools for work and life, in suites: Busy Business (thirteen tools for small businesses and freelancers to grow and run the business: a marketing studio with a brand profile and a year plan, a brand kit, projects, invoices and quotes, time, receipts, money, clients, documents, subscriptions, trips and stock), Busy Growth (free tools to grow your career: a library, skills, wins, a job tracker, a CV and LinkedIn builder and more), Busy Home (free tools for household paperwork: documents with expiry reminders, contracts with the last day to cancel, upkeep, a home inventory, letters, moving and a Just in Case binder), Busy Rentals (free rental management for people who let one home or a few: every date, certificate, deposit, rent payment and receipt, with the landlord's year for England, the Netherlands and Germany), Busy Kitchen (a free cultural kitchen: 1,886 dishes from the kitchens of six language worlds, matched to what's in your fridge, with a recipe for every dish) and Busy Games (free daily brain games). Each suite is a free app for Mac and Windows, or runs in the browser, and keeps everything in the owner's own folder, with no account and no subscription. Each suite also comes as a paid app with an AI assistant inside, bought once on itch.io: Olaf for business, Ivy for professional growth, Juno for household paperwork, Wren for letting a home, Sal for home cooking. Busy also makes the game Busy Street.
 
 Website: https://busy.com.ai/
 
@@ -41,7 +41,7 @@ Questions:
 - Is the invoice generator really free? Yes. No trial, no limits on the number of invoices, no account.
 - Do the invoices meet EU rules? They include what EU invoices need, including sequential numbers, VAT per rate, both parties’ details and reverse-charge wording for EU business clients. Check special cases with your accountant.
 - Can I make credit notes? Yes. One click turns an invoice into a credit note with its own number, ready to adjust.
-- Can I invoice in another language? Yes. Invoices and quotes come in English, Dutch, German, Spanish, Italian and Brazilian Portuguese: choose per business, or per client.
+- Can I invoice in another language? Yes. Invoices and quotes come in English, Dutch, German, Spanish, Italian, Brazilian Portuguese, Japanese and Korean: choose per business, or per client.
 
 ## Client Book
 
@@ -481,19 +481,19 @@ Official sources (checked 16 November 2026):
 
 ## Letters to Tenants
 
-The right letter, already filled in. Pick the letter and the tenancy. Names, the address, the rent and the dates are filled in, in the language you choose for that tenant: English, Dutch, German, Spanish, Italian or Portuguese. What Busy cannot know stays in brackets.
+The right letter, already filled in. Pick the letter and the tenancy. Names, the address, the rent and the dates are filled in, in the language you choose for that tenant: English, Dutch, German, Spanish, Italian, Portuguese, Japanese or Korean. What Busy cannot know stays in brackets.
 
 Page: https://busy.com.ai/rentals/rentletters.html
 
 What it does:
 - Five letters: A welcome, a visit to the home, a repair, a copy of a certificate, and the deposit at the end.
-- In six languages, you choose: It starts in the home's country's language, and you can pick another for each tenant. The rules stay those of the home's country.
+- In eight languages, you choose: It starts in the home's country's language, and you can pick another for each tenant. The rules stay those of the home's country.
 - As a PDF: Saved in your folder, ready to print or attach.
 - You send it: Busy drafts and never sends anything. The record shows when it went.
 
 Questions:
 - Are the letters legal documents? No. They are plain, polite templates, not advice. For a notice with legal effect, use your country's official form or ask a professional.
-- Which languages? English, Dutch, German, Spanish, Italian and Brazilian Portuguese. A letter starts in the home's country's language; you choose another for each tenant, and Busy remembers it.
+- Which languages? English, Dutch, German, Spanish, Italian and Brazilian Portuguese, and Japanese and Korean (beta). A letter starts in the home's country's language; you choose another for each tenant, and Busy remembers it.
 - Is it free? Yes, with no account and no AI.
 
 ## Costs & the Tax Year
@@ -528,7 +528,7 @@ Page: https://busy.com.ai/rentals/wren.html. $4.99 once on itch.io (https://busy
 - A new tenant: What to hand over and record in your country, the welcome letter, and the check-in report ready to fill in.
 - Check-out and the deposit: Check-out compared with check-in, room by room, and the deposit letter drafted within your country's deadline.
 - A repair message: A calm reply, the repair logged, and a short brief for the tradesperson.
-- The rent review: The rent history, your country's rule and the earliest date. She explains; she never picks a figure for you.
+- The rent review: The rent history, your country's rule and the earliest date, explained. You pick the figure.
 - The tax year: Costs sorted per home and by kind, and the year's figures ready for you or your accountant.
 - What changed for me: Which rules marked as changing touch your homes, with the source and the date it was checked.
 
@@ -544,15 +544,15 @@ Questions:
 - Is it safe to let the expert click? You stay in charge. You sign in yourself, and the expert never types a password, a code or a card number. The expert opens pages and clicks to find the way, and you watch every step in the browser. Before anything is saved, sent, published or paid, the expert shows what it will do and waits for your yes. On money sites (your bank, the tax office, payment and checkout pages) the expert only guides: it points, you click. Every step goes into a log in your Busy folder. Rather click yourself? Choose Show me where: the expert points, and you click.
 - What is groundwork? Groundwork is the set-up you do once and keep using: tested recipes, one step at a time, each step with a check that shows it worked. Busy shows them as a checklist with the steps beside the browser. You follow the steps and tick them off. It is free in every app, and each app has its own. In the paid apps, the expert follows the same recipes and ticks the same checklist.
 
-# Busy Kitchen: the cultural kitchen of six languages
+# Busy Kitchen: the cultural kitchen of six language worlds
 
 Page: https://busy.com.ai/kitchen/
 
-1,886 dishes from six kitchens, matched to what's in your fridge. The home cooking of Busy's six languages, with each kitchen's story, regions and feast days, and a recipe for every dish.
+1,886 dishes from six kitchens, matched to what's in your fridge. The home cooking of six language worlds, with each kitchen's story, regions and feast days, and a recipe for every dish.
 
 ## Tools
 
-- Tonight: Type what is in your fridge, in any of the six languages, and see what you can cook now, and what needs one thing more. Or travel tonight to one kitchen.
+- Tonight: Type what is in your fridge, in any of the eight languages, and see what you can cook now, and what needs one thing more. Or travel tonight to one kitchen.
 - The six kitchens: Each kitchen's story, how to say its dishes, its regions, its pantry, how people eat, its calendar and its dishes, with pictures.
 - Food calendar: What the six kitchens cook through the year: Sinterklaas, Advent, Semana Santa, Natale, Festa Junina, Thanksgiving and every season.
 - Recipe Box: Your own recipes and the family's, with a photo of the handwritten card, the story behind it, and a family cookbook to print.
@@ -566,13 +566,13 @@ Page: https://busy.com.ai/kitchen/
 ## Questions
 
 Q: What is Busy Kitchen?
-A: Busy Kitchen is a free app with the home cooking of six language worlds: 1,886 dishes from the Dutch, German, Spanish, Italian, Portuguese and English kitchens, each with its story, its regions, its feast days and a recipe, in English, Dutch, German, Spanish, Italian and Brazilian Portuguese.
+A: Busy Kitchen is a free app with the home cooking of six language worlds: 1,886 dishes from the Dutch, German, Spanish, Italian, Portuguese and English kitchens, each with its story, its regions, its feast days and a recipe, in English, Dutch, German, Spanish, Italian and Brazilian Portuguese, and in Japanese and Korean (beta).
 
 Q: Who is it for?
 A: Busy Kitchen is for home cooks who want dinner from what is in the fridge, and for anyone curious how families in six language worlds eat: at home, on feast days and through the seasons.
 
 Q: How does it find dinner?
-A: Type what is in your fridge, in any of the six languages. Busy Kitchen shows the dishes you can cook now, and the ones that need one or two things more. Salt, oil and the other basics are taken as read.
+A: Type what is in your fridge, in any of the eight languages. Busy Kitchen shows the dishes you can cook now, and the ones that need one or two things more. Salt, oil and the other basics are taken as read.
 
 Q: Are the recipes any good?
 A: Busy wrote every recipe in its own words, from how the dish is made at home in its region, and checked each one against written rules: the amounts, the oven, the allergens and how to know meat is cooked through. Nobody at Busy has cooked them all yet, and each recipe says so. Tell us how it went, and the recipes get better from what you tell us.
@@ -605,7 +605,7 @@ Q: Will the recipes keep changing?
 A: No. The collection is fixed and complete. We improve a recipe when people tell us how it went.
 
 Q: Why six kitchens?
-A: Busy speaks six languages, and each language has a kitchen behind it. So Busy Kitchen is a cultural kitchen: the dishes those languages grew up with, at home and on their feast days.
+A: Busy began in six languages, and each language has a kitchen behind it. So Busy Kitchen is a cultural kitchen: the dishes those languages grew up with, at home and on their feast days.
 
 Q: Can the expert work without paying for AI?
 A: Yes, on a computer with 32 GB of memory or more. The expert then runs on your own computer through the free Ollama app, with a model of about 23 GB to download once, and what it reads stays on your computer. You still buy the expert once. On a computer with less memory, the expert runs via your Ollama account or your Claude account, under their own plans and prices. On Windows this is part of the beta: tell us how it goes.
