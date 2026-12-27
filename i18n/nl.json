@@ -12015,5 +12015,8 @@
 "• The API is a separate account from the Claude app. The Max, Ultra and Team plans include monthly API credits you can claim on claude.ai, under Settings, then Billing. Free and Pro do not.": "• De API is een apart account, los van de Claude-app. Bij de abonnementen Max, Ultra en Team hoort maandelijks API-tegoed, dat je op claude.ai ophaalt onder Settings en dan Billing. Bij Free en Pro niet.",
 "Start with Nemotron 3.5 Bolt: free, quick and enough for most jobs. For tougher jobs, Qwen 3.6 35B (free, needs 32 GB of memory) or a cloud model with credits. Keep the Ollama app open while you work.": "Begin met Nemotron 3.5 Bolt: gratis, snel en genoeg voor de meeste klussen. Voor lastiger klussen: Qwen 3.6 35B (gratis, vraagt 32 GB geheugen) of een cloudmodel met tegoed. Houd de Ollama-app open terwijl je werkt.",
 "• Cloud models use credits: make sure your Ollama account has some. You buy them, or a plan, at ollama.com.": "• Cloudmodellen gebruiken tegoed: zorg dat er wat op je Ollama-account staat. Je koopt tegoed, of een abonnement, op ollama.com.",
-"${0} in · ${1} out per million tokens, from your Ollama credits": "${0} in · ${1} uit per miljoen tokens, van je Ollama-tegoed"
+"${0} in · ${1} out per million tokens, from your Ollama credits": "${0} in · ${1} uit per miljoen tokens, van je Ollama-tegoed",
+"Every Busy app has its own building on our street. Tap one to look inside.": "Elke Busy-app heeft een eigen gebouw in onze straat. Tik erop om naar binnen te kijken.",
+"Walk down Busy Street →": "Wandel door Busy Street →",
+"Lost? Take a walk down Busy Street →": "Verdwaald? Maak een wandeling door Busy Street →"
 }

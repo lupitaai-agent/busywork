@@ -10706,5 +10706,8 @@
 "• The API is a separate account from the Claude app. The Max, Ultra and Team plans include monthly API credits you can claim on claude.ai, under Settings, then Billing. Free and Pro do not.": "• API는 Claude 앱과 별개의 계정이에요. Max, Ultra, Team 요금제에는 매달 API 크레딧이 포함되고, claude.ai의 Settings, Billing에서 받을 수 있어요. Free와 Pro에는 없어요.",
 "Start with Nemotron 3.5 Bolt: free, quick and enough for most jobs. For tougher jobs, Qwen 3.6 35B (free, needs 32 GB of memory) or a cloud model with credits. Keep the Ollama app open while you work.": "Nemotron 3.5 Bolt로 시작하세요. 무료이고 빠르며 대부분의 일에 충분해요. 더 어려운 일에는 Qwen 3.6 35B(무료, 메모리 32 GB 필요)나 크레딧을 쓰는 클라우드 모델을 고르세요. 일하는 동안 Ollama 앱을 열어 두세요.",
 "• Cloud models use credits: make sure your Ollama account has some. You buy them, or a plan, at ollama.com.": "• 클라우드 모델은 크레딧을 써요. Ollama 계정에 크레딧이 있는지 확인하세요. 크레딧이나 요금제는 ollama.com에서 살 수 있어요.",
-"${0} in · ${1} out per million tokens, from your Ollama credits": "토큰 100만 개당 입력 ${0} · 출력 ${1}, 내 Ollama 크레딧에서"
+"${0} in · ${1} out per million tokens, from your Ollama credits": "토큰 100만 개당 입력 ${0} · 출력 ${1}, 내 Ollama 크레딧에서",
+"Every Busy app has its own building on our street. Tap one to look inside.": "Busy의 앱마다 우리 거리에 건물이 하나씩 있어요. 눌러서 안을 들여다보세요.",
+"Walk down Busy Street →": "비지 거리 걷기 →",
+"Lost? Take a walk down Busy Street →": "길을 잃으셨나요? 비지 거리를 산책해 보세요 →"
 }

@@ -12016,5 +12016,8 @@
 "• The API is a separate account from the Claude app. The Max, Ultra and Team plans include monthly API credits you can claim on claude.ai, under Settings, then Billing. Free and Pro do not.": "• L’API è un account separato dall’app Claude. I piani Max, Ultra e Team includono crediti API mensili che puoi richiedere su claude.ai, in Settings e poi Billing. Free e Pro no.",
 "Start with Nemotron 3.5 Bolt: free, quick and enough for most jobs. For tougher jobs, Qwen 3.6 35B (free, needs 32 GB of memory) or a cloud model with credits. Keep the Ollama app open while you work.": "Comincia con Nemotron 3.5 Bolt: gratis, veloce e sufficiente per la maggior parte dei lavori. Per i lavori più difficili, Qwen 3.6 35B (gratis, servono 32 GB di memoria) o un modello nel cloud con i crediti. Tieni aperta l’app Ollama mentre lavori.",
 "• Cloud models use credits: make sure your Ollama account has some. You buy them, or a plan, at ollama.com.": "• I modelli nel cloud usano crediti: assicurati che il tuo account Ollama ne abbia. Li compri, oppure un piano, su ollama.com.",
-"${0} in · ${1} out per million tokens, from your Ollama credits": "${0} in entrata · ${1} in uscita per milione di token, dai tuoi crediti Ollama"
+"${0} in · ${1} out per million tokens, from your Ollama credits": "${0} in entrata · ${1} in uscita per milione di token, dai tuoi crediti Ollama",
+"Every Busy app has its own building on our street. Tap one to look inside.": "Ogni app Busy ha il suo edificio nella nostra via. Toccane uno per guardare dentro.",
+"Walk down Busy Street →": "Passeggia per Busy Street →",
+"Lost? Take a walk down Busy Street →": "Hai perso la strada? Fai una passeggiata per Busy Street →"
 }

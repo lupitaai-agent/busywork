@@ -10732,5 +10732,8 @@
 "• The API is a separate account from the Claude app. The Max, Ultra and Team plans include monthly API credits you can claim on claude.ai, under Settings, then Billing. Free and Pro do not.": "• APIはClaudeアプリとは別のアカウントです。Max、Ultra、Teamプランには毎月のAPIクレジットが含まれ、claude.aiのSettings、Billingの順に開いて受け取れます。FreeとProには含まれません。",
 "Start with Nemotron 3.5 Bolt: free, quick and enough for most jobs. For tougher jobs, Qwen 3.6 35B (free, needs 32 GB of memory) or a cloud model with credits. Keep the Ollama app open while you work.": "まずはNemotron 3.5 Boltから。無料で速く、ほとんどの仕事に十分です。難しい仕事には、Qwen 3.6 35B（無料、メモリ32 GBが必要）か、クレジットで使うクラウドのモデルを。作業中はOllamaアプリを開いたままにしてください。",
 "• Cloud models use credits: make sure your Ollama account has some. You buy them, or a plan, at ollama.com.": "• クラウドのモデルはクレジットを使います。Ollamaアカウントに残っているか確かめてください。クレジットやプランはollama.comで買えます。",
-"${0} in · ${1} out per million tokens, from your Ollama credits": "100万トークンあたり 入力${0} · 出力${1}、Ollamaのクレジットから"
+"${0} in · ${1} out per million tokens, from your Ollama credits": "100万トークンあたり 入力${0} · 出力${1}、Ollamaのクレジットから",
+"Every Busy app has its own building on our street. Tap one to look inside.": "Busyのアプリには、通りにそれぞれの建物があります。タップすると中が見られます。",
+"Walk down Busy Street →": "ビジー通りを歩く →",
+"Lost? Take a walk down Busy Street →": "迷いましたか？ビジー通りを散歩しましょう →"
 }

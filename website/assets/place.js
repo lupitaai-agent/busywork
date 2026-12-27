@@ -7,8 +7,9 @@
    The rooms' words and what happens in them live in the page (the <article data-room> list, written by
    build.py); the cameras, spots and decals come from assets/<place>/rooms.json (made by the Busy Studio).
    An act's data-then lists what else happens: "next" (on to the next room), "to:<room>" (straight to that
-   room: on Busy Street, a building's close-up), "enter" (through the door: the card's main button, after the
-   line), "confetti", "beep", "show:<decal>". A button with
+   room: on Busy Street, a building's close-up), "confetti", "beep", "show:<decal>". Nothing here ever leaves the page:
+   a tap in the picture only moves the tour on, and another page opens only when the visitor presses a button or link
+   in the card themselves. A button with
    data-house-go="<room>" goes there too. Decals are flat things in the room the page draws on, like a shop sign in your colour.
    Every room was rendered in the morning, by day and in the evening, with its depth and its lights (busy-studio
    place_web.py): the pictures follow the clock, the guide stands behind the furniture and is lit like the room,
@@ -17,7 +18,16 @@
 // Room pictures as WebP where the browser takes it (tools/webp.py makes them): about 60% lighter than the JPEGs.
 const WEBP = (() => { try { return document.createElement('canvas').toDataURL('image/webp').startsWith('data:image/webp'); } catch (e) { return false; } })();
 const house = document.querySelector('[data-house]');
-if (house) start(house).catch((e) => console.info('The place stays simple:', e && e.message));
+// The place can sit far down its page (Busy Street on About), so nothing of it is fetched until it is nearly in view.
+if (house) inView(house, '200px 0px').then(() => start(house)).catch((e) => console.info('The place stays simple:', e && e.message));
+
+// Resolves the first time an element comes on screen (margin: how far around the screen counts too).
+function inView(el, margin = '0px', part = 0) {
+  return new Promise((ok) => {
+    const io = new IntersectionObserver((seen) => { if (seen.some((x) => x.isIntersecting)) { io.disconnect(); ok(); } }, { rootMargin: margin, threshold: part });
+    io.observe(el);
+  });
+}
 
 async function start(house) {
   const view = house.querySelector('[data-house-view]');
@@ -121,11 +131,25 @@ async function start(house) {
     if (!tuck && frame.W < 760) Object.assign(bubble.style, { left: '10px', top: 'auto', bottom: '52px' });
     else if (tuck || noGuide) {
       const head = tuck ? tuck.head() : noGuide;
-      const bw = bubble.offsetWidth || 280;
-      const x = Math.min(Math.max(head.x - bw / 2, 12), frame.W - bw - 12);
-      Object.assign(bubble.style, { left: x + 'px', top: 'auto', bottom: (frame.H - head.y + 18) + 'px' });
-      bubble.style.setProperty('--tail', (head.x - x) + 'px');
+      const bw = bubble.offsetWidth || 280, bh = bubble.offsetHeight || 48;
+      let x = Math.min(Math.max(head.x - bw / 2, 12), frame.W - bw - 12);
+      let bottom = Math.min(frame.H - head.y + 18, frame.H - bh - 12);  // never cut off at the top
+      // The card lies over the picture on a wide screen: the bubble then stands beside it, not behind it, and at its
+      // foot, clear of the spots.
+      const c = cardBox();
+      if (c && x < c.right + 12 && x + bw > c.left - 12 && frame.H - bottom > c.top - 12) { x = Math.min(c.right + 14, frame.W - bw - 12); bottom = 84; }
+      Object.assign(bubble.style, { left: x + 'px', top: 'auto', bottom: bottom + 'px' });
+      const tail = head.x - x;
+      bubble.classList.toggle('aside', tail < 16 || tail > bw - 16);  // no tail when the guide isn't under the bubble
+      bubble.style.setProperty('--tail', tail + 'px');
     }
+  }
+
+  // Where the card is over the picture, or null where it sits below it (a phone).
+  function cardBox() {
+    const c = card.getBoundingClientRect(), v = view.getBoundingClientRect();
+    if (c.top >= v.bottom - 1) return null;
+    return { left: c.left - v.left, right: c.right - v.left, top: c.top - v.top };
   }
 
   // ---------- talking ----------
@@ -138,7 +162,9 @@ async function start(house) {
   }
 
   // ---------- rooms ----------
-  function show(i, { walk } = {}) {
+  function show(i, { walk, first } = {}) {
+    clearTimeout(moveOn);
+    const inside = spots.contains(document.activeElement) || card.contains(document.activeElement);
     at = (i + steps.length) % steps.length;
     const s = steps[at], r = roomData[s.plate];
     const front = plates[0];
@@ -154,7 +180,7 @@ async function start(house) {
     dots.querySelectorAll('button').forEach((d, k) => d.setAttribute('aria-current', k === at ? 'step' : 'false'));
     prev.disabled = at === 0;
     next.textContent = at === steps.length - 1 ? 'Start again ↺' : nextLabel;
-    history.replaceState(null, '', '#' + s.id);
+    if (!first) history.replaceState(null, '', '#' + s.id);  // the address follows once the visitor walks, not when the page opens
     // The clickable spots of this room.
     spots.innerHTML = '';
     const room = s.el;
@@ -164,8 +190,7 @@ async function start(house) {
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'house-spot'; b.dataset.spot = h.id; b.setAttribute('aria-label', h.label);
       b.innerHTML = '<span></span>';
-      // Tapped again once it's done: the way on that the card offers (the street's "Walk round the Workshop").
-      b.addEventListener('click', () => { const way = b.classList.contains('done') && card.querySelector('[data-result]:not([hidden]) a.btn-primary'); if (way) way.click(); else doAct(h.id); });
+      b.addEventListener('click', (e) => { if (!(swiped && e.detail)) tap(h.id); });
       spots.append(b);
     });
     drawDecals(r);
@@ -178,6 +203,7 @@ async function start(house) {
     say(s.say);
     if (s.move && tuck) tuck.play(s.move);
     bindCard();
+    if (inside) spots.querySelector('button')?.focus({ preventScroll: true });  // with the keyboard you stay in the tour
     if (steps[at + 1]) preload(steps[at + 1].plate);
   }
 
@@ -230,6 +256,13 @@ async function start(house) {
   }
   const bindCard = () => bind(card);
 
+  // A tap on a spot: the first time its thing happens, once that's done the tour moves on to the next step.
+  let acting = false, moveOn = 0;
+  function tap(id) {
+    if (busy || acting) return;
+    if (spots.querySelector(`[data-spot="${id}"]`)?.classList.contains('done')) go(1); else doAct(id);
+  }
+
   // Doing the room's thing: the guide moves and talks, the result appears in the card.
   async function doAct(id) {
     const s = steps[at];
@@ -243,7 +276,12 @@ async function start(house) {
       const far = tuck && st !== stand && frame.W / frame.fw <= 0.8;
       if (far) stand = st;
       focusX = framing(r, h); layout();
-      if (far) await Promise.race([tuck.walk(st), wait(2000)]);
+      if (far) {
+        acting = true;
+        await Promise.race([tuck.walk(st), wait(2000)]);
+        acting = false;
+        if (steps[at] !== s) return;  // walked on in the meantime
+      }
     }
     spots.querySelector(`[data-spot="${id}"]`)?.classList.add('done');
     // "Thinking>Writing>Nodding": one move after the other (the expert at work).
@@ -261,11 +299,9 @@ async function start(house) {
     if (then.some((w) => w.startsWith('show:'))) drawDecals();
     if (then.includes('confetti')) confetti(view);
     if (then.includes('beep')) beep();
-    if (then.includes('next')) setTimeout(() => go(1), 1600);
-    // "enter": straight through the door after the line (Busy Street's buildings), the way the card's button goes.
-    if (then.includes('enter')) setTimeout(() => { const way = card.querySelector('[data-result]:not([hidden]) a.btn-primary'); if (way) way.click(); }, 1500);
+    if (then.includes('next')) moveOn = setTimeout(() => go(1), 1600);
     const to = then.find((w) => w.startsWith('to:'));
-    if (to) setTimeout(() => jump(to.slice(3)), 700);
+    if (to) moveOn = setTimeout(() => jump(to.slice(3)), 700);
   }
 
   function jump(id) {
@@ -277,6 +313,7 @@ async function start(house) {
     if (busy) return;
     const to = at + dir;
     if (to < 0) return;
+    clearTimeout(moveOn);
     dir = Math.sign(dir);
     busy = true;
     const target = to >= steps.length ? 0 : to;
@@ -288,9 +325,9 @@ async function start(house) {
     await wait(180);
     show(target, { walk: dir });
     house.classList.remove('cut');
+    busy = false;  // the guide is still walking in, but a tap already counts
     if (tuck) await Promise.race([tuck.enter(dir), wait(2500)]);
-    busy = false;
-    if (tuck && steps[at].move) tuck.play(steps[at].move);
+    if (tuck && at === target && steps[at].move) tuck.play(steps[at].move);
   }
 
   // ---------- controls ----------
@@ -312,17 +349,14 @@ async function start(house) {
   let sx = null, swiped = false;
   view.addEventListener('pointerdown', (e) => { sx = e.clientX; swiped = false; });
   view.addEventListener('pointerup', (e) => { if (sx !== null && Math.abs(e.clientX - sx) > 60) { swiped = true; go(e.clientX < sx ? 1 : -1); } sx = null; });
-  // Tapping the picture itself: the room's thing to do (the one spot, or the nearest), and once it's done, the way
-  // on that the card offers (the street's "Walk round the Workshop", "Step inside").
+  // Tapping the picture itself: on to the next step (a tap just beside a spot still counts as that spot).
   view.addEventListener('click', (e) => {
-    if (swiped || busy || e.target.closest('button, a, [data-tuck-bubble]')) return;
-    const r = roomData[steps[at].plate], box = view.getBoundingClientRect();
-    const open = r.hotspots.filter((h) => steps[at].el.querySelector(`[data-act="${h.id}"]`) && !spots.querySelector(`[data-spot="${h.id}"].done`));
-    const near = open.map((h) => ({ h, pt: onScreen(h.at, r) })).filter((x) => x.pt)
-      .map((x) => ({ ...x, d: Math.hypot(x.pt.x - (e.clientX - box.left), x.pt.y - (e.clientY - box.top)) })).sort((a, b) => a.d - b.d)[0];
-    if (near && (open.length === 1 || near.d < Math.max(120, box.width * 0.18))) return doAct(near.h.id);
-    const way = card.querySelector('[data-result]:not([hidden]) a.btn-primary');
-    if (way) way.click();
+    if (swiped || busy || acting || e.target.closest('button, a, [data-tuck-bubble]')) return;
+    const near = [...spots.querySelectorAll('[data-spot]')].find((b) => {
+      const r = b.getBoundingClientRect();
+      return Math.hypot(r.left + r.width / 2 - e.clientX, r.top + r.height / 2 - e.clientY) < 38;
+    });
+    if (near) tap(near.dataset.spot); else go(1);
   });
   new ResizeObserver(layout).observe(view);
   // A link to a room on the same page ("See Juno at work": #upstairs) walks there.
@@ -333,12 +367,13 @@ async function start(house) {
     jump(id);
   });
 
-  show(at);
-  // The intro film waits until the page itself is in (the load event): it is the heaviest thing on the page and must not
-  // slow the first picture down. A visitor who is already walking round by then doesn't get it.
+  show(at, { first: true });
+  // The intro film waits until the street is really on screen: it is the heaviest thing on the page. A visitor who is
+  // already walking round by then doesn't get it, nor does one who asked for less motion.
   let walking = false;
-  ['pointerdown', 'keydown', 'wheel'].forEach((e) => house.addEventListener(e, () => { walking = true; }, { once: true, passive: true }));
-  if (document.readyState === 'complete') intro(); else addEventListener('load', intro, { once: true });
+  ['pointerdown', 'keydown'].forEach((e) => house.addEventListener(e, () => { walking = true; }, { once: true, passive: true }));
+  const seen = inView(view, '0px', 0.25);
+  seen.then(intro);
   // The intro: the first room's short film (busy-studio render_loops.sh: the camera drifts in and back), once, over the
   // room, then the room itself. It starts and ends on the room's own camera, so the hand-over doesn't jump. Not when the
   // visitor saves data, and any tap ends it.
@@ -350,13 +385,12 @@ async function start(house) {
     const sea = season === 'summer' ? '' : season + '-';
     const when = force ? [tod, 'day', 'evening'].map((t) => sea + t).find((k) => loops && loops[k]) : sea + tod;
     const file = loops && at === 0 && loops[when] && (loops[when][lang] || (force && loops[when].en));
-    // It plays with reduced motion too (the owner's choice, 2026-11-03: the drift is small and slow, like the guides).
-    if (!file || (!force && (walking || (navigator.connection && navigator.connection.saveData)))) return;
+    if (!file || (!force && (walking || matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator.connection && navigator.connection.saveData)))) return;
     film = document.createElement('video');
     Object.assign(film, { muted: true, playsInline: true, preload: 'auto', src: base(steps[0].plate) + file });
     film.className = 'house-film'; film.setAttribute('aria-hidden', 'true');
     view.append(film); layout();
-    // the room's spots and words step aside once the film really plays, not while it is still on its way
+    // the signs' words step aside once the film really plays, not while it is still on its way; the spots stay
     const v = film;
     v.addEventListener('playing', () => { if (!v.dataset.end) house.classList.add('intro'); }, { once: true });
     const end = () => {
@@ -365,10 +399,10 @@ async function start(house) {
       setTimeout(() => { v.remove(); if (film === v) film = null; }, 700);
     };
     v.addEventListener('ended', end); v.addEventListener('error', end);
-    ['pointerdown', 'keydown', 'wheel'].forEach((e) => house.addEventListener(e, end, { once: true, passive: true }));
+    ['pointerdown', 'keydown'].forEach((e) => house.addEventListener(e, end, { once: true, passive: true }));
     v.play().catch(end);
   }
-  // The live guide, once the page itself is there.
+  // The live guide, once the street is on screen.
   const expert = house.dataset.expert ? { room: house.dataset.expert, model: house.dataset.expertModel, size: +house.dataset.expertSize || 1 } : null;
   const load = () => tuckIn(view, house.dataset.tuckModel, () => frame, +house.dataset.guideHeight || 1, { tod, src, depth: depthSrc, expert }).then((t) => {
     tuck = t; stand = standFor(roomData[steps[at].plate]); tuck.room(roomData[steps[at].plate], false, stand); layout(); place(); view.classList.add('live');
@@ -386,7 +420,7 @@ async function start(house) {
     ['pointerdown', 'keydown'].forEach((ev) => house.addEventListener(ev, () => go && go(), { once: true, passive: true }));
     return;
   }
-  if (document.readyState === 'complete') idle(load); else addEventListener('load', () => idle(load), { once: true });
+  seen.then(() => idle(load));
 }
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));

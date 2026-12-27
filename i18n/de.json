@@ -11423,7 +11423,7 @@
 "The short films of Busy: the ten apps with their AI assistants, the brain games, and the game Busy Street in 2D and 3D. Also on": "Die kurzen Filme von Busy: die zehn Apps mit ihren KI-Assistenten, die Denkspiele und das Spiel Busy Street in 2D und 3D. Auch auf",
 "From the makers of Busy Games": "Von den Machern von Busy Games",
 "Busy also makes apps that do the boring part of work and life.": "Busy macht auch Apps, die den langweiligen Teil von Arbeit und Leben erledigen.",
-"Every app is free. With an AI assistant, the work is prepared for you, and you say yes. Busy Business is for small business owners: you and your AI assistant run the business together, and you stay in charge.": "Jede App ist kostenlos. Mit einem KI-Assistenten wird die Arbeit für dich vorbereitet, und du sagst Ja. Busy Business ist für Inhaber kleiner Unternehmen: Du und dein KI-Assistent führt das Geschäft gemeinsam, und du behältst die Leitung.",
+"Every app is free. With an AI assistant, the work is prepared for you, and you say yes. Busy Business is for small business owners: you and your AI assistant run the business together, and you stay in charge.": "Jede App ist kostenlos. Mit einem KI-Assistenten wird die Arbeit für dich vorbereitet, und du sagst Ja. Busy Business ist für Inhaber kleiner Unternehmen: Du und dein KI-Assistent führen das Geschäft gemeinsam, und du behältst die Leitung.",
 "See Busy Business": "Busy Business ansehen",
 "See all apps and prices": "Alle Apps und Preise ansehen",
 "Business · $7.99 once": "Business · $7.99 einmalig",
@@ -11519,7 +11519,7 @@
 "Is the free app complete?": "Ist die kostenlose App vollständig?",
 "Yes. All thirteen tools, no account, no trial and no time limit. You do the work yourself, with checklists to follow.": "Ja. Alle dreizehn Tools, kein Konto, keine Testphase und kein Zeitlimit. Du machst die Arbeit selbst, mit Checklisten zum Abhaken.",
 "For small business owners and freelancers": "Für Inhaber kleiner Unternehmen und Selbstständige",
-"You and your AI assistant, running your business": "Du und dein KI-Assistent führt dein Unternehmen",
+"You and your AI assistant, running your business": "Du und dein KI-Assistent führen dein Unternehmen",
 "together": "gemeinsam",
 "Busy is the one place where a small business owner and their AI assistant run the business together, and you stay in charge. Your assistant does the marketing, brand and admin work. Everything lands as records you can see, and nothing is sent, published or paid without your yes.": "Busy ist der eine Ort, an dem Inhaber kleiner Unternehmen und ihr KI-Assistent das Geschäft gemeinsam führen, und du behältst die Leitung. Dein Assistent erledigt die Arbeit für Marketing, Marke und Verwaltung. Alles landet in deinem Ordner, wo du es ansehen kannst, und nichts wird ohne dein Ja gesendet, veröffentlicht oder bezahlt.",
 "Your files stay in your own folder": "Deine Dateien bleiben in deinem eigenen Ordner",
@@ -11606,7 +11606,7 @@
 "Apps and pricing": "Apps und Preise",
 "Every Busy app is free. Add an AI assistant with a single payment.": "Jede Busy-App ist kostenlos. Den KI-Assistenten gibt es für eine einzige Zahlung dazu.",
 "Free, you do the work with good tools. With an AI assistant, the work is prepared for you, and you say yes. No subscription: you pay once and updates are free.": "Kostenlos machst du die Arbeit mit guten Tools. Mit einem KI-Assistenten wird die Arbeit für dich vorbereitet, und du sagst Ja. Kein Abo: Du bezahlst einmal, und Updates sind kostenlos.",
-"You and your AI assistant, running your business together. Your assistant plans the marketing, prepares the work and keeps the admin moving. Nothing is sent, published or paid without your yes.": "Du und dein KI-Assistent führt dein Unternehmen gemeinsam. Dein Assistent plant das Marketing, bereitet die Arbeit vor und hält die Verwaltung in Gang. Nichts wird ohne dein Ja gesendet, veröffentlicht oder bezahlt.",
+"You and your AI assistant, running your business together. Your assistant plans the marketing, prepares the work and keeps the admin moving. Nothing is sent, published or paid without your yes.": "Du und dein KI-Assistent führen dein Unternehmen gemeinsam. Dein Assistent plant das Marketing, bereitet die Arbeit vor und hält die Verwaltung in Gang. Nichts wird ohne dein Ja gesendet, veröffentlicht oder bezahlt.",
 "Get Business with AI assistant · $7.99 once": "Business mit KI-Assistent holen · $7.99 einmalig",
 "Get Rentals with AI assistant · $4.99 once": "Rentals mit KI-Assistent holen · $4.99 einmalig",
 "Get Growth with AI assistant · $1.49 once": "Growth mit KI-Assistent holen · $1.49 einmalig",
@@ -12015,5 +12015,8 @@
 "• The API is a separate account from the Claude app. The Max, Ultra and Team plans include monthly API credits you can claim on claude.ai, under Settings, then Billing. Free and Pro do not.": "• Die API ist ein eigenes Konto, getrennt von der Claude-App. Die Tarife Max, Ultra und Team enthalten monatliches API-Guthaben, das du auf claude.ai unter Settings, dann Billing abrufst. Free und Pro nicht.",
 "Start with Nemotron 3.5 Bolt: free, quick and enough for most jobs. For tougher jobs, Qwen 3.6 35B (free, needs 32 GB of memory) or a cloud model with credits. Keep the Ollama app open while you work.": "Beginne mit Nemotron 3.5 Bolt: kostenlos, schnell und genug für die meisten Aufgaben. Für schwierigere Aufgaben: Qwen 3.6 35B (kostenlos, braucht 32 GB Arbeitsspeicher) oder ein Cloud-Modell mit Guthaben. Lass die Ollama-App geöffnet, während du arbeitest.",
 "• Cloud models use credits: make sure your Ollama account has some. You buy them, or a plan, at ollama.com.": "• Cloud-Modelle nutzen Guthaben: Achte darauf, dass dein Ollama-Konto welches hat. Guthaben oder einen Tarif kaufst du auf ollama.com.",
-"${0} in · ${1} out per million tokens, from your Ollama credits": "${0} Eingabe · ${1} Ausgabe pro Million Token, von deinem Ollama-Guthaben"
+"${0} in · ${1} out per million tokens, from your Ollama credits": "${0} Eingabe · ${1} Ausgabe pro Million Token, von deinem Ollama-Guthaben",
+"Every Busy app has its own building on our street. Tap one to look inside.": "Jede Busy-App hat ihr eigenes Gebäude in unserer Straße. Tippe auf eines, um hineinzuschauen.",
+"Walk down Busy Street →": "Durch die Busy Street spazieren →",
+"Lost? Take a walk down Busy Street →": "Verlaufen? Mach einen Spaziergang durch die Busy Street →"
 }

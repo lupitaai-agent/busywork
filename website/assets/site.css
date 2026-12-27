@@ -525,27 +525,28 @@ a.tool-card .more { display: inline-block; margin-top: 8px; font-weight: 800; co
 .house { --place: #FF8A5B; position: relative; background: #16141F; }
 .house-workshop, .house-parlour, .house-street { --place: #FFC93C; }
 .house-glasshouse { --place: #2FD18C; }
-.house-view { position: relative; overflow: hidden; height: min(72svh, 56vw, 820px); min-height: 380px; background: #16141F; touch-action: pan-y; }
+.house-view { position: relative; overflow: hidden; scroll-margin-top: 84px; height: min(72svh, 56vw, 820px); min-height: 380px; background: #16141F; touch-action: pan-y; }
 /* The room's picture fills the view from the first paint (no jump when place.js arrives): cut like a cover, on the part
    of the room build.py worked out (object-position on the <img>); place.js then moves the cut, never the box. */
 .house-plate { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; user-select: none; -webkit-user-drag: none; transition: opacity .2s; }
 .house.cut .house-plate, .house.cut .house-tuck { opacity: 0; }
 .house-tuck { position: absolute; left: 0; top: 0; pointer-events: none; transition: opacity .2s; }
 .house-view.gl-plate .house-plate { visibility: hidden; }  /* the live room (with its depth) is drawn in the canvas */
-.house-spots { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+.house-spots { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
 .house-spot { position: absolute; transform: translate(-50%, -50%); width: 46px; height: 46px; border-radius: 50%; border: 3px solid #fff; padding: 0;
   background: color-mix(in srgb, var(--place) 30%, transparent); pointer-events: auto; cursor: pointer; animation: house-pulse 1.6s infinite; }
 .house-spot span { position: absolute; inset: 11px; border-radius: 50%; background: var(--place); }
 .house-spot.done { animation: none; background: rgba(47, 209, 140, .35); }
 .house-spot.done span { background: #2FD18C; }
 .house-spot:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+@media (prefers-reduced-motion: reduce) { .house-spot { animation: none; } }
 @keyframes house-pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--place) 75%, transparent); } 70% { box-shadow: 0 0 0 18px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
-.house-bubble { position: absolute; left: 24px; bottom: 120px; z-index: 3; margin: 0; max-width: min(330px, calc(100% - 24px)); padding: 10px 14px;
+.house-bubble { position: absolute; left: 24px; bottom: 120px; z-index: 5; margin: 0; max-width: min(330px, calc(100% - 24px)); padding: 10px 14px;
   background: var(--surface); color: var(--ink); border: 2px solid var(--border); border-radius: 18px; box-shadow: 3px 3px 0 var(--border);
   font-weight: 700; font-size: .98rem; line-height: 1.35; pointer-events: none; }
 .house-bubble::after { content: ""; position: absolute; left: var(--tail, 50%); bottom: -10px; width: 16px; height: 16px; background: var(--surface);
   border-right: 2px solid var(--border); border-bottom: 2px solid var(--border); transform: translateX(-50%) rotate(45deg); }
-.house-bubble.free::after { display: none; }
+.house-bubble.free::after, .house-bubble.aside::after { display: none; }
 .house-bubble.pop { animation: tuck-pop .35s cubic-bezier(.3, 1.6, .5, 1); }
 @keyframes tuck-pop { from { transform: scale(.85); opacity: .3; } to { transform: none; opacity: 1; } }
 .house-hud { position: absolute; left: 16px; top: 16px; z-index: 3; display: flex; gap: 10px; align-items: center; padding: 6px 14px; border-radius: 999px;
@@ -593,6 +594,10 @@ a.tool-card .more { display: inline-block; margin-top: 8px; font-weight: 800; co
 .house-street .house-decal[data-decal="homesign"] { color: #FBF7EE; font-size: calc(var(--h) * .6); }
 .house-street .house-card h1 { font-size: clamp(1.8rem, 3.4vw, 2.7rem); line-height: 1; }
 .house-street .house-card h1 .swap span { box-shadow: 4px 4px 0 var(--shadow-c); }
+#street { scroll-margin-top: 84px; }  /* clear of the bar at the top */
+/* The way to Busy Street from Games and Films: a card with one line and a link. */
+.street-walk { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin: 28px 0 0; padding: 18px 22px; }
+.street-walk p { margin: 0; }
 
 .mini { display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 3%; width: 90%; height: 90%; }
 .mini i { display: flex; align-items: center; justify-content: center; border-radius: 8%; font-style: normal; font-size: calc(var(--h) * .09); }
@@ -652,7 +657,7 @@ a.card.feat .go { display: inline-block; margin-top: 8px; font-weight: 800; font
 /* ---------- a place's intro film (place.js): over the room, then gone ---------- */
 .house-film { position: absolute; max-width: none; z-index: 2; pointer-events: none; transition: opacity .6s ease; background: transparent; }
 .house-film.gone { opacity: 0; }
-.house.intro .house-decals, .house.intro [data-house-spots], .house.intro [data-tuck-bubble] { opacity: 0; transition: opacity .4s; }
+.house.intro .house-decals, .house.intro [data-tuck-bubble] { opacity: 0; transition: opacity .4s; }
 
 /* The game on the homepage */
 .game-band { padding-top: 34px; padding-bottom: 8px; }
