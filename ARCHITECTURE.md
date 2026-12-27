@@ -31,6 +31,9 @@ without starting again. Read with [DATA.md](DATA.md) (the data format) and [READ
    │
  shared UI        core.js: top bar, modals, drawers, forms, toasts, command palette, onboarding
    │              ai.css/ai.js chat UI, mkt-*.js marketing dashboard, insights, content calendar
+   │              business.js/.css, fonts/ (Busy Business only): the look (one yellow accent, Bricolage
+   │              Grotesque), the week's three actions, the activity page's data; day-first dates, Save and Cancel in every
+   │              panel, who made a record, the decisions in reports; loaded right after core.js
    │              projects.js: plan sums (health, dependencies, workload, weekly update), shared
    │              by the Project Planner, the Project Board and Olaf
    │

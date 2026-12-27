@@ -25,6 +25,7 @@
 
   async function load() {
     [entries, clients] = await Promise.all([BW.store.all('time'), BW.store.all('clients')]);
+    await BW.biz.load();
     clients.sort((a, b) => a.name.localeCompare(b.name));
   }
 
@@ -53,6 +54,19 @@
   const clock = (sec) => { sec = Math.floor(sec); return `${Math.floor(sec / 3600)}:${String(Math.floor(sec / 60) % 60).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`; };
 
   // ---------- page ----------
+  // From hours to paid, in one line: the same words as on the invoice and on Today.
+  const pathHtml = () => `<ol class="path" aria-label="From hours to paid">${['Hours logged', 'Ready to bill', BW.biz.canAsk() ? 'Invoice drafted by Olaf' : 'Invoice drafted', 'You approve & send', 'Paid'].map((s) => `<li>${esc(BW.t(s))}</li>`).join('')}</ol>`;
+  // The biggest pile of unbilled hours, offered once; "Not now" holds until there are more of them.
+  const HIDE = 'bw.hint.bill';
+  function suggestion(groups) {
+    const best = Object.entries(groups).filter(([cid]) => cid && clientName(cid)).map(([cid, list]) => ({ cid, list, mins: list.reduce((a, e) => a + billedMinutes(e), 0) })).sort((a, b) => b.mins - a.mins)[0];
+    if (!best || best.mins < 30) return '';
+    let no = ''; try { no = localStorage.getItem(HIDE) || ''; } catch (e) { /* private window */ }
+    if (no === `${best.cid}:${best.mins}`) return '';
+    return `<aside class="card hint" data-suggest="${best.cid}:${best.mins}"><span class="o-mark" aria-hidden="true">◆</span><div><h3>${esc(BW.t('{0} hours for {1} ready to bill.').replace('{0}', Math.round(best.mins / 6) / 10).replace('{1}', clientName(best.cid)))}</h3><p>Draft the invoice? You check it before it goes out.</p></div>
+      <div class="na"><button type="button" class="btn btn-primary" data-bill="${best.cid}">Draft the invoice</button><button type="button" class="btn btn-ghost" data-suggest-no>Not now</button></div></aside>`;
+  }
+
   function render() {
     clearInterval(tick);
     document.title = baseTitle;
@@ -91,18 +105,21 @@
         <div class="card stat" style="--tint:var(--sun)"><div class="k">💰 Ready to bill</div><div class="v" data-count="${unbilled.filter((e) => e.clientId).reduce((a, e) => a + valueOf(e), 0)}"></div><div class="s">${pretty(unbilled.reduce((a, e) => a + minutesOf(e), 0))} not invoiced yet</div></div>
       </div>
 
-      ${Object.keys(groups).length ? `<h2 style="margin-bottom:12px">🧾 Turn hours into money</h2>
+      ${pathHtml()}${suggestion(groups)}
+      ${Object.keys(groups).length ? `<h2 style="margin-bottom:12px">Ready to bill</h2>
         <div class="bill-list rise">${Object.entries(groups).map(([cid, list]) => {
           const mins = list.reduce((a, e) => a + billedMinutes(e), 0), val = list.reduce((a, e) => a + valueOf(e), 0);
           return `<div class="card bill"><b>${cid ? esc(clientName(cid) || 'A deleted client') : '🤷 No client yet'}</b>
             <small>${list.length} session${list.length === 1 ? '' : 's'} · ${pretty(mins)} · ${BW.money(val)}${roundTo() ? ' (rounded)' : ''}</small>
-            ${cid && clientName(cid) ? `<button class="btn btn-primary" data-bill="${cid}">🧾 Make the invoice</button>` : '<small class="faint">Give these a client to bill them.</small>'}</div>`;
+            ${cid && clientName(cid) ? `<button class="btn btn-primary" data-bill="${cid}">Make invoice</button>` : '<small class="faint">Give these a client to bill them.</small>'}</div>`;
         }).join('')}</div>` : ''}
 
       ${entries.length ? `<div class="row-flex" style="margin-bottom:6px"><div class="tabs" role="tablist"><button role="tab" data-view="list" aria-selected="${view === 'list'}">📋 List</button><button role="tab" data-view="week" aria-selected="${view === 'week'}">🗓️ Week</button></div></div>
         ${view === 'week' ? weekView() : listView()}<div style="height:50px"></div>`
       : `<div class="card empty rise" style="margin-bottom:50px"><div class="big">⏱️</div><h2>No hours logged yet</h2><p>Hit the big green button when you start working. Hit it again when you stop. That's the whole trick.</p></div>`}`;
 
+    const sno = $('[data-suggest-no]', main);
+    if (sno) sno.onclick = () => { const el = sno.closest('[data-suggest]'); try { localStorage.setItem(HIDE, el.dataset.suggest); } catch (e) { /* private window */ } el.remove(); };
     const descIn = $('[data-desc]', main), clientIn = $('[data-client]', main);
     const keep = BW.debounce(async () => {
       const r = running();
@@ -192,7 +209,7 @@
 
   function edit(e) {
     BW.recordDrawer({
-      collection: 'time', rec: e, title: 'Time entry', newTitle: 'Add time by hand',
+      collection: 'time', rec: e, title: 'Time entry', newTitle: 'Add time by hand', needs: 'Fill in how long it took, and the date.',
       fields: [
         { k: 'desc', label: 'What did you do?', ph: 'e.g. Homepage design', span: 2 },
         { k: 'clientId', label: 'For which client?', type: 'select', options: [['', 'No client']].concat(clients.map((c) => [c.id, c.name])), span: 2 },
@@ -245,8 +262,7 @@
       await BW.store.put('invoices', inv);
       list.forEach((e) => { e.invoiceId = inv.id; });
       await BW.store.putMany('time', list);
-      BW.confetti();
-      BW.toast(`Invoice ${esc(inv.number)} is ready. Opening it…`, '🧾');
+      BW.toast(`Invoice ${esc(inv.number)} is a draft. Opening it…`, '🧾');
       setTimeout(() => { location.href = `../invoices/index.html#edit/${inv.id}`; }, 1100);
     } catch (e) { BW.error(e); }
   }

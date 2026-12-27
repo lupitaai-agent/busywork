@@ -25,7 +25,7 @@
     main.innerHTML = `
       <div class="page-head"><div><h1><span class="title-emo">🔧</span> Set-up Guides</h1>
         <p class="lead">The technical side of being found: analytics, Search Console, the results that matter. One step at a time, with a check after every step, so you know it works.</p></div></div>
-      <div class="recipes">${BW.recipes.map((x) => { const n = doneCount(x), all = x.steps.length; return `
+      <div class="recipes">${(BW.setupExtra || []).map((x) => `<a class="card recipe rise" href="${esc(x.href)}" style="color:inherit;text-decoration:none"><span class="e">${x.emoji}</span><b>${esc(BW.t(x.title))}</b><span class="muted">${esc(BW.t(x.goal))}</span><small class="faint">${esc(BW.t(x.time))}</small></a>`).join('')}${BW.recipes.map((x) => { const n = doneCount(x), all = x.steps.length; return `
         <button class="card recipe rise" data-open="${x.id}"><span class="e">${x.emoji}</span><b>${esc(x.title)}</b>
           <span class="muted">${esc(x.goal)}</span><small class="faint">${esc(x.time)} · ${n === all ? '✅ done' : n ? `${n} of ${all} steps done` : `${all} steps`}</small>
           <span class="bar"><i style="width:${Math.round(100 * n / all)}%"></i></span></button>`; }).join('')}</div>`;

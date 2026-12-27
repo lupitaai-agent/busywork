@@ -189,7 +189,7 @@ separate, so nothing is lost.
 
 # Shared scripts that only Busy Business's own pages load (Marketing, Projects, the Board, Set-up Guides, its Browser
 # page). They stay out of every other suite's download: unused there, and some name Busy Business's own expert.
-BUSINESS_SHARED = {"shared/mkt-content.js", "shared/mkt-dash.js", "shared/mkt-insights.js", "shared/projects.js", "shared/recipes.js"}
+BUSINESS_SHARED = {"shared/business.js", "shared/business.css", "shared/fonts/bricolage-grotesque-latin.woff2", "shared/fonts/bricolage-grotesque-latin-ext.woff2", "shared/fonts/OFL.txt", "shared/mkt-content.js", "shared/mkt-dash.js", "shared/mkt-insights.js", "shared/projects.js", "shared/recipes.js"}
 
 
 def suite_zip_files(name: str) -> list:
@@ -381,8 +381,9 @@ def copy_olaf_demo() -> None:
 def make_demo() -> None:
     """The website's copy of the tools is a demo: every page loads assets/demo.js before core.js, which
     fills the tools with the pretend studio for as long as the tab is open (see that file)."""
-    # every tool page, and every page at the top of the app (each suite's Today and the screens of its parts)
-    pages = sorted(set((SITE / "app").rglob("index.html")) | set((SITE / "app").glob("*.html")))
+    # every tool page, every page at the top of the app (each suite's Today and the screens of its parts), and Olaf's
+    # own pages beside his chat (his assistant, activity and skills pages)
+    pages = sorted(set((SITE / "app").rglob("index.html")) | set((SITE / "app").glob("*.html")) | set((SITE / "app" / "apps" / "olaf").glob("*.html")))
     for page in pages:
         html = page.read_text()
         rel = os.path.relpath(SITE / "assets" / "demo.js", page.parent).replace(os.sep, "/")

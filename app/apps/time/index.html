@@ -7,21 +7,22 @@
 <title>Time Tracker · Busy</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='88'>⏱️</text></svg>">
 <link rel="stylesheet" href="../../shared/brand.css">
+<link rel="stylesheet" href="../../shared/business.css">
 <style>
   .timer { display: grid; grid-template-columns: auto 1fr; gap: 28px; align-items: center; padding: 26px 28px; margin-bottom: 26px; position: relative; overflow: hidden; }
   .timer::before { content: ""; position: absolute; inset: auto -60px -90px auto; width: 260px; height: 260px; border-radius: 50%; background: var(--app); opacity: .14; transition: transform 1s cubic-bezier(.3, 1.4, .5, 1); }
   .timer.on::before { transform: scale(1.6); opacity: .22; }
   @media (max-width: 680px) { .timer { grid-template-columns: 1fr; justify-items: center; text-align: center; } }
-  .go {
+  [data-go] {
     width: 132px; height: 132px; border-radius: 50%; border: 3px solid var(--border); box-shadow: var(--shadow);
     background: var(--mint); color: var(--on-app); font: inherit; font-weight: 900; font-size: 1.05rem; cursor: pointer; position: relative;
     display: grid; place-items: center; transition: transform .2s cubic-bezier(.3, 1.6, .5, 1), background .3s;
   }
-  .go:hover { transform: scale(1.05) rotate(-3deg); }
-  .go:active { transform: scale(.94); }
-  .go .ico { font-size: 2.4rem; line-height: 1; display: block; }
-  .on .go { background: var(--tomato); }
-  .on .go::after { content: ""; position: absolute; inset: -10px; border-radius: 50%; border: 3px solid var(--tomato); animation: ring 1.6s ease-out infinite; }
+  [data-go]:hover { transform: scale(1.05) rotate(-3deg); }
+  [data-go]:active { transform: scale(.94); }
+  [data-go] .ico { font-size: 2.4rem; line-height: 1; display: block; }
+  .on [data-go] { background: var(--tomato); }
+  .on [data-go]::after { content: ""; position: absolute; inset: -10px; border-radius: 50%; border: 3px solid var(--tomato); animation: ring 1.6s ease-out infinite; }
   @keyframes ring { from { transform: scale(.9); opacity: .9; } to { transform: scale(1.25); opacity: 0; } }
   .clock { font-family: var(--mono); font-size: clamp(2.6rem, 7vw, 3.8rem); font-weight: 800; letter-spacing: -.03em; line-height: 1; font-variant-numeric: tabular-nums; }
   .timer .fields { display: grid; grid-template-columns: 1.4fr 1fr; gap: 10px; margin-top: 16px; max-width: 620px; }
@@ -50,6 +51,7 @@
 <noscript><p class="wrap">This tool needs JavaScript switched on.</p></noscript>
 <script src="../../shared/i18n.js"></script>
 <script src="../../shared/core.js"></script>
+<script src="../../shared/business.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

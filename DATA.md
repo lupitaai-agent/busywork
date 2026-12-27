@@ -267,6 +267,24 @@ The six kitchens and their 1,886 dishes are part of the app (`shared/kitchen-dat
 
 ### Olaf (paid edition)
 - `olaf-files`: Olaf's workspace, one markdown file per record by `path`.
+- `busy-review` (Busy Business, optional): what the labels and the decisions need, beside the records and never in them.
+  `kind` says what a record is: `since` (from when Busy notes who made what), `made` (Olaf made `collection`/`recordId`,
+  with `from`), `edited` (the owner changed it later), `answer` (the owner's `answer`, `approved` or `declined`, to the
+  decision `title` in the report `path`) and `seen` (a letter from Olaf the owner has read). Delete the file and the
+  labels and answers are gone; nothing else changes. Older versions ignore it.
+  An approved task has `answer-task-<id>`; the task itself is not changed.
+- This week (Busy Business): a note in `output/` with a heading "Top three this week" (or "Top 3") and three numbered
+  items, `**the action.** why (output/report.md)`, and optionally a `goal:` line, is shown on Today for the seven days
+  after its date. Busy never picks the three itself.
+- Olaf's activity (Busy Business) reads, and never writes, `Claude/bot-log/<date>.md` (lines `- 13:05 [saved] name.md`),
+  `Claude/cards/`, `Claude/done/`, the reports, Olaf's plans and the next check-in. `Claude/connected.json` may name the
+  assistant: `{"assistant": "..."}`; without it Busy only says "Connected".
+- Which assistant the owner works with is a setting on this computer, not a guess: Busy shows the choice and never detects it.
+- An assistant's schedule (Busy Business) is the newest `Claude/files/output/assistant-plan-<date>-<HHMM>.md`: the lines
+  `assistant:`, `time zone:` and `updated:`, then a table with the English column names Routine, Schedule, Last run,
+  Last result, Next run, Produced. Busy only reads it. Notes named `assistant-plan-`, `skill-rotation-` and
+  `standing-instructions-` are not reports.
+- Pause (Busy Business): the file `Claude/PAUSE`, made and removed by the owner's button. While it is there an assistant does nothing new.
 - `olaf-sessions`: conversations, kept exactly as sent so they can continue (the newest 15
   finished ones are kept).
 - `olaf-setup`: which setup steps the owner skipped.

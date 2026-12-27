@@ -96,7 +96,7 @@
     const isPdf = /\.pdf$/i.test(e.receipt || '');
     return `<div class="row" data-id="${e.id}" tabindex="0">
       <span class="thumb">${e.receipt ? (isPdf ? '📄' : '🖼️') : '❔'}</span>
-      <span class="main"><b>${esc(e.vendor || 'Something I bought')}</b><small>${BW.fmtDate(e.date)} · ${catLabel(e.category)}${e.receipt ? '' : ' · no receipt yet'}${e.paidBy === 'private' ? ' · 👛 paid privately' : ''}${e.clientId ? ` · 🔁 ${esc(clientName(e.clientId))}${e.invoiceId ? ' (invoiced)' : ''}` : ''}</small></span>
+      <span class="main"><b>${esc(e.vendor || 'Something I bought')}</b><small>${BW.fmtDate(e.date)} · ${catLabel(e.category)}${e.receipt ? '' : ' · no receipt yet'}${e.paidBy === 'private' ? ' · 👛 paid privately' : ''}${e.clientId ? ` · 🔁 ${esc(clientName(e.clientId))}${e.invoiceId ? ' (invoiced)' : ''}` : ''}</small></span>${BW.biz.by('expenses', e)}
       <span class="amt">${BW.money(BW.num(e.amount))}</span></div>`;
   }
 
@@ -111,15 +111,9 @@
   }
 
   async function quickAdd(file) {
-    const rec = Object.assign(blank(), { vendor: '' });
-    try {
-      rec.receipt = await saveReceipt(file, rec);
-      rec.vendor = file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').slice(0, 40);
-      await BW.store.put('expenses', rec);
-    } catch (e) { return BW.error(e); }
-    await load(); render();
+    const rec = Object.assign(blank(), { vendor: file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').slice(0, 40) });
     BW.toast('Got it! Now just add the amount.', '📸');
-    edit(rec);
+    edit(rec, file);
   }
 
   function bindDrops() {
@@ -137,10 +131,15 @@
   }
 
   // ---------- one expense ----------
-  function edit(e) {
-    let url = null;
+  // photo: a receipt that was just dropped or snapped. It is filed in the folder when the expense is saved.
+  function edit(e, photo) {
+    let url = null, filed = '';
+    const olafs = !!e.id && BW.biz.author('expenses', e) === 'olaf' && !BW.biz.answerOf({ id: 'answer-exp-' + e.id });
     BW.recordDrawer({
-      collection: 'expenses', rec: e, title: 'Expense', newTitle: 'New expense',
+      collection: 'expenses', rec: e, title: 'Expense', newTitle: 'New expense', touched: !!photo,
+      needs: 'Fill in where it is from or what it cost first.',
+      beforeSave: async (r) => { if (photo && !filed) filed = await saveReceipt(photo, r); if (filed) r.receipt = filed; },
+      onUndo: async () => { if (filed) await BW.store.removeFile(filed).catch(() => {}); },
       fields: [
         { k: 'vendor', label: 'Where from?', ph: 'e.g. Albert Heijn, Adobe, NS', span: 2 },
         { k: 'amount', label: 'Total paid (with VAT)', type: 'money', ph: '0.00' },
@@ -151,27 +150,38 @@
         { k: 'clientId', label: 'Pass this cost on to a client?', type: 'select', options: [['', 'No, it’s mine']].concat(clients.map((c) => [c.id, c.name])), span: 2, hint: 'It lands on their next invoice, without VAT, so you charge VAT once.' },
         { k: 'notes', label: 'Notes', type: 'textarea', ph: 'Anything your accountant should know', span: 2 },
       ],
-      isComplete: (r) => !!(r.vendor || r.amount || r.receipt),
-      top: (r) => `<div class="receipt-preview" data-preview>${r.receipt ? '<small>Loading receipt…</small>' : `<div class="dropzone" data-zone tabindex="0" role="button"><div><div style="font-size:2rem">📸</div><b>Add the receipt</b><br><small>Photo or PDF</small></div></div><input type="file" accept="image/*,application/pdf" hidden data-file>`}</div>`,
+      isComplete: (r) => !!(r.vendor || r.amount || r.receipt || photo),
+      top: (r) => `${olafs ? `<div class="card hint in-drawer" data-suggested><span class="o-mark" aria-hidden="true">◆</span><div><h3>Olaf suggests</h3><p>He filled this in from the receipt. Check the amount, the VAT and the kind.</p></div><div class="na"><button type="button" class="btn btn-primary" data-confirm>Confirm</button><button type="button" class="btn" data-change>Change</button></div></div>` : ''}<div class="receipt-preview" data-preview>${r.receipt ? '<small>Loading receipt…</small>' : `<div class="dropzone" data-zone tabindex="0" role="button"><div><div style="font-size:2rem">📸</div><b>Add the receipt</b><br><small>Photo or PDF</small></div></div><input type="file" accept="image/*,application/pdf" hidden data-file>`}</div>`,
       bottom: (r) => `<p class="vat-note" data-vatnote>${vatLine(r)}</p>`,
       bind: async (box, r, save) => {
         box.addEventListener('input', () => { BW.readFields($('[data-form]', box), r); $('[data-vatnote]', box).textContent = vatLine(r); });
         box.addEventListener('click', () => setTimeout(() => { BW.readFields($('[data-form]', box), r); $('[data-vatnote]', box).textContent = vatLine(r); }));
+        const sug = $('[data-suggested]', box);
+        if (sug) {
+          ['vendor', 'amount', 'vatRate', 'category'].forEach((k) => { const el = $(`[name="${k}"], [data-name="${k}"]`, box), l = el && el.closest('.field'); if (l) l.classList.add('from-olaf'); });
+          $('[data-change]', sug).onclick = () => { const a = $('[name="amount"]', box); a.focus(); a.select(); };
+          $('[data-confirm]', sug).onclick = async () => {
+            try { await BW.store.put('busy-review', { id: 'answer-exp-' + r.id, kind: 'seen', collection: 'expenses', recordId: r.id, title: r.vendor || '', at: new Date().toISOString() }); await BW.biz.load(); } catch (err) { BW.error(err); return; }
+            $$('.from-olaf', box).forEach((l) => l.classList.remove('from-olaf')); sug.remove(); BW.toast('Confirmed.', '✓');
+          };
+        }
         const prev = $('[data-preview]', box);
-        if (r.receipt) {
-          const f = await BW.store.readFile(r.receipt).catch(() => null);
-          if (!f) { prev.innerHTML = `<small>📎 ${esc(r.receipt.split('/').pop())} (open your folder to see it)</small>`; return; }
+        const show = (f) => {
+          if (url) URL.revokeObjectURL(url);
           url = URL.createObjectURL(f);
           prev.innerHTML = f.type === 'application/pdf'
             ? `<a class="btn" href="${url}" target="_blank" rel="noopener">📄 Open the receipt</a>`
             : `<a href="${url}" target="_blank" rel="noopener"><img src="${url}" alt="Receipt"></a>`;
+        };
+        if (photo) { show(photo); return; }
+        if (r.receipt) {
+          const f = await BW.store.readFile(r.receipt).catch(() => null);
+          if (!f) { prev.innerHTML = `<small>📎 ${esc(r.receipt.split('/').pop())} (open your folder to see it)</small>`; return; }
+          show(f);
           return;
         }
         const zone = $('[data-zone]', box), input = $('[data-file]', box);
-        const take = async (file) => {
-          try { const p = await saveReceipt(file, r); if (p) { r.receipt = p; save(); BW.toast('Receipt filed', '🗂️'); } }
-          catch (err) { BW.error(err); }
-        };
+        const take = (file) => { photo = file; show(file); save(); };
         zone.onclick = () => input.click();
         input.onchange = () => input.files[0] && take(input.files[0]);
         zone.ondragover = (ev) => { ev.preventDefault(); zone.classList.add('over'); };

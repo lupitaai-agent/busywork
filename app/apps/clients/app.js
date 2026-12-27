@@ -48,6 +48,7 @@
           <button class="btn btn-primary btn-big" data-new><span class="emo">＋</span> Add a client</button>
         </div>
       </div>
+      ${BW.biz.hint({ id: 'clients', title: 'Olaf can import your client list', text: 'Pick where your clients are today. Olaf prepares the list, shows you what it found, and adds nothing until you say yes.', more: FROM.map(([l], i) => `<button type="button" class="btn" data-from="${i}">${esc(BW.t(l))}</button>`).join('') })}
       ${clients.length ? `
         <div class="toolbar"><label class="search"><input class="in" type="search" placeholder="Search by name, email or city…" value="${esc(query)}" data-search aria-label="Search clients"></label></div>
         <div class="cgrid rise">
@@ -62,6 +63,7 @@
         </div>`}`;
 
     $$('[data-new]', main).forEach((b) => b.onclick = () => openClient(null));
+    $$('[data-from]', main).forEach((b) => b.onclick = () => { const [, say] = FROM[Number(b.dataset.from)]; if (say) BW.biz.ask(BW.t(say)); else importFlow(); });
     $$('[data-import]', main).forEach((b) => b.onclick = importFlow);
     const ex = $('[data-export]', main); if (ex) ex.onclick = exportCsv;
     $$('[data-id]', main).forEach((b) => b.onclick = () => openClient(b.dataset.id));
@@ -69,6 +71,8 @@
     if (s) s.oninput = BW.debounce(() => { query = s.value; render(); const n = $('[data-search]', main); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }, 120);
   }
 
+  // Where a client list usually is. The spreadsheet has its own screen with a preview; the others are a question to Olaf.
+  const FROM = [['A spreadsheet or CSV file'], ['Past invoices', 'Read my past invoices in this folder and make a list of the clients in them. Show me the list first, and add nothing until I say yes.'], ['Email contacts', 'Help me bring in my clients from my email contacts. Tell me how to export them, then show me what you found before you add anything.']];
   function card(c) {
     const st = statsFor(c.id);
     return `<button class="card ccard" data-id="${c.id}">
@@ -78,76 +82,36 @@
         ${c.city ? `<span>📍 ${esc(c.city)}</span>` : ''}
         ${st.count ? `<span>🧾 ${st.count} invoice${st.count === 1 ? '' : 's'}</span>` : '<span>✨ New</span>'}
         ${st.open ? `<span>⏳ ${BW.money(st.open)} open</span>` : ''}
-      </div></button>`;
+      </div>${BW.biz.author('clients', c) ? `<span class="pills">${BW.biz.by('clients', c)}</span>` : ''}</button>`;
   }
 
-  // ---------- one client, in a drawer that saves as you type ----------
+  // ---------- one client, in a side panel ----------
   function openClient(id) {
-    const c = id ? Object.assign({}, clients.find((x) => x.id === id)) : {};
-    const box = document.createElement('div');
-    const d = BW.drawer({ title: id ? 'Client' : 'New client', body: box, onClose: () => { open = null; flush().then(render); } });
-    open = d;
-    let pending = false;
-
-    const draw = () => {
-      const st = c.id ? statsFor(c.id) : null;
-      box.innerHTML = `
-        <div class="client-hero"><div class="avatar" style="--av:${BW.colorFor(c.name)}">${esc(BW.initials(c.name || '+'))}</div>
-          <div><h2 data-title>${esc(c.name || 'Who are they?')}</h2><div class="save-state" data-state>${c.id ? 'All changes saved' : 'Saves by itself once it has a name'}</div></div></div>
-        ${c.id ? `<div class="row-flex" style="margin-bottom:6px">
-            <a class="btn btn-primary" href="../invoices/index.html#new/invoice/${c.id}">🧾 New invoice</a>
-            <a class="btn" href="../invoices/index.html#new/quote/${c.id}">💬 New quote</a></div>
-          <div class="totals-strip"><div><small>Paid you so far</small><b>${BW.money(st.paid)}</b></div><div><small>Still to come in</small><b>${BW.money(st.open)}</b></div></div>` : ''}
-        <form data-form>${BW.fieldsHtml(BW.clientFields, c)}</form>
-        ${st && st.all.length ? `<h3 class="section-title">🗂️ History</h3><div class="history">${st.all.map((i) => `
+    const c = (id && clients.find((x) => x.id === id)) || {}, st = c.id ? statsFor(c.id) : null;
+    open = BW.recordDrawer({
+      collection: 'clients', rec: c, fields: BW.clientFields, title: 'Client', newTitle: 'New client', needs: 'Fill in their name first.',
+      top: (r) => `
+        <div class="client-hero"><div class="avatar" style="--av:${BW.colorFor(r.name)}">${esc(BW.initials(r.name || '+'))}</div><div><h2 data-title>${esc(r.name || 'Who are they?')}</h2></div></div>
+        ${r.id && BW.biz.author('clients', r) ? `<p class="added-by"><span>Added by</span> ${BW.biz.by('clients', r)}</p>` : ''}
+        ${r.id ? `<div class="row-flex" style="margin-bottom:6px">
+            <a class="btn" href="../invoices/index.html#new/invoice/${r.id}">🧾 New invoice</a>
+            <a class="btn" href="../invoices/index.html#new/quote/${r.id}">💬 New quote</a></div>
+          <div class="totals-strip"><div><small>Paid you so far</small><b>${BW.money(st.paid)}</b></div><div><small>Still to come in</small><b>${BW.money(st.open)}</b></div></div>` : ''}`,
+      bottom: () => (st && st.all.length ? `<h3 class="section-title">🗂️ History</h3><div class="history">${st.all.map((i) => `
           <a href="../invoices/index.html#edit/${i.id}"><span>${i.kind === 'quote' ? '💬' : '🧾'}</span><span><b>${esc(i.number)}</b> <small>${BW.fmtDate(i.issueDate)}</small></span>
           <span class="chip ${i.status === 'paid' || i.status === 'accepted' ? 'chip-mint' : i.status === 'sent' ? 'chip-sun' : 'chip-grey'}">${statusWord(i)}</span>
-          <span class="amt">${BW.money(BW.invoiceTotals(i).total)}</span></a>`).join('')}</div>` : ''}
-        ${c.id ? '<div style="margin-top:28px"><button class="btn btn-ghost btn-danger" data-del>🗑️ Delete this client</button></div>' : ''}`;
-
-      const form = $('[data-form]', box);
-      const save = BW.debounce(async () => {
-        BW.readFields(form, c);
-        if (!c.name) { pending = false; return; }
-        try {
-          const isNew = !c.id;
-          await BW.store.put('clients', c);
-          pending = false;
-          await load();
-          $('[data-state]', box).textContent = 'All changes saved ✓';
-          if (isNew) { d.head.textContent = 'Client'; BW.toast(`${esc(c.name)} is in your book`, '🎉'); redrawKeepingFocus(); }
-        } catch (e) { BW.error(e); }
-      }, 500);
-      form.addEventListener('input', () => {
-        pending = true;
-        $('[data-state]', box).textContent = 'Saving…';
-        const name = $('[name="name"]', form).value;
-        $('[data-title]', box).textContent = name || 'Who are they?';
-        $('.avatar', box).textContent = BW.initials(name || '+');
-        $('.avatar', box).style.setProperty('--av', BW.colorFor(name));
-        save();
-      });
-      flush = async () => { if (pending) { BW.readFields(form, c); if (c.name) await BW.store.put('clients', c); pending = false; await load(); } };
-      const del = $('[data-del]', box);
-      if (del) del.onclick = async () => {
-        pending = false;
-        const copy = Object.assign({}, c);
-        d.close();
-        await BW.removeWithUndo('clients', copy, esc(c.name), async () => { await load(); render(); });
-      };
-      if (!c.id) $('[name="name"]', form).focus();
-    };
-    // The first save adds buttons above the form; put the cursor back where the user was typing.
-    const redrawKeepingFocus = () => {
-      const a = document.activeElement, name = a && box.contains(a) ? a.name : null;
-      let pos = null; try { pos = a.selectionStart; } catch (e) { /* email inputs have no caret API */ }
-      draw();
-      const el = name && $(`[name="${name}"]`, box);
-      if (el) { el.focus(); try { if (pos != null) el.setSelectionRange(pos, pos); } catch (e) { /* ignore */ } }
-    };
-    draw();
+          <span class="amt">${BW.money(BW.invoiceTotals(i).total)}</span></a>`).join('')}</div>` : ''),
+      bind: (box) => {
+        $('[name="name"]', box).addEventListener('input', (e) => {
+          const name = e.target.value, av = $('.avatar', box);
+          $('[data-title]', box).textContent = name || 'Who are they?';
+          av.textContent = BW.initials(name || '+'); av.style.setProperty('--av', BW.colorFor(name));
+        });
+      },
+      deleteLabel: 'Delete this client',
+      onClose: async () => { open = null; await load(); render(); },
+    });
   }
-  let flush = async () => {};
 
   function statusWord(i) {
     if (i.kind === 'quote') return { accepted: 'Accepted', declined: 'Declined', sent: 'Sent' }[i.status] || 'Draft';

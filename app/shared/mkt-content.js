@@ -22,7 +22,7 @@
       const posted30 = items.filter((x) => x.status === 'posted' && x.date >= BW.addDays(BW.today(), -30)).length;
       const card = (x) => `<div class="post" data-id="${esc(x.id)}">
           <div class="post-top"><button class="chip-btn ps-${esc(x.status || 'idea')}" data-st="${esc(x.id)}" title="Change status">${STATUS[x.status] || STATUS.idea}</button><small>${esc(BW.fmtDate(x.date, { weekday: 'short', day: 'numeric', month: 'short' }))} · ${esc(x.channel || 'Any channel')}${x.by === 'olaf' ? ' · by Olaf' : ''}</small></div>
-          <b>${esc(x.title || 'Untitled')}</b>${x.cep ? `<small class="faint">🚪 ${esc(x.cep)}</small>` : ''}
+          <b>${esc(x.title || 'Untitled')}</b>${BW.biz ? BW.biz.by('mktcontent', x) : ''}${x.cep ? `<small class="faint">🚪 ${esc(x.cep)}</small>` : ''}
           ${x.text ? `<p>${esc(x.text.length > 220 ? x.text.slice(0, 220) + '…' : x.text)}</p>` : ''}
           <div class="row-flex">${x.text ? `<button class="btn ${x.status === 'posted' ? 'btn-ghost' : ''}" data-post="${esc(x.id)}">📤 Post it</button><button class="btn btn-ghost" data-copy="${esc(x.id)}">📋 Copy</button>` : ''}${opts.write && !x.text ? `<button class="btn btn-ghost" data-write="${esc(x.id)}">🧭 Ask Olaf to write it</button>` : ''}<button class="btn btn-ghost" data-edit="${esc(x.id)}">✏️ Edit</button></div>
         </div>`;

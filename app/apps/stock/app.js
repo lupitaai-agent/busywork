@@ -19,6 +19,7 @@
   BW.shortcut('/', 'Search', () => { const s = $('[data-search]', main); if (s) s.focus(); });
   async function load() {
     [items, moves] = await Promise.all([BW.store.all('stock'), BW.store.all('stockmoves')]);
+    await BW.biz.load();
     items.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
   }
   const cats = () => [...new Set(items.map((i) => (i.category || '').trim()).filter(Boolean))].sort();
@@ -31,6 +32,7 @@
     const q = query.toLowerCase();
     const shown = items.filter((i) => (!onlyLow || isLow(i)) && (!cat || (i.category || '').trim() === cat) && (!q || [i.name, i.sku, i.location, i.category].join(' ').toLowerCase().includes(q)));
     const low = items.filter(isLow);
+    const decide = BW.biz.lowStock(items);
     const value = items.reduce((a, i) => a + BW.num(i.qty) * BW.num(i.cost), 0);
     const units = items.reduce((a, i) => a + BW.num(i.qty), 0);
     main.innerHTML = `
@@ -40,6 +42,7 @@
         <div class="row-flex">${canScan ? '<button class="btn" data-scan><span class="emo">📷</span> Scan a barcode</button>' : ''}${items.length ? '<button class="btn" data-export><span class="emo">⬇️</span> Export</button>' : ''}<button class="btn btn-primary btn-big" data-new><span class="emo">＋</span> Add a product</button></div>
       </div>
       ${items.length ? `
+      ${decide.length ? `<section class="card inbox" aria-labelledby="decide"><div class="inbox-h"><h2 id="decide">Waiting on you</h2><p>Nothing is ordered without your yes.</p></div>${decide.slice(0, 4).map(BW.biz.stockRow).join('')}</section>` : ''}
       <div class="stats rise">
         <div class="card stat" style="--tint:var(--sun)"><div class="k">📦 On the shelf</div><div class="v">${units.toLocaleString(BW.locale())}</div><div class="s">${items.length} product${items.length === 1 ? '' : 's'}</div></div>
         <div class="card stat" style="--tint:var(--mint)"><div class="k">💰 Stock worth</div><div class="v" data-count="${value}"></div><div class="s">At what you paid for it</div></div>
@@ -54,6 +57,7 @@
       : `<div class="card empty rise" style="margin-bottom:50px"><div class="big">📦</div><h2>An empty warehouse</h2><p>Add the things you sell or use. Set a minimum and we'll flag them when it's time to reorder.</p><button class="btn btn-primary btn-big" data-new>＋ Add my first product</button></div>`}`;
 
     $$('[data-new]', main).forEach((b) => b.onclick = () => edit(blank()));
+    BW.biz.bindChoices(main, { stock: items, after: async () => { await load(); render(); } });
     $$('[data-cat]', main).forEach((b) => b.onclick = () => { cat = b.dataset.cat; render(); });
     const sc = $('[data-scan]', main); if (sc) sc.onclick = scan;
     $$('[data-count]', main).forEach((el) => BW.countUp(el, Number(el.dataset.count), (v) => BW.money(v)));
@@ -139,6 +143,11 @@
         const hist = moves.filter((mv) => mv.itemId === r.id).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 12);
         return `${BW.num(r.price) && BW.num(r.cost) ? `<p class="muted" style="margin-top:10px">💡 You make ${BW.money(BW.num(r.price) - BW.num(r.cost))} on each one (${Math.round((1 - BW.num(r.cost) / BW.num(r.price)) * 100)}% margin).</p>` : ''}
           ${hist.length ? `<h3 class="section-title">🕒 History</h3><div class="moves">${hist.map((mv) => `<div><span>${BW.fmtDate(mv.date.slice(0, 10), { day: 'numeric', month: 'short' })}</span><span>${esc(mv.reason)}</span><b class="${mv.change < 0 ? 'neg' : 'pos'}">${mv.change > 0 ? '+' : ''}${mv.change}</b><span class="faint">→ ${mv.after}</span></div>`).join('')}</div>` : ''}`;
+      },
+      // The count was written down when it was saved: undoing the save takes that line out too.
+      onUndo: async (r) => {
+        const mine = (await BW.store.all('stockmoves')).filter((m) => m.itemId === r.id).sort((a, b) => b.date.localeCompare(a.date))[0];
+        if (mine && mine.reason === 'Counted' && BW.num(mine.change) === BW.num(r.qty) - startQty) await BW.store.remove('stockmoves', mine.id);
       },
       onClose: async (r) => {
         if (r && r.id && !r.deleted && BW.num(r.qty) !== startQty) { try { await logMove(r, BW.num(r.qty) - startQty, 'Counted'); } catch (e) { BW.error(e); } }

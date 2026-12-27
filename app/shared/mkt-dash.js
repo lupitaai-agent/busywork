@@ -103,7 +103,7 @@
           <label class="field"><span>Followers (main channel)</span><input class="in" inputmode="numeric" data-k="followers" value="${esc(cur.followers == null ? '' : cur.followers)}"></label>
           <label class="field"><span>Note</span><input class="in" data-k="note" value="${esc(cur.note || '')}" placeholder="e.g. lights campaign ran"></label>
         </div></div>`);
-      BW.modal({ title: '📊 This month\'s numbers', body: box, actions: [{ label: 'Save', kind: 'primary', onClick: async () => {
+      BW.modal({ title: '📊 This month\'s numbers', body: box, actions: [{ label: 'Cancel', kind: 'ghost' }, { label: 'Save', kind: 'primary', onClick: async () => {
         const rec = Object.assign({}, cur); $$('[data-k]', box).forEach((i) => { rec[i.dataset.k] = i.value.trim(); });
         if (!/^\d{4}-\d{2}$/.test(rec.month)) { BW.toast('Pick a month', '🤔'); return false; }
         const same = d.numbers.find((x) => x.month === rec.month); if (same) rec.id = same.id;

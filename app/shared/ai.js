@@ -39,6 +39,27 @@
     { supplier: 'local', id: 'glm-5.4:cloud', name: 'Steady, on your Ollama account', model: 'GLM 5.4', input: 0, output: 0, cacheRead: 0, web: null, fetch: null, fallbacks: false, tools: true, vision: false, maxOut: 16000, cloud: true },
   ];
 
+  /* Busy Business (December 2026). `id` stays the app's own handle, so saved choices and conversations keep working; `api` is
+     what goes to Anthropic, always the newest model of its line (ai.latest looks for a newer one once a day). The Ollama account
+     models are paid with credits there: prices per million tokens from ollama.com/pricing, 26 December 2026. Not yet run
+     through the test bench. The other suites keep the list above as it is. */
+  const BIZ = !!BW.biz, CLOUD = { 'glm-5.3-flash': [0.15, 0.5], 'deepseek-v4.1-flash': [0.3, 1.2], 'glm-5.4': [1.4, 4.4], 'kimi-k3': [3, 15], gemma4: [0.14, 0.4], 'gpt-oss:20b': [0.07, 0.3], 'nemotron-3.5-super': [0.19, 0.63] };
+  // A cloud model with no known price counts as the most expensive one, so the monthly limit never comes too late.
+  const cloudPrice = (id) => { const n = String(id).replace(/[:-]cloud$/, ''); return CLOUD[n] || CLOUD[n.split(':')[0]] || CLOUD['kimi-k3']; };
+  if (BIZ) {
+    const find = (id) => MODELS.find((m) => m.id === id);
+    Object.assign(find('claude-opus-5-5'), { api: 'claude-opus-5-6', model: 'Claude Opus 5.6', line: 'opus' });
+    Object.assign(find('claude-sonnet-5-5'), { api: 'claude-sonnet-5-6', model: 'Claude Sonnet 5.6', line: 'sonnet' });
+    Object.assign(find('claude-haiku-5-5'), { line: 'haiku' });
+    MODELS.filter((m) => m.cloud).forEach((m) => { const [i, o] = cloudPrice(m.id); Object.assign(m, { input: i, output: o, cacheRead: i, tools: null, name: m.id === 'kimi-k3:cloud' ? 'Biggest' : 'Steady' }); });
+    const cloud = (id, name, model) => { const [i, o] = cloudPrice(id); return { supplier: 'local', id: id + ':cloud', name, model, input: i, output: o, cacheRead: i, web: null, fetch: null, fallbacks: false, tools: null, vision: true, maxOut: 16000, cloud: true }; };
+    MODELS.splice(MODELS.findIndex((m) => m.cloud), 0, cloud('glm-5.3-flash', 'Lowest price', 'GLM 5.3 Flash'), cloud('deepseek-v4.1-flash', 'Quick', 'DeepSeek V4.1 Flash'));
+  }
+  const apiId = (m) => m.api || m.id;
+  // From the 5.5 models on (Fable: 5.1), Claude checks that a conversation was not changed since it thought. Busy takes old
+  // pictures out of long conversations, so it asks for the thinking that no longer fits to be left out instead of a refusal.
+  const BOUND = /^claude-(?:(?:fable|mythos)-5-[1-9]|(?:opus|sonnet|haiku)-5-[5-9]|[a-z]+-[6-9])(?:-|$)/;
+
   // Who answers. A model says which supplier it belongs to; each supplier has its own key.
   const SUPPLIERS = {
     anthropic: { id: 'anthropic', name: 'Claude', maker: 'Anthropic', keyName: 'bw.claudeKey', looks: /^sk-ant-/, hint: 'sk-ant-…', console: 'https://console.anthropic.com', usage: 'console.anthropic.com → Usage' },
@@ -57,13 +78,14 @@
      ([{ supplier, id, model }]) and marked as not tested. Prices of a Claude model we do not list are estimated from its
      family for the monthly limit; the bill itself is at the owner's Claude account. */
   const CUSTOM = 'bw.customModels';
-  const guessPrice = (id) => (/fable|mythos/.test(id) ? [10, 50] : /opus/.test(id) ? [5, 25] : /sonnet/.test(id) ? [3, 15] : /haiku/.test(id) ? [1, 5] : [5, 25]);
+  const guessPrice = (id) => (BIZ && /fable-5-2|mythos-5-2/.test(id) ? [8, 40] : BIZ && /opus-5-[5-9]/.test(id) ? [4, 20] : BIZ && /sonnet-5/.test(id) ? [2, 10] : BIZ && /haiku-5/.test(id) ? [0.5, 2.5] : /fable|mythos/.test(id) ? [10, 50] : /opus/.test(id) ? [5, 25] : /sonnet/.test(id) ? [3, 15] : /haiku/.test(id) ? [1, 5] : [5, 25]);
   function customModel(c) {
     if (c.supplier === 'anthropic') {
       const [i, o] = guessPrice(c.id);
       return { supplier: 'anthropic', id: c.id, name: 'Your choice', model: c.model || c.id, input: i, output: o, cacheRead: i / 10, web: 'web_search_20250305', fetch: null, fallbacks: false, tools: null, custom: true };
     }
-    return { supplier: 'local', id: c.id, name: 'Your choice', model: c.model || c.id, input: 0, output: 0, cacheRead: 0, web: null, fetch: null, fallbacks: false, tools: null, vision: false, maxOut: 16000, cloud: /[:-]cloud$/.test(c.id), custom: true };
+    const [ci, co] = BIZ && /[:-]cloud$/.test(c.id) ? cloudPrice(c.id) : [0, 0];
+    return { supplier: 'local', id: c.id, name: 'Your choice', model: c.model || c.id, input: ci, output: co, cacheRead: ci, web: null, fetch: null, fallbacks: false, tools: null, vision: false, maxOut: 16000, cloud: /[:-]cloud$/.test(c.id), custom: true };
   }
   const customList = () => { try { return JSON.parse(ls.get(CUSTOM) || '[]').filter((c) => c && c.id && SUPPLIERS[c.supplier]); } catch (e) { return []; } };
   customList().forEach((c) => { if (!MODELS.some((m) => m.id === c.id)) MODELS.push(customModel(c)); });
@@ -130,6 +152,21 @@
     }),
   };
 
+  // The newest models the account told us about last time; ours stays known, to go back to.
+  function useLatest(found) {
+    for (const m of MODELS.filter((x) => x.line)) {
+      const f = found[m.line];
+      if (m.ours) { m.api = m.ours; m.model = m.oursName; delete m.ours; delete m.oursName; }
+      if (f && f.id && f.id !== apiId(m)) Object.assign(m, { ours: apiId(m), oursName: m.model, api: f.id, model: f.model });
+    }
+  }
+  if (BIZ) try { useLatest(JSON.parse(ls.get('bw.claudeLatest') || '{}')); } catch (e) { /* ours it is */ }
+  function backToOurs(m) {
+    let kept = {}; try { kept = JSON.parse(ls.get('bw.claudeLatest') || '{}'); } catch (e) { /* start again */ }
+    kept.no = (kept.no || []).concat(apiId(m)); delete kept[m.line];
+    ls.set('bw.claudeLatest', JSON.stringify(kept)); useLatest(kept);
+  }
+
   const month = () => new Date().toISOString().slice(0, 7);
   const spend = () => { try { return JSON.parse(ls.get('bw.aiSpend') || '{}'); } catch (e) { return {}; } };
 
@@ -188,8 +225,27 @@
         const res = await fetch('https://api.anthropic.com/v1/models?limit=100', { headers: { 'x-api-key': key, 'anthropic-version': '2026-10-21', 'anthropic-dangerous-direct-browser-access': 'true' } });
         if (!res.ok) return null;
         const j = await res.json();
-        return (j.data || []).map((x) => ({ id: x.id, model: x.display_name || x.id }));
+        return (j.data || []).map((x) => Object.assign({ id: x.id, model: x.display_name || x.id }, BIZ ? { line: x.line || '', at: x.created_at || '' } : {}));
       } catch (e) { return null; }
+    },
+    /* Always the newest Claude (Busy Business): once a day, with a key, the account's own list says whether a line has a newer
+       model than the one we know. It is used from then on; if it does not take our request, once() goes back to ours. */
+    async latest(force) {
+      if (!BIZ) return false;
+      let kept = {}; try { kept = JSON.parse(ls.get('bw.claudeLatest') || '{}'); } catch (e) { /* start again */ }
+      const day = new Date().toISOString().slice(0, 10);
+      if (!force && kept.day === day) return false;
+      const list = await this.listClaude();
+      if (!list) return false;
+      const found = { day, no: kept.no || [] };
+      for (const m of MODELS.filter((x) => x.line)) {
+        const own = list.find((x) => x.id === (m.ours || apiId(m)));
+        const top = list.filter((x) => x.line === m.line && x.at && !found.no.includes(x.id)).sort((a, b) => b.at.localeCompare(a.at))[0];
+        if (own && top && top.id !== own.id && top.at > own.at) found[m.line] = { id: top.id, model: top.model };
+      }
+      ls.set('bw.claudeLatest', JSON.stringify(found));
+      useLatest(found);
+      return true;
     },
     /* A typed name against a list of models. Never a silent correction: { exact } is the same model (its id or its
        name, in any case, spaces or dashes); { near: [up to three] } asks "Did you mean …?"; { none } means a test call decides. */
@@ -291,7 +347,8 @@
 
     checkReady(m) {
       if (!this.ready(m)) throw new Error(supplierOf(m || this.model).keyless ? 'Set up Ollama first: ⚙️ AI settings → Ollama → Set up or check Ollama.' : `Add your ${supplierOf(m || this.model).name} API key first (⚙️ AI settings).`);
-      if (this.cap && this.spentThisMonth() >= this.cap) throw new Error(`You reached your monthly AI limit of $${this.cap}. Raise it in ⚙️ AI settings.`);
+      // A free model costs nothing: the limit never stops it (Busy Business).
+      if (this.cap && !(BIZ && !(m || this.model).input) && this.spentThisMonth() >= this.cap) throw new Error(`You reached your monthly AI limit of $${this.cap}. Raise it in ⚙️ AI settings.`);
     },
 
     /* One request, streamed. `tools` adds the caller's own tools (Olaf's file tools); `web` adds
@@ -302,7 +359,7 @@
       const sup = supplierOf(m);
       if (sup.id !== 'anthropic') return this.onceOther({ m, sup, system, messages, tools, onText, onStatus, signal, maxTokens });
       const body = {
-        model: m.id,
+        model: apiId(m),
         max_tokens: maxTokens,
         stream: true,
         system,
@@ -316,6 +373,10 @@
       let beta = null;
       // Server-side fallback: if a safety classifier declines, Anthropic re-runs it on a suitable model.
       if (m.fallbacks) { body.fallbacks = 'default'; beta = 'server-side-fallback-2026-07-01'; }
+      if (BIZ && BOUND.test(body.model)) {
+        body.thinking = { type: 'adaptive', block_binding: { prefix_mismatch_behavior: 'drop_block' } };
+        beta = [beta, 'thinking-binding-controls-2026-08-01'].filter(Boolean).join(',');
+      }
 
       let res;
       for (let attempt = 0; attempt < 3; attempt++) {
@@ -324,6 +385,12 @@
         const wait = Number(res.headers.get('retry-after')) * 1000 || 2000 * (attempt + 1);
         if (onStatus) onStatus('Claude is busy, trying again in a moment…');
         await new Promise((r) => setTimeout(r, Math.min(wait, 15000)));
+      }
+      if (!res.ok && m.ours && (res.status === 400 || res.status === 404)) {
+        const why = await explain(res, null, m);
+        if (/credit|balance/i.test(why)) throw new Error(why);
+        backToOurs(m);
+        return this.once({ m, system, messages, web, tools, onText, onStatus, signal, maxTokens, effort });
       }
       if (!res.ok) throw new Error(await explain(res, null, m));
       return readStream(res, { onText, onStatus });
@@ -492,6 +559,7 @@
      stays the default until it is changed. A way not set up yet opens its setup. onChange runs after a switch;
      more (optional) opens the full AI settings. */
   ai.switcher = function ({ who = 'your AI expert', onChange, more } = {}) {
+    if (BIZ) return ai.chooser({ who, onPick: onChange, more });
     const { esc } = BW;
     const order = PICKS.everyday.concat(PICKS.tougher).map((id) => MODELS.find((x) => x.id === id)).filter(Boolean).concat(MODELS);
     const firstOf = (pick) => (pick(BW.ai.model) && BW.ai.ready(BW.ai.model) ? BW.ai.model : order.find((x) => pick(x) && BW.ai.ready(x)) || null);
@@ -532,7 +600,7 @@
       const head = mine ? `<p class="faint" style="font-size:.85rem;margin:8px 0 0">${esc(BW.t('Your choice: {0}.').replace('{0}', cur.model))} <button type="button" class="link" data-other-remove>${esc(BW.t('Take it off the list'))}</button></p>` : '';
       if (!other.open) return `${head}<p style="margin:8px 0 0"><button type="button" class="link" data-other-open>＋ ${esc(BW.t('Another model'))}</button></p>`;
       const list = other.lists[who];
-      const ours = new Set(BW.ai.modelsOf(who).map((m) => m.id));
+      const ours = new Set(BW.ai.modelsOf(who).flatMap((m) => [m.id, apiId(m)]));
       const extra = (list || []).filter((x) => !ours.has(x.id)).slice(0, 16);
       return `${head}<div class="idea" style="margin-top:10px"><span class="e">🧭</span><div>
         <b>${esc(BW.t('Another model'))}</b> ${esc(BW.t(local ? 'Our suggestions come first: they are tested with the experts. You can also use any other model Ollama has on this computer or on your Ollama account.' : 'Our suggestions come first: they are tested with the experts. You can also use any other model your Claude account offers.'))}
@@ -554,7 +622,7 @@
         BW.toast(m.model, '🧭');
         draw();
       };
-      if (r.exact) return pick(BW.ai.MODELS.find((x) => x.id === r.exact.id) || BW.ai.addCustom(who, r.exact.id, r.exact.model));
+      if (r.exact) return pick(BW.ai.MODELS.find((x) => x.id === r.exact.id || x.api === r.exact.id) || BW.ai.addCustom(who, r.exact.id, r.exact.model));
       if (r.near) { other.note = `${esc(BW.t('Did you mean'))} ${r.near.map((x) => `<button type="button" class="btn btn-ghost" style="font-size:.85rem;padding:4px 10px" data-pick="${esc(x.id)}">${esc(x.model)}</button>`).join(' ')}`; return draw(); }
       if (!typed.trim()) return;
       other.note = esc(BW.t('Trying {0}…').replace('{0}', typed.trim())); draw();
@@ -577,14 +645,14 @@
       const models = BW.ai.modelsOf(who), local = who === 'local';
       box.innerHTML = `
         <div class="field"><span>Who answers</span></div>
-        <div class="model-cards" style="margin-bottom:14px">${Object.values(SUPPLIERS).filter((x) => !x.hidden).map((x) => `<button type="button" data-who="${x.id}" aria-pressed="${x.id === who}"><b>${esc(x.name)}</b><small>${esc(x.maker)}</small><small>${x.keyless ? 'Free, no key' : BW.ai.keyFor(x.id) ? '🔑 key saved' : 'no key yet'}</small></button>`).join('')}</div>
-        ${local ? `<div class="idea"><span class="e">🖥️</span><div><b>Runs on this computer, free.</b> Nothing you type leaves this computer, and there is no key and no bill. It needs the free Ollama app and a computer with 16 GB of memory or more; with your Ollama account, any computer will do. <button type="button" class="link" data-local>Set up or check Ollama</button></div></div>` : `<div class="idea"><span class="e">🔒</span><div>Your ${esc(sup.name)} key is stored <b>only on this computer</b>, never in your folder, and is sent only to ${esc(sup.maker)}. You pay ${esc(sup.maker)} directly for what you use. ${who === 'anthropic' ? 'New to this? <button type="button" class="link" data-guide>Follow the step-by-step guide</button>.' : `Make a key at <button type="button" class="link" data-console>${esc(sup.console.replace('https://', ''))}</button>.`}</div></div>
+        <div class="model-cards" style="margin-bottom:14px">${Object.values(SUPPLIERS).filter((x) => !x.hidden).map((x) => `<button type="button" data-who="${x.id}" aria-pressed="${x.id === who}"><b>${esc(x.name)}</b><small>${esc(x.maker)}</small><small>${x.keyless ? (BIZ ? 'Free here, or with credits' : 'Free, no key') : BW.ai.keyFor(x.id) ? '🔑 key saved' : 'no key yet'}</small></button>`).join('')}</div>
+        ${local ? `<div class="idea"><span class="e">🖥️</span><div><b>Runs on this computer, free.</b> Nothing you type leaves this computer, and there is no key and no bill. ${BIZ ? 'It needs the free Ollama app and a computer with 16 GB of memory or more. The cloud models use credits from your Ollama account, and what you type goes to Ollama’s servers.' : 'It needs the free Ollama app and a computer with 16 GB of memory or more; with your Ollama account, any computer will do.'} <button type="button" class="link" data-local>Set up or check Ollama</button></div></div>` : `<div class="idea"><span class="e">🔒</span><div>Your ${esc(sup.name)} key is stored <b>only on this computer</b>, never in your folder, and is sent only to ${esc(sup.maker)}. You pay ${esc(sup.maker)} directly for what you use. ${who === 'anthropic' ? 'New to this? <button type="button" class="link" data-guide>Follow the step-by-step guide</button>.' : `Make a key at <button type="button" class="link" data-console>${esc(sup.console.replace('https://', ''))}</button>.`}</div></div>
         <label class="field" style="margin:14px 0"><span>${esc(sup.name)} API key</span><input class="in" type="password" data-key value="${esc(BW.ai.keyFor(who))}" placeholder="${esc(sup.hint)}" autocomplete="off"></label>`}
         <div class="field"${local ? ' style="margin-top:14px"' : ''}><span>Model</span></div>
-        <div class="model-cards">${models.map((m) => `<button type="button" data-model="${m.id}" aria-pressed="${BW.ai.model.id === m.id}"><b>${m.name}</b><small>${m.model}</small><small>${local ? (m.cloud ? 'On your Ollama account · no download' : m.custom ? 'On this computer · free' : `Free · ${m.size} GB download · needs ${m.memory} GB of memory`) : m.custom ? 'Priced by Anthropic: see your Claude account' : `$${m.input} in · $${m.output} out per million tokens`}</small>${m.custom ? '<small class="faint">Not tested with the experts yet</small>' : m.tools === null ? '<small class="faint">Being tested with the experts</small>' : m.tools === false ? '<small class="faint">Guides you; does not work tools</small>' : ''}</button>`).join('')}</div>
+        <div class="model-cards">${models.map((m) => `<button type="button" data-model="${m.id}" aria-pressed="${BW.ai.model.id === m.id}"><b>${m.name}</b><small>${m.model}</small><small>${local ? (m.cloud ? (BIZ ? `$${m.input} in · $${m.output} out per million tokens, from your Ollama credits` : 'On your Ollama account · no download') : m.custom ? 'On this computer · free' : `Free · ${m.size} GB download · needs ${m.memory} GB of memory`) : m.custom ? 'Priced by Anthropic: see your Claude account' : `$${m.input} in · $${m.output} out per million tokens`}</small>${m.custom ? '<small class="faint">Not tested with the experts yet</small>' : m.tools === null ? '<small class="faint">Being tested with the experts</small>' : m.tools === false ? '<small class="faint">Guides you; does not work tools</small>' : ''}</button>`).join('')}</div>
         ${who === 'anthropic' || local ? otherHtml(local) : ''}
-        <p class="faint" style="font-size:.85rem;margin:8px 0 14px">${local ? 'Start with Nemotron 3.5 Bolt: free, quick and enough for most jobs. For tougher jobs, Qwen 3.6 35B (free, needs 32 GB of memory) or Kimi K3 on your Ollama account. Keep the Ollama app open while you work.' : who === 'anthropic' ? 'Start with Fast and cheap (Claude Haiku): enough for most jobs, often a fraction of a cent. For tougher jobs, Balanced (Claude Sonnet).' : 'These models have no web search of their own: in the Busy app, your expert reads the web in the browser window beside it.'}</p>
-        ${local ? '' : `<label class="field"><span>Monthly limit in US dollars (optional)</span><input class="in" inputmode="decimal" data-cap value="${BW.ai.cap || ''}" placeholder="e.g. 20"><em>Busy stops sending AI requests when you reach it.</em></label>
+        <p class="faint" style="font-size:.85rem;margin:8px 0 14px">${local && BIZ ? 'Start with Nemotron 3.5 Bolt: free, quick and enough for most jobs. For tougher jobs, Qwen 3.6 35B (free, needs 32 GB of memory) or a cloud model with credits. Keep the Ollama app open while you work.' : local ? 'Start with Nemotron 3.5 Bolt: free, quick and enough for most jobs. For tougher jobs, Qwen 3.6 35B (free, needs 32 GB of memory) or Kimi K3 on your Ollama account. Keep the Ollama app open while you work.' : who === 'anthropic' ? 'Start with Fast and cheap (Claude Haiku): enough for most jobs, often a fraction of a cent. For tougher jobs, Balanced (Claude Sonnet).' : 'These models have no web search of their own: in the Busy app, your expert reads the web in the browser window beside it.'}</p>
+        ${local && !BIZ ? '' : `<label class="field"><span>Monthly limit in US dollars (optional)</span><input class="in" inputmode="decimal" data-cap value="${BW.ai.cap || ''}" placeholder="e.g. 20"><em>Busy stops sending AI requests when you reach it.</em></label>
         <p style="margin-top:14px"><b>This month:</b> $${BW.ai.spentThisMonth().toFixed(2)}${log.length > 1 ? ` · ${log.slice(1).map(([m, v]) => `${m}: $${v.toFixed(2)}`).join(' · ')}` : ''}</p>
         <p class="faint" style="font-size:.82rem;margin-top:6px">Costs are estimates from the token counts the AI reports. Check ${esc(sup.usage)} for exact billing.</p>`}`;
       $$('[data-who]', box).forEach((b) => b.onclick = () => { keep(); who = b.dataset.who; other.note = ''; other.typed = ''; if (BW.ai.supplier.id !== who) BW.ai.model = BW.ai.startOf(who).id; draw(); if (other.open) loadList(); });
@@ -614,6 +682,45 @@
   ai.perChat = (m) => (30000 * m.input + 2000 * m.output) / 1e6;
   const usd = (v) => (v < 0.01 ? '<$0.01' : '$' + v.toFixed(2));
 
+  const perChatText = (m) => BW.t(m.input ? 'About {0} per conversation.' : 'Free').replace('{0}', usd(ai.perChat(m)));
+
+  /* Busy Business: every model in one list, in three groups, with what a conversation costs. A model that is not set up yet opens
+     its steps. current: the model in use there; note: the line on top; onPick(m) after a choice (default: the model for
+     everything new); extra: html under the list; more: opens the full settings. */
+  ai.chooser = async function ({ who = 'Olaf', current, note, onPick, extra = '', bind, more } = {}) {
+    const { esc } = BW, t = (s) => BW.t(s), forAll = !current;
+    const box = document.createElement('div');
+    const win = BW.modal({ title: `🔀 ${t('Change model')}`, body: box, wide: true });
+    const info = window.BW_HOST && window.BW_HOST.system ? await window.BW_HOST.system().catch(() => ({})) : {};
+    await Promise.all([ai.latest().catch(() => false)].concat(MODELS.filter((m) => m.supplier === 'local' && !m.cloud).map((m) => ai.checkLocal(m.id).catch(() => false))));
+    const fit = fitsHere(info.memoryGB);
+    const groups = [['Free, on this computer', 'Private: nothing leaves this computer. Works while this computer and the Ollama app are on.', MODELS.filter((m) => m.supplier === 'local' && !m.cloud)],
+      ['In the cloud, with Ollama credits', 'Works on any computer. Make sure your Ollama account has credits.', MODELS.filter((m) => m.cloud)],
+      ['Claude, with your own key', 'You pay Anthropic per use. Always the newest models.', MODELS.filter((m) => m.supplier === 'anthropic').sort((a, b) => a.input - b.input)]];
+    const cur = current || (ai.ready() ? ai.model : null);
+    const row = (m) => {
+      const ok = ai.ready(m), small = !ok && m.memory && info.memoryGB && m.memory > info.memoryGB;
+      const about = [m.input ? perChatText(m) : '', m.custom ? t('Not tested with the experts yet') : m.cloud ? t('Not tested with Olaf yet') : '', !ok && m.size ? (small ? t('Needs {0} GB of memory; this computer has {1}.').replace('{0}', m.memory).replace('{1}', info.memoryGB) : t('{0} GB download').replace('{0}', m.size)) : ''].filter(Boolean).join(' · ');
+      return `<button type="button" data-use="${esc(m.id)}" aria-pressed="${!!cur && m.id === cur.id}"${small ? ' disabled' : ''}><b translate="no">${esc(m.model)}</b><small>${esc(t(m.name))}${m === fit ? ` · ${esc(t('Fits this computer'))}` : ''}</small><small>${esc(about)}</small>${ok ? '' : small ? '' : `<small class="faint">${esc(t('Set it up →'))}</small>`}</button>`;
+    };
+    box.innerHTML = `<p class="faint">${esc(note || t('This model answers in Busy’s own chat. You can change it at any time.'))}</p>
+      ${groups.map(([h, p, l]) => `<div class="field" style="margin-top:16px"><span>${esc(t(h))}</span></div><p class="faint" style="margin:0 0 8px">${esc(t(p))}</p><div class="model-cards">${l.map(row).join('')}</div>`).join('')}
+      <p class="faint" style="margin-top:14px">${esc(t('Prices are estimates for a typical conversation.'))} ${esc(t('Claude Opus 5.6 needs Anthropic to keep conversations for 30 days.'))}</p>${extra}
+      ${more ? `<p style="margin-top:10px"><button type="button" class="link" data-more>⚙️ ${esc(t('All AI settings'))}</button></p>` : ''}`;
+    const use = (m) => { if (forAll) ai.model = m.id; BW.toast(esc(m.model), '🔀'); if (onPick) onPick(m); };
+    box.querySelectorAll('[data-use]').forEach((b) => { b.onclick = () => {
+      const m = MODELS.find((x) => x.id === b.dataset.use), was = ls.get('bw.claudeModel');
+      win.close();
+      if (!m) return null;
+      if (ai.ready(m)) return use(m);
+      // Setting one up makes it the model for everything; chosen for one conversation only, the default goes back.
+      const done = () => { if (!forAll) { if (was) ai.model = was; else ls.set('bw.claudeModel', ''); } else ai.model = m.id; if (onPick) onPick(m); };
+      return m.supplier === 'anthropic' ? ai.setup({ who, at: 'claude', onDone: done }) : ai.setupLocal({ who, cloud: !!m.cloud, model: m.id, onDone: done });
+    }; });
+    const mo = box.querySelector('[data-more]'); if (mo) mo.onclick = () => { win.close(); more(); };
+    if (bind) bind(box, win);
+  };
+
   // The setup guide: from "what is an API key?" to a tested connection, one step at a time. Used by
   // Olaf and Ivy the first time, and from AI settings. The same steps are on the website
   // (busy.com.ai/help/claude-key.html) for people who want to read them first.
@@ -639,7 +746,7 @@
       { t: `Connect ${esc(who)} to Claude`, b: `
         <p>${esc(who)} thinks with <b>Claude</b>, the AI made by Anthropic. You connect it with your own <b>API key</b>: a long password that lets this browser talk to Claude for you. It takes about five minutes, once.</p>
         <div class="idea" style="margin-top:14px"><span class="e">💡</span><div><b>Good to know</b><br>
-          • A Claude chat subscription (Pro or Max) does <b>not</b> include API use. The API is a separate, pay-as-you-go account.<br>
+          ${BIZ ? '• The API is a separate account from the Claude app. The Max, Ultra and Team plans include monthly API credits you can claim on claude.ai, under Settings, then Billing. Free and Pro do not.' : '• A Claude chat subscription (Pro or Max) does <b>not</b> include API use. The API is a separate, pay-as-you-go account.'}<br>
           • You pay Anthropic directly, only for what you use. A typical conversation costs about <b>${usd(ai.perChat(cheap))}</b> on Fast and cheap (Claude Haiku), enough for most jobs, or <b>${usd(ai.perChat(mid))}</b> on Balanced (Claude Sonnet) for tougher ones (an estimate).<br>
           • Your key stays <b>only on this computer</b> and is only ever sent to Anthropic. Busy never sees it.</div></div>
         <p style="margin-top:14px">You need: an email address and a payment card. Prefer to read it all first? <button type="button" class="link" data-web>The same guide on busy.com.ai</button>.</p>` },
@@ -667,11 +774,11 @@
         <p>Claude answered, so ${esc(who)} is ready. Your key is saved only on this computer.</p>
         <ul class="steps-list" style="margin-top:12px"><li>On another computer, paste the same key again (or make a second key).</li>
           <li>Change the model or your monthly limit any time in <b>⚙️ AI settings</b>.</li>
-          <li>See exactly what you spent at console.anthropic.com → Usage.</li></ul>` },
+          <li>See exactly what you spent at console.anthropic.com → Usage.</li></ul>${BIZ ? '<p style="margin-top:14px"><button type="button" class="btn" data-models>🔀 Choose a model</button></p>' : ''}` },
     ];
     const PASTE = steps.findIndex((s) => s.test), DONE = steps.length - 1;
     // A Claude key already there, or back from the Busy browser with a key: straight to pasting and testing it.
-    let i = at === 'paste' || ai.ready(ai.startOf('anthropic')) ? PASTE : 0, m;
+    let i = at === 'paste' || ai.ready(ai.startOf('anthropic')) ? PASTE : at === 'claude' ? 1 : 0, m;
     const draw = () => {
       const s = steps[i];
       box.innerHTML = `<div class="setup-dots" aria-hidden="true">${steps.map((_, n) => `<i class="${n <= i ? 'on' : ''}"></i>`).join('')}</div><h3 style="margin:10px 0 12px">${s.t}</h3>${s.b}`;
@@ -703,6 +810,7 @@
       }
       const w = $('[data-web]', box); if (w) w.onclick = () => open(BW.siteUrl + '/claude-key.html');
       const k = $('[data-key]', box); if (k) setTimeout(() => k.focus(), 30);
+      const pm = $('[data-models]', box); if (pm) pm.onclick = () => { m.close(); ai.chooser({ who, onPick: onDone }); };
       const via = $('[data-viaapp]', box); if (via) via.onclick = () => { m.close(); setTimeout(() => BW.connectExpert(), 50); };
       box.querySelectorAll('[data-pick]').forEach((b) => b.onclick = () => {
         const who2 = b.dataset.pick;
@@ -763,11 +871,11 @@
 
   // The Ollama guide: what it is, install it, download the model, test it. In the Mac and Windows app, Busy checks
   // Ollama and downloads the model itself (window.BW_HOST.ollama); elsewhere the person types one command.
-  ai.setupLocal = async function ({ who = 'your AI expert', onDone, cloud = false } = {}) {
+  ai.setupLocal = async function ({ who = 'your AI expert', onDone, cloud = false, model = '' } = {}) {
     const { $, esc } = BW;
     const host = window.BW_HOST && window.BW_HOST.ollama;
     const info = window.BW_HOST && window.BW_HOST.system ? await window.BW_HOST.system().catch(() => ({})) : {};
-    const mod = cloud ? MODELS.find((x) => x.cloud) : fitsHere(info.memoryGB) || MODELS.find((x) => x.first);
+    const mod = MODELS.find((x) => x.id === model) || (cloud ? MODELS.find((x) => x.cloud) : null) || fitsHere(info.memoryGB) || MODELS.find((x) => x.first);
     const gb = (n) => (n / 1e9).toFixed(1);
     const box = document.createElement('div');
     const steps = [
@@ -776,13 +884,13 @@
         <div class="idea" style="margin-top:14px"><span class="e">💡</span><div><b>Good to know</b><br>
           • No big download, and any computer will do.<br>
           • What ${esc(who)} reads and writes goes to Ollama's servers to be answered, like with Claude.<br>
-          • Ollama decides what an account includes: see ollama.com for its plans and limits.<br>
-          • The model is <b>${esc(mod.model)}</b>.</div></div>` } : { t: 'Run the AI on this computer', b: `
+          ${BIZ ? '• Cloud models use credits: make sure your Ollama account has some. You buy them, or a plan, at ollama.com.' : '• Ollama decides what an account includes: see ollama.com for its plans and limits.'}<br>
+          • The model is <b>${esc(mod.model)}</b>.${BIZ ? ` ${perChatText(mod)}` : ''}</div></div>` } : { t: 'Run the AI on this computer', b: `
         <p>With <b>Ollama</b>, a free app, the AI runs on your own computer instead of at an AI company.</p>
         <div class="idea" style="margin-top:14px"><span class="e">💡</span><div><b>Good to know</b><br>
           • <b>Free</b>: no account, no API key, no bill.<br>
           • <b>Private</b>: nothing you type or show ${esc(who)} leaves this computer.<br>
-          • ${info.memoryGB ? `This computer has <b>${info.memoryGB} GB of memory</b>, so Busy picked <b>${esc(mod.model)}</b>.` : `It needs a recent computer with <b>at least ${mod.memory} GB of memory</b>: a Mac with an Apple chip, or a Windows PC with a strong graphics card. To check on a Mac: Apple menu → About This Mac.`}<br>
+          • ${info.memoryGB ? `This computer has <b>${info.memoryGB} GB of memory</b>, ${model ? 'and you chose' : 'so Busy picked'} <b>${esc(mod.model)}</b>.` : `It needs a recent computer with <b>at least ${mod.memory} GB of memory</b>: a Mac with an Apple chip, or a Windows PC with a strong graphics card. To check on a Mac: Apple menu → About This Mac.`}<br>
           • The AI model is a <b>${mod.size} GB download</b>, once. Answers can be slower than with Claude, and for the hardest jobs Claude is still the best.</div></div>` },
       { t: '1 · Install Ollama', b: `
         <ol class="steps-list"><li>Open <b>ollama.com/download</b> (the button below opens it).</li>
@@ -801,7 +909,7 @@
         <p>${esc(mod.model)} answered${cloud ? ' on your Ollama account' : ' on this computer'}, so ${esc(who)} is ready${cloud ? '' : ': free and private'}.</p>
         <ul class="steps-list" style="margin-top:12px"><li>Keep the <b>Ollama app open</b> while you work. It starts with your computer, unless you turned that off.</li>
           <li>The first answer after a break takes a little longer, while the model loads.</li>
-          <li>To switch between this computer, Ollama and Claude, click the line under your expert’s name in the menu.</li></ul>` },
+          ${BIZ ? '<li>To use another model, press <b>Change model</b> in the chat.</li>' : '<li>To switch between this computer, Ollama and Claude, click the line under your expert’s name in the menu.</li>'}</ul>` },
     ];
     const CHECK = 2, DONE = steps.length - 1;
     let i = 0, m, pulling = false;

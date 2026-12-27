@@ -17,7 +17,7 @@
   });
   const blank = () => ({ cycle: 'month', category: 'software', nextDate: BW.addDays(BW.today(), 30), status: 'active', vatRate: BW.vatRates()[0] || 0 });
   BW.shortcut('n', 'Add a subscription', () => edit(blank()));
-  async function load() { subs = await BW.store.all('subscriptions'); }
+  async function load() { subs = await BW.store.all('subscriptions'); await BW.biz.load(); }
 
   const perMonth = (s) => { const a = BW.num(s.amount); return { week: a * 52 / 12, month: a, quarter: a / 3, year: a / 12 }[s.cycle || 'month'] || a; };
   // Renewal dates roll forward by themselves, so a yearly bill entered last spring shows next spring.
@@ -37,6 +37,7 @@
     const live = subs.filter((s) => s.status !== 'cancelled').sort((a, b) => next(a).localeCompare(next(b)));
     const off = subs.filter((s) => s.status === 'cancelled');
     const month = live.reduce((a, s) => a + perMonth(s), 0);
+    const decide = BW.biz.renewals(live);
     const soon = live.filter((s) => daysTo(next(s)) <= 30);
     main.innerHTML = `
       <div class="page-head">
@@ -45,6 +46,7 @@
         <div class="row-flex">${subs.length ? '<button class="btn" data-export><span class="emo">⬇️</span> Export</button>' : ''}<button class="btn btn-primary btn-big" data-new><span class="emo">＋</span> Add a subscription</button></div>
       </div>
       ${subs.length ? `
+      ${decide.length ? `<section class="card inbox" aria-labelledby="decide"><div class="inbox-h"><h2 id="decide">Waiting on you</h2><p>Nothing is cancelled without your yes.</p></div>${decide.map(BW.biz.renewalRow).join('')}</section>` : ''}
       <div class="stats rise">
         <div class="card stat" style="--tint:var(--grape)"><div class="k">📆 Per month</div><div class="v" data-count="${month}"></div><div class="s">${live.length} active</div></div>
         <div class="card stat" style="--tint:var(--pink)"><div class="k">🗓️ Per year</div><div class="v" data-count="${month * 12}"></div><div class="s">Before VAT you can claim back</div></div>
@@ -57,6 +59,7 @@
       : `<div class="card empty rise" style="margin-bottom:50px"><div class="big">🔁</div><h2>No subscriptions yet</h2><p>Add your software, phone plan, insurance and anything else that keeps charging you. We'll show the real monthly total.</p><button class="btn btn-primary btn-big" data-new>＋ Add the first one</button></div>`}`;
     $$('[data-count]', main).forEach((el) => BW.countUp(el, Number(el.dataset.count), (v) => BW.money(v)));
     $$('[data-new]', main).forEach((b) => b.onclick = () => edit(blank()));
+    BW.biz.bindChoices(main, { subs, after: async () => { await load(); render(); } });
     $$('[data-id]', main).forEach((b) => b.onclick = () => edit(subs.find((s) => s.id === b.dataset.id)));
     const ex = $('[data-export]', main);
     if (ex) ex.onclick = () => BW.exportCsv('subscriptions.csv', ['Name', 'Amount', 'Billed', 'Per month', 'Next renewal', 'Category', 'Status', 'Manage at'],

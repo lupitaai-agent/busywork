@@ -150,7 +150,7 @@
     MODES: [['guide', '👉 Show me where'], ['do', '🤝 Do it with me'], ['no', '⏸️ Not now']],
     // The models a browser job can be handed to (owner, 6 December 2026): Claude Haiku (cheap, enough for most jobs), then for
     // tougher ones Qwen 3.6 35B on this computer (free), Claude Sonnet and Kimi K3 (paid).
-    BIGGER: ['claude-haiku-5-5', 'qwen3.6:35b', 'claude-sonnet-5-5', 'kimi-k3:cloud'],
+    BIGGER: ['claude-haiku-5-5', 'qwen3.6:35b', 'claude-sonnet-5-5', 'glm-5.3-flash:cloud', 'kimi-k3:cloud'],
     // Ours first, then the bigger models the owner chose themselves (on their Claude or Ollama account): at most five, never the one at work.
     bigger(cur) {
       const ours = W.BIGGER.map((id) => BW.ai.MODELS.find((x) => x.id === id)).filter(Boolean);
@@ -170,6 +170,12 @@
        and the AI settings. The choice is for this conversation (from the expert's next step); new ones start on the default.
        onChange(m) runs after a choice, so the screen can say so and the conversation is saved. */
     async changeModel({ s, who = 'your expert', onChange } = {}) {
+      // Busy Business has one list of every model, with prices (shared/ai.js).
+      if (BW.biz && BW.ai.chooser) return BW.ai.chooser({ who, current: W.modelOf(s), note: BW.t('Your choice counts for this conversation, from the next step.'),
+        extra: BW.expertHandoff && BW.expertHandoff.remembered() ? `<p style="margin-top:10px"><button type="button" class="link" data-askagain>🔁 ${esc(BW.t('Ask me again who does heavier jobs'))}</button></p>` : '',
+        bind: (box) => { const a = box.querySelector('[data-askagain]'); if (a) a.onclick = () => { BW.expertHandoff.askAgain(); a.parentNode.remove(); BW.toast(BW.t('Busy asks you again'), '🔁'); }; },
+        more: () => BW.ai.settings({ onSave: () => W.changeModel({ s, who, onChange }) }),
+        onPick: (m) => { if (s) { s.model = m.id; delete s.handBack; } else BW.ai.model = m.id; if (onChange) onChange(m); } });
       const ai = BW.ai, P = ai.PICKS || { everyday: [], tougher: [] };
       const find = (id) => ai.MODELS.find((x) => x.id === id);
       // A model Ollama already has counts as set up: checked before the cards are drawn.

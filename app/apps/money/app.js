@@ -72,10 +72,26 @@
     });
   }
 
+  // The period in three plain sentences: only what is in the books, no guesses.
+  const HEAD = { month: 'Your month in three lines', quarter: 'Your quarter in three lines', year: 'Your year in three lines', last: 'Last year in three lines' };
+  function threeLines(f) {
+    const m = (n) => BW.money(n), say = (s, ...v) => esc(v.reduce((a, x, i) => a.replace(`{${i}}`, x), BW.t(s)));
+    const openSum = f.open.reduce((a, i) => a + BW.balanceOf(i), 0), lateSum = f.late.reduce((a, i) => a + BW.balanceOf(i), 0);
+    const big = {}; f.spent.forEach((e) => { const k = (e.vendor || '').trim(); if (k) big[k] = (big[k] || 0) + expNet(e); });
+    const most = Object.entries(big).sort((a, b) => b[1] - a[1])[0];
+    const lines = [
+      f.profit >= 0 ? say('You earned {0} and spent {1}. That leaves {2} before tax.', m(f.earned), m(f.costs), m(f.profit)) : say('You earned {0} and spent {1}. That is {2} more out than in.', m(f.earned), m(f.costs), m(-f.profit)),
+      !f.open.length ? say('Every invoice you sent is paid.') : f.late.length ? say('{0} is still to come in, and {1} of it is late.', m(openSum), m(lateSum)) : say('{0} is still to come in, and nothing is late.', m(openSum)),
+      most && f.costs > 0 ? say('Your biggest cost was {0}: {1}.', most[0], m(most[1])) : say('Keep {0} aside for tax and VAT.', m(f.vatDue + f.taxPot)),
+    ];
+    const ask = BW.t('Look at my numbers in Money for this period. What stands out, and what should I do about it?');
+    return `<section class="card three" aria-labelledby="three"><h2 id="three">${esc(BW.t(HEAD[period] || HEAD.month))}</h2><ol>${lines.map((l) => `<li>${l}</li>`).join('')}</ol>${BW.biz.canAsk() ? `<button type="button" class="btn" data-hint-ask="${esc(ask)}">Ask Olaf about this</button>` : ''}</section>`;
+  }
+
   // ---------- page ----------
   function render() {
     const f = figures();
-    const fixed = subs.filter((s) => !s.cancelled).reduce((a, s) => a + perMonth(s), 0);
+    const fixed = subs.filter((s) => !s.cancelled && s.status !== 'cancelled').reduce((a, s) => a + perMonth(s), 0);
     const byClient = {};
     const r = range();
     for (const i of f.paid) {
@@ -97,6 +113,7 @@
       ${empty ? `<div class="card empty rise" style="margin-bottom:50px"><div class="big">📈</div><h2>Nothing to count yet</h2>
           <p>Once you send invoices and log a few expenses, this page tells you what you earned, what you spent and what to keep aside for the taxman.</p>
           <div class="row-flex" style="justify-content:center"><a class="btn btn-primary btn-big" href="../invoices/index.html#new/invoice">🧾 Make an invoice</a><a class="btn btn-big" href="../expenses/index.html">📸 Add an expense</a></div></div>` : `
+      ${threeLines(f)}
       <div class="stats rise">
         <div class="card stat" style="--tint:var(--mint)"><div class="k">💚 Earned</div><div class="v" data-count="${f.earned}"></div><div class="s">${f.paid.length} paid invoice${f.paid.length === 1 ? '' : 's'}</div></div>
         <div class="card stat" style="--tint:var(--tomato)"><div class="k">💸 Spent</div><div class="v" data-count="${f.costs}"></div><div class="s">${f.spent.length} expense${f.spent.length === 1 ? '' : 's'}</div></div>

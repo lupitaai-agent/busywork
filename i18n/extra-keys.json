@@ -224,5 +224,19 @@
 "Interview",
 "Offer",
 "practised {0}×",
-"due {0}"
+"due {0}",
+"A friendly reminder takes a minute",
+"Quick help:",
+"A file changed in two places. Busy kept both versions.",
+"Do it here",
+"You see the answer straight away in Busy.",
+"free, on this computer",
+"with credits",
+"A short job: your quick help can do it now.",
+"A bigger job: your assistant is the better choice.",
+"Busy copies the job. Paste it into your chat with Grok Bot.",
+"Claude opens with the job typed in.",
+"About 20 minutes · 4 steps",
+"Connect Grok Bot, the Claude app or quick help in Busy",
+"A document you attached was not passed on: Grok Bot can only open documents in your Busy folder."
 ]

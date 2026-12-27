@@ -3,7 +3,8 @@
   'use strict';
   const { $, $$, esc } = BW;
   const main = $('#main');
-  let docs = [], clients = [], custom = [], cur = null, dirty = false;
+  // draft: a new document, on screen only until it is saved. typed: the owner changed something in it.
+  let docs = [], clients = [], custom = [], cur = null, dirty = false, draft = null, typed = false;
 
   const TEMPLATES = [
     { id: 'letter', emoji: '📨', name: 'Letter', about: 'A clean business letter on your letterhead.', title: 'Letter to {{client.name}}',
@@ -30,13 +31,26 @@
     onReady: async () => { await load(); route(); },
     onChange: async () => { await load(); if (!cur) showHome(); },
   });
-  addEventListener('hashchange', async () => { await flush(); route(); });
+  addEventListener('hashchange', async () => {
+    // Leaving a new document that was typed in: ask first.
+    if (cur && !cur.id && typed && location.hash !== '#new') {
+      const to = location.hash;
+      history.replaceState(null, '', '#new');
+      const say = await BW.biz.leave('document', true);
+      if (say === 'keep' || (say === 'save' && !(await saveNew(true)))) return;
+      typed = false; draft = null;
+      if (location.hash === to) route(); else { cur = null; if (to) location.hash = to; else { history.replaceState(null, '', location.pathname); route(); } }
+      return;
+    }
+    await flush(); route();
+  });
+  BW.biz.guard(() => !!cur && !cur.id && typed);
 
-  async function load() { [docs, clients, custom] = await Promise.all(['documents', 'clients', 'doctemplates'].map((n) => BW.store.all(n))); }
+  async function load() { [docs, clients, custom] = await Promise.all(['documents', 'clients', 'doctemplates'].map((n) => BW.store.all(n))); await BW.biz.load(); }
   function route() {
     const [a, b] = location.hash.slice(1).split('/');
     const d = a === 'edit' && docs.find((x) => x.id === b);
-    if (d) { cur = JSON.parse(JSON.stringify(d)); drawEditor(); } else { cur = null; showHome(); }
+    if (a === 'new' && draft) { cur = draft; drawEditor(); } else if (d) { draft = null; cur = JSON.parse(JSON.stringify(d)); drawEditor(); } else { draft = null; cur = null; showHome(); }
   }
 
   // {{client.name}}, {{me.business}}, {{today}} … become real details. Unknown ones are left visible.
@@ -55,20 +69,19 @@
     const recent = docs.slice().sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
     main.innerHTML = `
       <div class="page-head"><div><h1><span class="title-emo">📝</span> Document Maker</h1><p class="lead">Pick a template. We fill in the names and addresses, you add the good bits.</p></div></div>
+      ${BW.biz.hint({ id: 'docs', title: 'Olaf can write the first draft', text: 'Tell him who it is for and what it should say. It lands here as a draft, and you send it.', ask: 'Write a letter for me. Ask me who it is for and what it should say, then save it as a draft in the Document Maker.' })}
       <h2 style="margin-bottom:14px">Start something new</h2>
       <div class="tpl-grid rise">${all.map((t) => `<button class="card tpl" data-t="${t.id}"><span class="e">${esc(t.emoji)}</span><b>${esc(t.name)}</b><small>${esc(t.about)}</small></button>`).join('')}</div>
       ${recent.length ? `<h2 style="margin-bottom:14px">Your documents</h2><div class="list rise" style="padding-bottom:40px">${recent.map((d) => `
         <div class="row" data-id="${d.id}" tabindex="0"><span style="font-size:1.4rem">${esc((all.find((t) => t.id === d.templateId) || { emoji: '📄' }).emoji)}</span>
-          <span class="main"><b>${esc(d.title || 'Untitled')}</b><small>${d.clientId ? esc((clients.find((c) => c.id === d.clientId) || {}).name || '') + ' · ' : ''}Edited ${BW.fmtDate((d.updatedAt || '').slice(0, 10))}</small></span></div>`).join('')}</div>` : ''}`;
+          <span class="main"><b>${esc(d.title || 'Untitled')} ${BW.biz.mark(BW.biz.author('documents', d))}</b><small>${d.clientId ? esc((clients.find((c) => c.id === d.clientId) || {}).name || '') + ' · ' : ''}Edited ${BW.fmtDate((d.updatedAt || '').slice(0, 10))}</small></span></div>`).join('')}</div>` : ''}`;
     $$('[data-t]', main).forEach((b) => b.onclick = () => start(all.find((t) => t.id === b.dataset.t)));
     $$('.row[data-id]', main).forEach((r) => { r.onclick = () => { location.hash = '#edit/' + r.dataset.id; }; r.onkeydown = (e) => { if (e.key === 'Enter') r.click(); }; });
   }
 
   function start(t) {
-    const make = async (client) => {
-      const d = { templateId: t.id, clientId: client ? client.id : '', title: fill(t.title || t.name, client).trim(), body: fill(t.body || '', client), legal: !!t.legal };
-      try { await BW.store.put('documents', d); } catch (e) { return BW.error(e); }
-      docs.push(d); location.hash = '#edit/' + d.id;
+    const make = (client) => {
+      openDraft({ templateId: t.id, clientId: client ? client.id : '', title: fill(t.title || t.name, client).trim(), body: fill(t.body || '', client), legal: !!t.legal });
     };
     if (t.id === 'blank' || !clients.length) return make(null);
     const m = BW.modal({
@@ -79,9 +92,26 @@
     $$('[data-c]', m.el).forEach((r) => r.onclick = () => { m.close(); make(clients.find((c) => c.id === r.dataset.c)); });
   }
 
+  function openDraft(d, changed) {
+    draft = d; typed = !!changed;
+    if (location.hash === '#new') route(); else location.hash = '#new';
+  }
+  async function saveNew(quiet) {
+    try { await BW.store.put('documents', cur); } catch (e) { BW.error(e); return false; }
+    const d = cur;
+    typed = false; draft = null; docs.push(d);
+    if (!quiet) { history.replaceState(null, '', '#edit/' + d.id); drawEditor(); }
+    BW.toast('Document saved', '✓', { label: 'Undo', run: async () => {
+      try { await BW.store.remove('documents', d.id); } catch (e) { BW.error(e); return; }
+      await load();
+      if (cur && cur.id === d.id) { const back = JSON.parse(JSON.stringify(cur)); delete back.id; history.replaceState(null, '', '#new'); dirty = false; openDraft(back, true); } else if (!cur) showHome();
+    } });
+    return true;
+  }
+
   // ---------- editor ----------
   function drawEditor() {
-    const s = BW.settings;
+    const s = BW.settings, isNew = !cur.id;
     main.innerHTML = `
       <div class="doc-editor">
         <div><a class="btn btn-ghost" href="#" style="margin:0 0 12px -10px">← All documents</a>
@@ -91,21 +121,31 @@
             <textarea data-body aria-label="Document text" placeholder="Start typing…">${esc(cur.body)}</textarea>
           </div></div>
         <aside class="side">
-          <div class="card" style="padding:16px"><div class="save-state" data-saved>All changes saved</div></div>
+          <div class="card" style="padding:16px"><div class="pills">${isNew ? BW.biz.status('draft') : BW.biz.by('documents', cur)}<span class="save-state ${isNew ? 'open' : ''}" data-saved role="status">${isNew ? 'Not saved yet' : 'All changes saved'}</span></div>
+            ${isNew ? '<div class="new-save"><button class="btn btn-ghost" data-cancel>Cancel</button><button class="btn btn-primary" data-savenew>Save document</button></div>' : ''}</div>
           ${cur.legal ? '<div class="warn">⚖️ <b>Not legal advice.</b> This template covers the basics. For anything big, have a lawyer look at it.</div>' : ''}
-          <button class="btn btn-primary btn-big btn-block" data-pdf>📄 Save as PDF</button>
+          <button class="btn ${isNew ? '' : 'btn-primary'} btn-big btn-block" data-pdf>📄 Save as PDF</button>
           <div class="insert-wrap"><button class="btn btn-block" data-insert>🔤 Insert a detail</button><div class="insert-menu card" data-menu hidden></div></div>
           <button class="btn btn-block" data-copy>📋 Copy the text</button>
           <button class="btn btn-block" data-tpl>⭐ Save as my template</button>
-          <div class="row-flex" style="justify-content:center"><button class="btn btn-ghost" data-dup>📑 Duplicate</button><button class="btn btn-ghost btn-danger" data-del>🗑️ Delete</button></div>
+          ${isNew ? '' : '<details class="more-actions" style="margin-top:0"><summary>More actions</summary><div class="row-flex"><button class="btn btn-ghost" data-dup>📑 Duplicate</button><button class="btn btn-ghost btn-danger" data-del>🗑️ Delete</button></div></details>'}
+          ${BW.biz.canAsk() && cur.id ? `<button class="btn btn-block" data-ask-doc>Ask Olaf</button>` : ''}
           <div class="card tips"><b>Little tricks</b><br><code># Title</code> makes a heading<br><code>- item</code> makes a bullet point<br>The PDF gets your logo and colour.</div>
         </aside>
       </div>`;
     const save = BW.debounce(flush, 600);
-    const touch = () => { dirty = true; $('[data-saved]', main).textContent = 'Saving…'; save(); };
+    const touch = () => {
+      if (!cur.id) { typed = true; return; }
+      dirty = true; $('[data-saved]', main).textContent = 'Saving…'; save();
+    };
+    if (isNew) {
+      $('[data-savenew]', main).onclick = () => saveNew();
+      $('[data-cancel]', main).onclick = () => { typed = false; draft = null; cur = null; location.hash = ''; };
+    }
     $('[data-title]', main).oninput = (e) => { cur.title = e.target.value; touch(); };
     $('[data-body]', main).oninput = (e) => { cur.body = e.target.value; touch(); };
     $('[data-pdf]', main).onclick = savePdf;
+    const ad = $('[data-ask-doc]', main); if (ad) ad.onclick = () => BW.biz.askThing(cur.title);
     // Insert any business or client detail at the cursor, like PandaDoc's variables, but filled in straight away.
     const menu = $('[data-menu]', main), body = $('[data-body]', main);
     let caret = 0;
@@ -132,11 +172,11 @@
       try { await BW.store.put('doctemplates', { name: cur.title || 'My template', title: cur.title, body: cur.body }); } catch (e) { return BW.error(e); }
       BW.toast('Saved to your templates', '⭐');
     };
+    if (isNew) return;
     $('[data-dup]', main).onclick = async () => {
       await flush();
-      const d = { templateId: cur.templateId, clientId: cur.clientId, title: cur.title + ' (copy)', body: cur.body, legal: cur.legal };
-      try { await BW.store.put('documents', d); } catch (e) { return BW.error(e); }
-      docs.push(d); location.hash = '#edit/' + d.id; BW.toast('Copied', '📑');
+      openDraft({ templateId: cur.templateId, clientId: cur.clientId, title: cur.title + ' (copy)', body: cur.body, legal: cur.legal }, true);
+      BW.toast('A copy, not saved yet', '📑');
     };
     $('[data-del]', main).onclick = async () => {
       dirty = false;
@@ -147,9 +187,9 @@
   }
 
   async function flush() {
-    if (!cur || !dirty) return;
+    if (!cur || !cur.id || !dirty) return;
     dirty = false;
-    try { await BW.store.put('documents', cur); const el = $('[data-saved]', main); if (el) el.textContent = 'All changes saved ✓'; }
+    try { await BW.store.put('documents', cur); await BW.biz.touched('documents', cur); const el = $('[data-saved]', main); if (el) el.innerHTML = `<span>Saved</span> · ${BW.biz.clock()}`; }
     catch (e) { dirty = true; BW.error(e); }
   }
 

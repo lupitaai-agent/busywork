@@ -3,8 +3,9 @@
   'use strict';
   const { $, $$, esc } = BW;
   const main = $('#main');
-  let invoices = [], clients = [], catalog = [], tab = 'all', query = '';
-  let cur = null, isNew = false, dirty = false;
+  let invoices = [], clients = [], catalog = [], hours = [], tab = 'all', query = '';
+  // typed: the owner changed something in a new invoice that is not saved yet.
+  let cur = null, isNew = false, dirty = false, typed = false;
 
   BW.boot({
     app: 'invoices',
@@ -22,10 +23,21 @@
   window.addEventListener('beforeunload', () => { if (dirty) flush(); });
 
   async function load() {
-    [invoices, clients, catalog] = await Promise.all([BW.store.all('invoices'), BW.store.all('clients'), BW.store.all('catalog')]);
+    [invoices, clients, catalog, hours] = await Promise.all([BW.store.all('invoices'), BW.store.all('clients'), BW.store.all('catalog'), BW.store.all('time')]);
+    await BW.biz.load();
   }
 
+  BW.biz.guard(() => !!cur && isNew && typed);
+
   async function route() {
+    if (cur && isNew && typed) {
+      const to = location.hash;
+      history.replaceState(null, '', '#new/' + cur.kind);
+      const say = await BW.biz.leave(cur.kind === 'quote' ? 'quote' : 'invoice', true);
+      if (say === 'keep' || (say === 'save' && !(await saveNew()))) return;
+      typed = false; isNew = false; cur = null;
+      history.replaceState(null, '', to || location.pathname);
+    }
     await flush();
     const [a, b, c] = location.hash.slice(1).split('/');
     if (a === 'new') return startNew(b === 'quote' ? 'quote' : 'invoice', c);
@@ -141,7 +153,7 @@
     const extra = [i.repeat && i.repeat.on ? `🔁 next ${BW.fmtDate(i.repeat.next, { day: 'numeric', month: 'short' })}` : '', i.reminders && i.reminders.length ? `⏰ reminded ${i.reminders.length}×` : '', st === 'part' || (st === 'overdue' && i.payments && i.payments.length) ? `${BW.money(BW.balanceOf(i), i.currency)} still open` : ''].filter(Boolean).join(' · ');
     return `<div class="row" data-id="${i.id}" tabindex="0">
       ${chip(i)}<span class="num">${esc(i.number)}</span>
-      <span class="main"><b>${i.kind === 'quote' ? '💬 ' : ''}${esc(i.client ? i.client.name : 'No client yet')}</b><small>${BW.fmtDate(i.issueDate)} · ${when}${extra ? ' · ' + extra : ''}</small></span>
+      <span class="main"><b>${i.kind === 'quote' ? '💬 ' : ''}${esc(i.client ? i.client.name : 'No client yet')} ${BW.biz.mark(BW.biz.author('invoices', i))}</b><small>${BW.fmtDate(i.issueDate)} · ${when}${extra ? ' · ' + extra : ''}</small></span>
       ${['sent', 'overdue', 'part'].includes(st) ? `<button class="btn btn-mint quick" data-quickpaid="${i.id}" title="Mark as paid">💸 Paid</button>` : ''}
       <span class="amt">${BW.money(total(i), i.currency)}</span></div>`;
   }
@@ -169,33 +181,52 @@
   }
 
   function edit(inv, fresh) {
-    cur = inv; isNew = fresh; dirty = fresh && !!inv.clientId;
+    cur = inv; isNew = fresh; dirty = false; typed = false;
     // Drafts follow the Client Book; once sent, an invoice keeps the address it was sent to.
     if (!fresh && inv.status === 'draft' && inv.clientId) {
       const c = clients.find((x) => x.id === inv.clientId);
       if (c) setClient(inv, c);
     }
     drawEditor();
-    if (dirty) flush();
   }
 
   const hasContent = (i) => !!i.clientId || (i.items || []).some((it) => it.desc || BW.num(it.price));
   const saveSoon = BW.debounce(() => flush(), 600);
-  function changed() { dirty = true; setSaved('Saving…'); saveSoon(); refreshChecks(); }
-  async function flush() {
-    if (!cur || !dirty) return;
-    if (isNew && !hasContent(cur)) return;
+  function changed() {
+    refreshChecks();
+    if (isNew) { typed = true; return; }
+    dirty = true; setSaved('Saving…'); saveSoon();
+  }
+  // An invoice that exists saves by itself; a new one only when asked (Save, or an action such as the PDF or the email).
+  async function flush(asked) {
+    if (!cur || !dirty || (isNew && !asked)) return;
     dirty = false;
     try {
       await BW.store.put('invoices', cur);
+      if (!isNew && !asked) await BW.biz.touched('invoices', cur);
       const copy = JSON.parse(JSON.stringify(cur));
       const at = invoices.findIndex((x) => x.id === cur.id);
       if (at >= 0) invoices[at] = copy; else invoices.push(copy);
-      if (isNew) { isNew = false; history.replaceState(null, '', '#edit/' + cur.id); }
-      setSaved(BW.store.kind === 'folder' ? `Saved to ${esc(BW.store.where)} ✓` : 'Saved ✓');
+      if (isNew) { isNew = false; typed = false; history.replaceState(null, '', '#edit/' + cur.id); const b = $('[data-newsave]', main); if (b) b.remove(); }
+      setSaved(`✓ <span>${cur.status === 'draft' ? 'Saved as draft' : 'Saved'}</span> · ${BW.biz.clock()}`);
     } catch (e) { dirty = true; BW.error(e); }
   }
-  const saveNow = async () => { dirty = true; await flush(); };
+  const saveNow = async () => { dirty = true; await flush(true); };
+  const KIND = () => ({ quote: 'Quote', credit: 'Credit note' }[cur.kind] || 'Invoice');
+  async function saveNew() {
+    if (!hasContent(cur)) { BW.toast('Pick who it is for, or add a line first.', '✏️'); return false; }
+    const kind = KIND();
+    await saveNow();
+    if (isNew) return false; // it did not save; the reason is on screen
+    const id = cur.id;
+    drawSide();
+    BW.toast(`${kind} saved`, '✓', { label: 'Undo', run: async () => {
+      try { await BW.store.remove('invoices', id); } catch (e) { BW.error(e); return; }
+      await load();
+      if (cur && cur.id === id) { const back = JSON.parse(JSON.stringify(cur)); delete back.id; edit(back, true); typed = true; history.replaceState(null, '', '#new/' + back.kind); } else if (!cur) showList();
+    } });
+    return true;
+  }
   function setSaved(t) { const el = $('[data-saved]', main); if (el) el.innerHTML = t; }
 
   // ---------- the editor ----------
@@ -230,16 +261,19 @@
             </div>
             <div class="p-pay" data-pay></div>
           </div>
+          <div data-from></div>
         </div>
         <aside class="side">
           <div class="card side-card">
-            <div class="row-flex"><span data-status></span><div class="spacer"></div><span class="saved" data-saved>${isNew ? 'Not saved yet' : ''}</span></div>
+            <div data-decision></div>
+            <span class="saved" data-saved role="status">${isNew ? 'Not saved yet' : ''}</span>
             <ol class="checklist">
-              <li data-ck="client"><i>1</i>Pick who it's for</li>
-              <li data-ck="items"><i>2</i>Add what you did</li>
-              <li data-ck="sent"><i>3</i>${q ? 'Send it off' : 'Send it, get paid'}</li>
+              <li data-ck="client"><i>1</i><span>Pick who</span></li>
+              <li data-ck="items"><i>2</i><span>Add the work</span></li>
+              <li data-ck="sent"><i>3</i><span>Send it</span></li>
             </ol>
             <div class="big-total"><small>Total</small><b data-bigtotal></b></div>
+            ${isNew ? `<div class="new-save" data-newsave><button class="btn btn-ghost" data-cancelnew>Cancel</button><button class="btn btn-primary" data-savenew>Save ${KIND().toLowerCase()}</button></div>` : ''}
           </div>
           <div class="side-actions" data-actions></div>
           <div class="card side-card more" data-more></div>
@@ -248,6 +282,8 @@
       </div>`;
 
     drawClient(); drawItems(); drawPay(); drawSide();
+    const sn = $('[data-savenew]', main);
+    if (sn) { sn.onclick = () => saveNew(); $('[data-cancelnew]', main).onclick = () => { typed = false; isNew = false; cur = null; location.hash = ''; }; }
 
     $$('[data-f]', main).forEach((el) => el.addEventListener('input', () => {
       cur[el.dataset.f] = el.value;
@@ -414,29 +450,52 @@
     if (cur.kind === 'invoice') drawPay();
   }
 
+  // Where the lines came from: only when hours in the Time Tracker point to this invoice.
+  function drawFrom() {
+    const mine = cur.id ? hours.filter((h) => h.invoiceId === cur.id) : [], box = $('[data-from]', main);
+    if (!mine.length) { box.innerHTML = ''; return; }
+    const sum = cur.items.reduce((a, it) => a + BW.num(it.qty), 0), name = cur.client ? cur.client.name : '';
+    box.innerHTML = `<div class="from-line">${BW.biz.by('invoices', cur)}<p><span>Taken from</span> <b>Time Tracker → Ready to bill</b> <span>${mine.length === 1 ? '1 entry' : `${mine.length} entries`}</span>, <span>${Math.round(sum * 100) / 100} hours${name ? ` for ${esc(name)}` : ''}</span>.</p><a href="../time/index.html">See the hours →</a></div>`;
+  }
+
+  // The owner's one decision first; what is needed less often sits under More actions.
   function drawSide() {
-    $('[data-status]', main).innerHTML = chip(cur);
-    const st = statusOf(cur), q = cur.kind === 'quote';
-    const b = [];
-    b.push(`<button class="btn btn-primary btn-big btn-block" data-act="email"><span class="emo">✉️</span> ${cur.status === 'draft' ? 'Send it' : 'Send it again'}</button>`);
-    b.push('<button class="btn btn-block" data-act="pdf"><span class="emo">📄</span> Save as PDF</button>');
+    const st = statusOf(cur), q = cur.kind === 'quote', draft = cur.status === 'draft', by = isNew ? '' : BW.biz.author('invoices', cur);
+    $('[data-decision]', main).innerHTML = `<div class="pills">${by ? BW.biz.label(by) : ''}${draft ? `<span class="pill st-draft">Draft</span>${isNew ? '' : BW.biz.status('waiting')}` : chip(cur)}</div>
+      <p class="k">${draft ? 'Your decision' : KIND()}</p><h2>${draft ? (q ? 'Send this quote?' : cur.kind === 'credit' ? 'Send this credit note?' : 'Send this invoice?') : esc(cur.number)}</h2>`;
+    const b = [], more = [];
+    if (draft) {
+      b.push('<button class="btn btn-primary btn-big btn-block" data-act="email">Approve &amp; send</button>');
+      b.push(`<div class="two-btn"><button class="btn" data-act="edit">Edit</button>${BW.biz.canAsk() ? '<button class="btn" data-act="ask">Ask Olaf</button>' : ''}</div>`);
+      b.push('<button class="btn btn-block" data-act="pdf">Save as PDF</button>');
+      b.push('<p class="faint yes-note">Approve &amp; send shows you the email first. Nothing leaves without your yes.</p>');
+    } else {
+      b.push('<button class="btn btn-block" data-act="email"><span class="emo">✉️</span> Send it again</button>');
+      b.push('<button class="btn btn-block" data-act="pdf"><span class="emo">📄</span> Save as PDF</button>');
+    }
     if (cur.kind === 'credit') {
       if (cur.creditFor) b.push(`<a class="btn btn-block" href="#edit/${cur.creditFor}">🧾 Open the original invoice</a>`);
     } else if (!q) {
-      if (st !== 'paid') b.push('<button class="btn btn-mint btn-block" data-act="paid"><span class="emo">💸</span> Mark as paid</button>');
-      else b.push('<button class="btn btn-block" data-act="unpaid">↩️ Not paid after all</button>');
+      if (st === 'paid') more.push('<button class="btn btn-ghost" data-act="unpaid">Not paid after all</button>');
+      else (draft ? more : b).push(`<button class="btn ${draft ? 'btn-ghost' : 'btn-primary btn-block'}" data-act="paid">Mark as paid</button>`);
       if (['sent', 'part', 'overdue'].includes(st)) b.push('<button class="btn btn-block" data-act="part"><span class="emo">🌗</span> They paid part of it</button>');
-      if (st === 'overdue') b.push('<button class="btn btn-sun btn-block" data-act="remind"><span class="emo">⏰</span> Send a reminder</button>');
-      if (st === 'draft') b.push('<button class="btn btn-ghost btn-block" data-act="sent">📨 I sent it another way</button>');
+      if (st === 'overdue') b.push('<button class="btn btn-block" data-act="remind"><span class="emo">⏰</span> Send a reminder</button>');
     } else {
-      if (cur.status === 'accepted' && cur.invoiceId) b.push(`<a class="btn btn-mint btn-block" href="#edit/${cur.invoiceId}">🧾 Go to the invoice</a>`);
-      else b.push('<button class="btn btn-mint btn-block" data-act="accept"><span class="emo">🤝</span> They said yes! Make the invoice</button>');
-      if (cur.status !== 'declined' && cur.status !== 'accepted') b.push('<button class="btn btn-ghost btn-block" data-act="decline">🙅 They said no</button>');
+      if (cur.status === 'accepted' && cur.invoiceId) b.push(`<a class="btn btn-primary btn-block" href="#edit/${cur.invoiceId}">🧾 Go to the invoice</a>`);
+      else (draft ? more : b).push(`<button class="btn ${draft ? 'btn-ghost' : 'btn-primary btn-block'}" data-act="accept">They said yes! Make the invoice</button>`);
+      if (cur.status !== 'declined' && cur.status !== 'accepted') (draft ? more : b).push('<button class="btn btn-ghost" data-act="decline">They said no</button>');
     }
-    b.push(`<div class="row-flex" style="justify-content:center"><button class="btn btn-ghost" data-act="dup">📑 Duplicate</button>${cur.kind === 'invoice' && cur.status !== 'draft' ? '<button class="btn btn-ghost" data-act="credit">↩️ Credit note</button>' : ''}<button class="btn btn-ghost btn-danger" data-act="del">🗑️ Delete</button></div>`);
+    if (draft) more.push('<button class="btn btn-ghost" data-act="sent">I sent it another way</button>');
+    more.push('<button class="btn btn-ghost" data-act="dup">Duplicate</button>');
+    if (cur.kind === 'invoice') more.push('<button class="btn btn-ghost" data-act="repeat">Repeat this invoice</button>');
+    if (cur.kind === 'invoice' && !draft) more.push('<button class="btn btn-ghost" data-act="credit">Credit note</button>');
+    if (!isNew) more.push(`<button class="btn btn-ghost btn-danger" data-act="del">${draft ? 'Delete draft…' : 'Delete…'}</button>`);
+    b.push(`<details class="more-actions acts"><summary>More actions</summary><div>${more.join('')}</div></details>`);
+    if (draft && ['olaf', 'both'].includes(by)) b.push('<p class="faint yes-note">This draft is also in <a href="../../index.html">Waiting on you</a> on Today.</p>');
     const box = $('[data-actions]', main);
     box.innerHTML = b.join('');
     box.onclick = (e) => { const a = e.target.closest('[data-act]'); if (a) ACTIONS[a.dataset.act](a); };
+    drawFrom();
     drawMore();
     refreshChecks();
   }
@@ -637,6 +696,9 @@
   }
 
   const ACTIONS = {
+    edit() { const el = cur.client ? $('.item textarea', main) : $('[data-pick]', main); if (el) { el.focus(); el.scrollIntoView({ block: 'center' }); } },
+    ask() { BW.biz.askThing(`${KIND()} ${cur.number}${cur.client ? ` (${cur.client.name})` : ''}`); },
+    repeat() { const c = $('[data-rep]', main); if (!c) return; if (!c.checked) c.click(); const n = $('[data-next]', main) || c; n.scrollIntoView({ block: 'center' }); n.focus(); },
     async pdf() {
       if (!ready()) return;
       await saveNow();
@@ -647,14 +709,15 @@
       if (!ready()) return;
       let r;
       try { r = await makePdf(); } catch (e) { return BW.error(e); }
-      if (cur.status === 'draft') { cur.status = 'sent'; cur.sentAt = BW.today(); }
+      // A draft counts as sent once the owner says so, after the email.
+      const draft = cur.status === 'draft', it = cur;
       await saveNow(); drawSide();
       const { subject, body } = emailText(), to = cur.client.email || '', enc = encodeURIComponent;
       const gmail = `https://mail.google.com/mail/?view=cm&fs=1&to=${enc(to)}&su=${enc(subject)}&body=${enc(body)}`;
       const outlook = `https://outlook.office.com/mail/deeplink/compose?to=${enc(to)}&subject=${enc(subject)}&body=${enc(body)}`;
       const mailto = `mailto:${enc(to)}?subject=${enc(subject)}&body=${enc(body)}`;
       const m = BW.modal({
-        title: '✉️ Ready to send!',
+        title: draft ? 'Read it, then send it' : 'Ready to send',
         body: `<ol class="send-steps">
           <li class="done"><i>✓</i><div><b>Your PDF is ready</b><small>${r.saved ? `Saved in <b>${esc(r.where)}</b>` : `<b>${esc(r.name)}</b> is in your Downloads folder`}</small>
             ${r.saved ? '<button class="link" data-dl>Also put a copy in my Downloads</button>' : ''}</div></li>
@@ -662,9 +725,9 @@
             <div class="row-flex"><a class="btn btn-primary" href="${gmail}" target="_blank" rel="noopener">Gmail</a><a class="btn" href="${outlook}" target="_blank" rel="noopener">Outlook</a><a class="btn" href="${mailto}">Mail app</a></div></div></li>
           <li><i>3</i><div><b>Attach the PDF and hit send</b><small>Drag <b>${esc(r.name)}</b> into the email. That’s it!</small></div></li>
         </ol>
-        <details style="margin-top:20px"><summary style="cursor:pointer;font-weight:750">See the message</summary>
+        <details style="margin-top:20px" ${draft ? 'open' : ''}><summary style="cursor:pointer;font-weight:750">The message</summary>
           <div class="mail-preview" translate="no"><b>${esc(subject)}</b>\n\n${esc(body)}</div><button class="btn" data-copy>📋 Copy message</button></details>`,
-        actions: [{ label: 'Done 👍', kind: 'primary' }],
+        actions: draft ? [{ label: 'Not yet, keep the draft', kind: 'ghost' }, { label: 'I sent it', kind: 'primary', onClick: async () => { it.status = 'sent'; it.sentAt = BW.today(); if (cur === it) { await saveNow(); drawSide(); } else try { await BW.store.put('invoices', it); } catch (e) { BW.error(e); } BW.toast('Marked as sent.', '✓'); } }] : [{ label: 'Done', kind: 'primary' }],
       });
       const dl = $('[data-dl]', m.el); if (dl) dl.onclick = () => BW.download(r.blob, r.name);
       $('[data-copy]', m.el).onclick = () => copyText(body);
@@ -759,12 +822,12 @@
       Object.assign(copy, { number: nextNumber(cur.kind, today.slice(0, 4)), status: 'draft', issueDate: today });
       if (q) copy.validUntil = BW.addDays(today, BW.settings.quoteDays || 30); else copy.dueDate = BW.addDays(today, BW.settings.paymentDays || 14);
       copy.items.forEach((i) => { i.id = BW.uid(); });
-      edit(copy, true);
-      await saveNow();
-      BW.toast(`Copied into ${esc(copy.number)}`, '📑');
+      edit(copy, true); typed = true;
+      history.replaceState(null, '', '#new/' + copy.kind);
+      BW.toast('A copy, not saved yet', '📑');
     },
     async del() {
-      if (isNew && !cur.id) { location.hash = ''; return; }
+      if (isNew && !cur.id) { typed = false; isNew = false; cur = null; location.hash = ''; return; }
       const gone = JSON.parse(JSON.stringify(cur));
       dirty = false; cur = null;
       invoices = invoices.filter((i) => i.id !== gone.id);
