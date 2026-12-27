@@ -381,8 +381,9 @@ def copy_olaf_demo() -> None:
 def make_demo() -> None:
     """The website's copy of the tools is a demo: every page loads assets/demo.js before core.js, which
     fills the tools with the pretend studio for as long as the tab is open (see that file)."""
-    # every tool page, and every page at the top of the app (each suite's Today and the screens of its parts)
-    pages = sorted(set((SITE / "app").rglob("index.html")) | set((SITE / "app").glob("*.html")))
+    # every tool page, every page at the top of the app (each suite's Today and the screens of its parts), and Olaf's
+    # own pages beside his chat (his assistant, activity and skills pages)
+    pages = sorted(set((SITE / "app").rglob("index.html")) | set((SITE / "app").glob("*.html")) | set((SITE / "app" / "apps" / "olaf").glob("*.html")))
     for page in pages:
         html = page.read_text()
         rel = os.path.relpath(SITE / "assets" / "demo.js", page.parent).replace(os.sep, "/")

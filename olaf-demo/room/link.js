@@ -73,10 +73,40 @@
   const K = (n) => `bw.claude.${n}:${x.id}`;
   const MODE = 'bw.expert.mode:' + x.id;
   const mode = () => (DEMO ? 'claude' : ls.get(MODE) || '');
+  /* Busy Business has two roles that can both be filled. The assistant ("grokbot", or "claude": the Claude app with the plugin)
+     works from the folder and prepares cards. Quick help is a model that answers in Busy's own chat: Ollama, or Claude with a
+     key (shared/ai.js). Setting one never switches the other off. Both are settings of this app, never a file in the folder, and
+     never a guess about who is connected. Who chose before there were two roles keeps what they had. */
+  const CHOICE = 'bw.expert.choice:' + x.id, CHOICES = { ollama: 'Ollama', claude: 'Claude', grokbot: 'Grok Bot' };
+  const keyed = () => {
+    if (BW.ai && BW.ai.ready) return BW.ai.ready();
+    if (x.id !== 'olaf' || !BW.biz) return !!(ls.get('bw.claudeKey') || ls.get('bw.localReady'));
+    const id = String(ls.get('bw.claudeModel') || ''); // a page without the AI code: the model in use must be the one that is set up
+    return /^claude-/.test(id) || !id ? !!ls.get('bw.claudeKey') : String(ls.get('bw.localReady') || '').split(',').includes(id);
+  };
+  const onModel = () => (BW.ai && BW.ai.supplier ? BW.ai.supplier.id === 'local' : /:/.test(String(ls.get('bw.claudeModel') || '')));
+  const choice = () => {
+    if (DEMO) return 'claude';
+    const c = ls.get(CHOICE);
+    if (x.id === 'olaf' && BW.biz) { if (helper()) return helper(); } else if (CHOICES[c]) return c;
+    if (mode() === 'claude') return 'claude';
+    return keyed() ? (onModel() ? 'ollama' : 'claude') : '';
+  };
+  // The assistant with its own app: 'grokbot', 'claude' or ''. Both work from the folder.
+  const helper = () => (DEMO ? 'claude' : mode() !== 'claude' ? '' : ls.get(CHOICE) === 'grokbot' ? 'grokbot' : 'claude');
+  const helperName = () => (helper() ? CHOICES[helper()] : '');
+  // Quick help in Busy's own chat: { name, where }, or null.
+  const quick = () => (DEMO || !keyed() ? null : onModel()
+    ? (/[:-]cloud$/.test(BW.ai ? BW.ai.model.id : String(ls.get('bw.claudeModel'))) ? { name: 'Ollama', where: 'with credits' } : { name: 'Ollama', where: 'free, on this computer' }) : { name: 'Claude', where: 'paid per use' });
+  // choose('grokbot' or 'claude') sets the assistant, choose('none') goes on without one. Quick help is chosen in ai.chooser.
+  const choose = (c) => { if (c !== 'none' && c !== 'grokbot' && c !== 'claude') return; if (c !== helper()) ls.set(K('met'), ''); ls.set(CHOICE, c === 'none' ? '' : c); ls.set(MODE, c === 'none' ? 'key' : 'claude'); paint(); };
+  const page = (name) => `${BW.root}apps/olaf/${name}`;
   const folder = () => !!BW.store && BW.store.kind === 'folder';
   const live = () => !DEMO && folder() && mode() === 'claude';
 
   // ---------- files in the Claude folder ----------
+  // Busy Business notes which records a card made, for "Made by Olaf" (shared/business.js); the other suites have no labels.
+  const noted = (title, run) => (x.id === 'olaf' && BW.biz ? BW.biz.during(title, run, helper()) : run());
   const readText = async (path) => { const f = await BW.store.readFile(path); if (!f) return null; return typeof f.text === 'function' ? f.text() : new TextDecoder().decode(f); };
   const writeText = (path, text) => BW.store.writeFile(path, new Blob([text], { type: 'text/plain' }), { download: false });
   const hash = (s) => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0; return h.toString(36) + ':' + s.length; };
@@ -109,7 +139,16 @@ This folder belongs to ${CFG.app}. ${x.name}, ${String(x.role).toLowerCase()}, w
 
 Never change any other file in the Busy folder: Busy keeps its records there.
 The skill "${x.id}" of the ${CFG.plugin} plugin explains the rest.
-`;
+${x.id === 'olaf' && BW.biz ? `
+How Busy reads a report in files/output/ (all optional):
+- End it with "## Your decisions" and a numbered list: Busy asks the owner about each one.
+- To put the week's three actions on Today, save a report with a line "Goal: ..." and a heading "## Top three this week",
+  then three numbered items: **the action.** one line why (output/the-report-it-comes-from.md). Shown for seven days.
+- To show the owner your schedule under Upcoming, save it as files/output/assistant-plan-<date>-<HHMM>.md: lines "assistant: your name",
+  "time zone: ..." and "updated: YYYY-MM-DD HH:MM", then a table | Routine | Schedule | Last run | Last result | Next run | Produced |.
+  A new file each time; never change an older one.
+- When there is a file called PAUSE (or PAUSE.txt) in this folder, the owner paused you: stop, and do nothing new until it is gone.
+` : ''}`;
 
   /* The briefing: where things stand, as the expert's own reading tools tell it. One file per tool, written only
      when it says something new. */
@@ -147,6 +186,13 @@ The skill "${x.id}" of the ${CFG.plugin} plugin explains the rest.
         const bf = (await BW.store.listFiles('Brand files')).filter((n) => !n.startsWith('.')).sort();
         await put('now/brand_files.md', `# Brand files\n\nThe owner's real brand files (logo versions, fonts, photos, the brand guide), kept with the Brand Kit in the folder "Brand files" next to this "Claude" folder. Open them there; never change, move or delete them. To suggest a new file, write it to files/output/ and say so.\n\n${bf.map((n) => `- Brand files/${n}`).join('\n') || 'None yet. The owner adds them in Busy: Brand Kit, Your brand files.'}\n`);
       }
+      // What the owner decided about the reports: approved is a go-ahead to build on, not work already done.
+      if (x.id === 'olaf' && BW.biz) {
+        const said = await BW.biz.answersText();
+        const talks = (await BW.store.all('olaf-sessions')).filter((s) => String(s.updatedAt || '') >= BW.addDays(today, -7)).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).slice(0, 25);
+        if (quick() || talks.length) await put('now/done_in_busy.md', `# Done in Busy's own chat, the last seven days\n\nThe owner also asks for quick help inside Busy, from another model. Do not do this work again; build on it. The files are in files/.\n\n${talks.map((s) => `- ${String(s.updatedAt).slice(0, 10)}: ${String(s.job || s.title || 'A conversation').replace(/\s+/g, ' ').slice(0, 120)}${s.finished ? ' (finished)' : ''}${(s.files || []).length ? `. Files: ${s.files.join(', ')}` : ''}`).join('\n') || 'Nothing.'}\n`);
+        if (said) await put('now/decisions.md', `# What the owner decided\n\nTheir answers to the decisions in your reports, newest first. Build on what they approved; do not bring back what they declined unless something changed. An answer changes nothing in Busy: every change still goes on a card.\n\n${said}\n`);
+      }
       // The expert's own files, as real files Claude can read and write.
       const seen = jget(K('sync'), {});
       for (const r of await BW.store.all(CFG.coll)) {
@@ -162,6 +208,7 @@ The skill "${x.id}" of the ${CFG.plugin} plugin explains the rest.
     return briefing;
   }
 
+  let later2 = () => {}; // a new briefing soon; set at the end, where the timers are
   /* What Claude wrote into files/: taken into Busy, and remembered so "Done for you" can name it. */
   async function pickUp() {
     if (!live()) return [];
@@ -175,11 +222,24 @@ The skill "${x.id}" of the ${CFG.plugin} plugin explains the rest.
       }
     }
     if (!fresh.length) return [];
-    const t = await tools(), took = [];
+    const t = await tools(), took = [], biz = x.id === 'olaf' && BW.biz;
+    // With two at work on the same files: a file that changed in Busy too since the last exchange is not overwritten. The
+    // assistant's version is kept beside it, and Busy's goes back to the folder with the next briefing.
+    if (biz && fresh.length) {
+      const mine = new Map((await BW.store.all(CFG.coll)).map((r) => [r.path, r]));
+      let both = 0;
+      for (const f of fresh) {
+        const r = mine.get(f[0]);
+        if (!r || !seen[f[0]] || hash(r.content || '') === seen[f[0]] || r.content === f[1]) continue;
+        const beside = f[0].replace(/(\.\w+)$/, `-${helper() || 'assistant'}-${BW.today()}$1`);
+        seen[f[0]] = hash(f[1]); f[0] = beside; both++;
+      }
+      if (both) { ls.set(K('dirty'), '1'); later2(); BW.toast('A file changed in two places. Busy kept both versions.', '🗂️'); }
+    }
     for (const [path, text] of fresh) {
       const out = await t.dispatch('write_file', { path, content: text }, { ask: async () => true }); // the person's own Claude changed it; the version before is kept
       seen[path] = hash(text);
-      if (out && typeof out === 'object') console.info('Not taken from Claude:', path, out.error); else took.push(path);
+      if (out && typeof out === 'object') console.info('Not taken from Claude:', path, out.error); else { took.push(path); if (biz) await BW.biz.came(path, helper()); }
     }
     ls.set(K('sync'), JSON.stringify(seen));
     if (took.length) ls.set(K('wrote'), JSON.stringify(jget(K('wrote'), []).concat(took.map((p) => ({ p, at: Date.now() }))).slice(-30)));
@@ -275,8 +335,8 @@ The skill "${x.id}" of the ${CFG.plugin} plugin explains the rest.
       if (DEMO) return DEMO_DONE[x.id].map((title) => ({ title }));
       if (!live()) return [];
       const week = Date.now() - 7 * 864e5, out = [];
-      for (const d of jget(K('yes'), []).filter((r) => r.at > week).reverse()) out.push({ title: d.title });
-      for (const w of jget(K('wrote'), []).filter((r) => r.at > week).reverse()) out.push({ title: `${BW.t('Wrote')} ${w.p.replace(/^.*\//, '').replace(/\.(md|txt)$/, '').replace(/-/g, ' ')}`, path: w.p });
+      for (const d of jget(K('yes'), []).filter((r) => r.at > week).reverse()) out.push({ title: d.title, at: d.at });
+      for (const w of jget(K('wrote'), []).filter((r) => r.at > week).reverse()) out.push({ title: `${BW.t('Wrote')} ${w.p.replace(/^.*\//, '').replace(/\.(md|txt)$/, '').replace(/-/g, ' ')}`, path: w.p, at: w.at });
       return out.slice(0, 8);
     },
     async yes(id) {
@@ -285,7 +345,7 @@ The skill "${x.id}" of the ${CFG.plugin} plugin explains the rest.
       if (!c || c.bad) { if (c) BW.toast(esc(c.bad), '⚠️'); return; }
       const t = await tools(), results = [];
       for (const k of c.calls) {
-        const out = await t.dispatch(k.tool, k.input || {});
+        const out = await noted(c.title, () => t.dispatch(k.tool, k.input || {}));
         if (out && typeof out === 'object') {
           await writeText(`${DIR}/cards/${id.replace(/\.json$/i, '')}.problem.txt`, `Busy could not do this card.\n\nStep: ${k.tool}\nProblem: ${out.error}\nSteps done before it: ${results.map((r) => r.tool).join(', ') || 'none'}\n\nWrite a new card (a new file name) for what is left, with this put right. Then delete this note and the old card.\n`);
           BW.toast(`${esc(x.name)} needs to put this right first: ${esc(String(out.error).slice(0, 140))}`, '⚠️');
@@ -293,7 +353,7 @@ The skill "${x.id}" of the ${CFG.plugin} plugin explains the rest.
         }
         results.push({ tool: k.tool, result: String(out).slice(0, 400) });
       }
-      await writeText(`${DIR}/done/${BW.today()} ${id}`, JSON.stringify({ answer: 'yes', at: new Date().toISOString(), title: c.title, results }, null, 1));
+      await writeText(`${DIR}/done/${BW.today()} ${id}`, JSON.stringify({ answer: 'yes', at: new Date().toISOString(), title: c.title, ...(x.id === 'olaf' && BW.biz ? { via: helper() } : {}), results }, null, 1));
       await BW.store.removeFile(`${DIR}/cards/${id}`);
       ls.set(K('yes'), JSON.stringify(jget(K('yes'), []).concat({ title: c.title, at: Date.now() }).slice(-30)));
       BW.toast(`${esc(c.title)}: ${BW.t('done.')}`, '✅');
@@ -302,11 +362,12 @@ The skill "${x.id}" of the ${CFG.plugin} plugin explains the rest.
     async no(id) {
       if (DEMO) { gone.add(id); return; }
       const c = await readCard(id);
-      await writeText(`${DIR}/done/${BW.today()} ${id}`, JSON.stringify({ answer: 'no', at: new Date().toISOString(), title: (c && c.title) || id }, null, 1));
+      await writeText(`${DIR}/done/${BW.today()} ${id}`, JSON.stringify({ answer: 'no', at: new Date().toISOString(), title: (c && c.title) || id, ...(x.id === 'olaf' && BW.biz ? { via: helper() } : {}) }, null, 1));
       await BW.store.removeFile(`${DIR}/cards/${id}`);
     },
     // A file the expert wrote, read in Busy: the same text that sits in the folder.
     async open(path) {
+      if (x.id === 'olaf' && BW.biz && /^output\/[^/]+\.md$/i.test(path)) { location.href = BW.biz.reportHref(path); return; } // a report has a page of its own, with its decisions
       const r = (await BW.store.all(CFG.coll)).find((f) => f.path === path);
       const text = r ? r.content : await readText(`${DIR}/files/${path}`);
       if (text == null) return BW.toast('This file is no longer there.', '⚠️');
@@ -338,20 +399,39 @@ The skill "${x.id}" of the ${CFG.plugin} plugin explains the rest.
     } catch (e) { return ''; }
   }
   async function send(text) {
+    if (x.id === 'olaf' && BW.biz && helper() === 'grokbot') {
+      try { await BW.copy(text); BW.toast('Copied. Paste it into your chat with Grok Bot.', '📋'); } catch (e) { BW.toast('Busy could not copy it. Select the text and copy it yourself.', '⚠️'); }
+      return;
+    }
     try { await BW.copy(text); } catch (e) { /* no clipboard: the link still carries it */ }
     const at = await folderPath();
     open('claude://cowork/new?q=' + encodeURIComponent(text) + (at ? '&folder=' + encodeURIComponent(at) : ''));
     BW.toast('Claude opens with your request typed in. If it stays closed, open Claude yourself and paste: the request is copied.', x.emoji || '💬');
   }
+  /* With an assistant and quick help both there: who does this job? Written work of a few minutes suits the chat in Busy; research,
+     routines and long jobs suit the assistant. `here` and `give` do the job; without one of the two roles there is no question. */
+  const SHORT = /^(social-media|newsletter|copywriting|today|word-of-mouth|offers-promotions|ad-creative|image-prompts|meta-tags-optimizer|creative-check|email-sequence|onboarding|brand-session|marketing-journey|project-(status-update|meeting-actions|task-brief))$/;
+  const suits = (id) => (SHORT.test(String(id || '')) ? 'here' : 'give');
+  const who = (id, title, here, give) => {
+    if (!helper()) return here();
+    if (!quick()) return give();
+    const first = suits(id), q = quick();
+    const box = BW.html(`<div><p>${esc(BW.t(first === 'here' ? 'A short job: your quick help can do it now.' : 'A bigger job: your assistant is the better choice.'))}</p>
+      <ul class="who-list"><li><b>${esc(BW.t('Do it here'))}</b> · ${esc(q.name)}, ${esc(BW.t(q.where))}. ${esc(BW.t('You see the answer straight away in Busy.'))}</li><li><b>${esc(BW.t('Give to {0}').replace('{0}', helperName()))}</b> · ${esc(BW.t(helper() === 'grokbot' ? 'Busy copies the job. Paste it into your chat with Grok Bot.' : 'Claude opens with the job typed in.'))}</li></ul></div>`);
+    const a = { label: BW.t('Do it here'), kind: first === 'here' ? 'primary' : '', onClick: () => { here(); } }, b = { label: BW.t('Give to {0}').replace('{0}', helperName()), kind: first === 'give' ? 'primary' : '', onClick: () => { give(); } };
+    BW.modal({ title: `◆ ${esc(title || BW.t('Who does this job?'))}`, body: box, actions: first === 'give' ? [a, b] : [b, a] });
+    return null;
+  };
   BW.askExpert = (text) => {
     if (DEMO) return BW.toast(`In your own ${esc(CFG.app)}, ${esc(x.name)} starts on this in your Claude.`, '🎭');
     if (mode() === 'key') { location.href = `${BW.root}apps/${x.id}/index.html`; return null; }
     if (mode() !== 'claude') return connect();
-    if (text) return send(`${x.name}, in my Busy folder: ${text}`);
+    const grok = x.id === 'olaf' && BW.biz && helper() === 'grokbot';
+    if (text) return send(`${x.name}, ${grok ? 'in Busy (busy_sync and busy_start first)' : 'in my Busy folder'}: ${text}`);
     const box = BW.html(`<div><textarea class="in" data-q rows="4" placeholder="${esc(BW.t('Say it the way you would say it to a colleague.'))}"></textarea>
       <div class="chips" style="margin-top:10px">${CFG.ask.map((a) => `<button type="button" class="chip-btn" data-a>${esc(BW.t(a))}</button>`).join('')}</div></div>`);
     BW.$$('[data-a]', box).forEach((b) => { b.onclick = () => { BW.$('[data-q]', box).value = b.textContent; }; });
-    BW.modal({ title: `${x.emoji || '💬'} ${esc(BW.t(`Ask ${x.name}`))}`, body: box, actions: [{ label: BW.t('Open the steps'), kind: 'ghost', onClick: () => { setTimeout(connect, 50); } }, { label: 'Never mind', kind: 'ghost' }, { label: BW.t('Ask in Claude') + ' →', kind: 'primary', onClick: () => { const q = BW.$('[data-q]', box).value.trim(); if (!q) return false; send(`${x.name}, in my Busy folder: ${q}`); return true; } }] });
+    BW.modal({ title: `${x.emoji || '💬'} ${esc(BW.t(`Ask ${x.name}`))}`, body: box, actions: [{ label: BW.t('Open the steps'), kind: 'ghost', onClick: () => { setTimeout(connect, 50); } }, { label: 'Never mind', kind: 'ghost' }, { label: grok ? BW.t('Copy for Grok Bot') : BW.t('Ask in Claude') + ' →', kind: 'primary', onClick: () => { const q = BW.$('[data-q]', box).value.trim(); if (!q) return false; BW.askExpert(q); return true; } }] });
     setTimeout(() => BW.$('[data-q]', box).focus(), 50);
     return null;
   };
@@ -364,7 +444,7 @@ The skill "${x.id}" of the ${CFG.plugin} plugin explains the rest.
      on, and the person is told so. */
   const askSkill = (id, instruction, files) => {
     const saved = (files || []).filter((f) => f && f.path);
-    if ((files || []).length > saved.length) BW.toast('A document you attached was not passed on: Claude can only open documents saved in your Busy folder.', '📎');
+    if ((files || []).length > saved.length) BW.toast(helper() === 'grokbot' ? 'A document you attached was not passed on: Grok Bot can only open documents in your Busy folder.' : 'A document you attached was not passed on: Claude can only open documents saved in your Busy folder.', '📎');
     const ask = [instruction || '', saved.length ? `I attached ${saved.map((f) => f.path).join(' and ')} (saved in my Busy folder): read ${saved.length === 1 ? 'it' : 'them'} first.` : ''].filter(Boolean).join('\n');
     return BW.askExpert([id ? `use your skill "${id}"` : '', ask].filter(Boolean).join(': '));
   };
@@ -378,7 +458,24 @@ The skill "${x.id}" of the ${CFG.plugin} plugin explains the rest.
     if (met) ls.set(K('met'), '1');
     return met;
   }
+  const HELLO = `${CFG.hello}. Use the ${CFG.plugin} plugin and work in my Busy folder.`;
+  const start = async () => { if (!folder()) { BW.toast('Choose a folder for Busy first: the folder button in the rail.', '📁'); return false; } ls.set(MODE, 'claude'); await brief(true); paint(); return true; };
+  // The plugin travels as a script (room/plugin.js): a page opened from a folder cannot fetch its own files.
+  const savePlugin = async () => {
+    try {
+      if (!BW.expertPlugin) await BW.loadScript(`${BW.root}apps/${x.id}/room/plugin.js`);
+      const bin = atob(BW.expertPlugin.data), bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const blob = new Blob([bytes], { type: 'application/zip' });
+      if (folder()) await BW.store.writeFile(`${DIR}/${BW.expertPlugin.name}`, blob, { download: false }).catch(() => {});
+      BW.download(blob, BW.expertPlugin.name);
+      BW.toast(folder() ? 'Saved. A copy is also in your Busy folder, in the folder Claude.' : 'Saved.', '⬇️');
+    } catch (e) { BW.toast('The plugin file is not in this copy of Busy. Download Busy again from where you bought it.', '⚠️'); }
+  };
+  const sayHello = async () => { if (await start()) send(HELLO); }, copyHello = async () => { if (await start()) { await BW.copy(HELLO); BW.toast('Copied. Paste it into Claude.', '📋'); } };
   function connect() {
+    // Busy Business has a page for it: the choice, and a guide for each assistant.
+    if (x.id === 'olaf' && BW.biz && !DEMO) { location.href = page(`assistant.html#${helper() ? 'guide/' + helper() : 'choose'}`); return null; }
     const where = BW.store ? BW.store.where : '';
     const desk = window.BW_HOST && window.BW_HOST.revealFolder;
     const body = BW.html(`<div class="connect">
@@ -393,30 +490,23 @@ The skill "${x.id}" of the ${CFG.plugin} plugin explains the rest.
       <div class="cstep"><i>3</i><div><b>${BW.t('Say hello')}</b><p>${BW.t('Claude opens with the first sentence typed in. Press Enter.')}</p>
         <button type="button" class="btn btn-primary" data-hello>${x.emoji || '💬'} ${BW.t('Open Claude')}</button> <button type="button" class="btn btn-ghost" data-copy>${BW.t('Copy the sentence')}</button></div></div>
       </div>`);
-    const hello = `${CFG.hello}. Use the ${CFG.plugin} plugin and work in my Busy folder.`;
-    const start = async () => { if (!folder()) { BW.toast('Choose a folder for Busy first: the folder button in the rail.', '📁'); return false; } ls.set(MODE, 'claude'); await brief(true); paint(); return true; };
-    // The plugin travels as a script (room/plugin.js): a page opened from a folder cannot fetch its own files.
-    BW.$('[data-plugin]', body).onclick = async () => {
-      try {
-        if (!BW.expertPlugin) await BW.loadScript(`${BW.root}apps/${x.id}/room/plugin.js`);
-        const bin = atob(BW.expertPlugin.data), bytes = new Uint8Array(bin.length);
-        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-        const blob = new Blob([bytes], { type: 'application/zip' });
-        if (folder()) await BW.store.writeFile(`${DIR}/${BW.expertPlugin.name}`, blob, { download: false }).catch(() => {});
-        BW.download(blob, BW.expertPlugin.name);
-        BW.toast(folder() ? 'Saved. A copy is also in your Busy folder, in the folder Claude.' : 'Saved.', '⬇️');
-      } catch (e) { BW.toast('The plugin file is not in this copy of Busy. Download Busy again from where you bought it.', '⚠️'); }
-    };
+    BW.$('[data-plugin]', body).onclick = savePlugin;
     const rv = BW.$('[data-reveal]', body); if (rv) rv.onclick = () => window.BW_HOST.revealFolder(BW.suite);
     const useKey = () => { ls.set(MODE, 'key'); location.href = `${BW.root}apps/${x.id}/index.html`; };
     BW.$('[data-usekey]', body).onclick = useKey;
-    BW.$('[data-hello]', body).onclick = async () => { if (await start()) send(hello); };
-    BW.$('[data-copy]', body).onclick = async () => { if (await start()) { await BW.copy(hello); BW.toast('Copied. Paste it into Claude.', '📋'); } };
+    BW.$('[data-hello]', body).onclick = sayHello;
+    BW.$('[data-copy]', body).onclick = copyHello;
     BW.modal({ title: `${x.emoji || '💬'} ${esc(BW.t(`Connect ${x.name}`))}`, body, wide: true, actions: [{ label: 'Done', kind: 'primary', onClick: () => { check(true); } }] });
   }
   BW.connectExpert = connect;
 
   // The expert's card at the foot of the rail says where things stand.
+  /* Busy Business says it in one way everywhere (the sidebar, the chat): "Your assistant: Grok Bot", what the owner chose. */
+  async function status() {
+    const h = helper(), q = quick(), lines = [h && `${BW.t('Your assistant:')} ${CHOICES[h]}`, q && `${BW.t('Quick help:')} ${q.name}, ${BW.t(q.where)}`].filter(Boolean);
+    return { on: lines.length > 0, choice: choice(), helper: h, quick: q, name: CHOICES[choice()] || '', mode: mode(), lines, text: lines[0] || BW.t('Choose your assistant') };
+  }
+  const change = () => { if (DEMO) return connect(); location.href = page('assistant.html#choose'); return null; };
   async function paint() {
     const box = BW.$('[data-helper]');
     if (!box) return;
@@ -427,6 +517,15 @@ The skill "${x.id}" of the ${CFG.plugin} plugin explains the rest.
     // The expert's own room (the animated figure, the skills, the files) stays one click away, whichever way they work.
     const room = `<a class="room-go" href="${BW.root}apps/${x.id}/index.html">${esc(BW.t(`Open ${x.name}`))}</a>`;
     // With a key (or Ollama): where the expert thinks, in plain words.
+    // Busy Business: a mark instead of a figure, one line for the connection, one way to change it.
+    if (x.id === 'olaf' && BW.biz) {
+      const st = await status();
+      box.innerHTML = `<span class="o-mark" aria-hidden="true">◆</span><span class="who"><b>${esc(x.name)}</b><small>${BW.t('Your AI assistant')}</small></span>
+        ${(st.lines.length ? st.lines : [st.text]).map((l) => `<span class="conn ${st.on ? 'on' : ''}" role="status"><i aria-hidden="true"></i>${esc(l)}</span>`).join('')}<span class="conn-row">${st.quick ? `<a class="link" href="${page('index.html#model')}">${BW.t('Change model')}</a>` : ''}<button type="button" class="link" data-change>${BW.t(st.on ? 'Change assistant' : 'See the choices')}</button></span>`;
+      box.classList.add('assistant'); box.hidden = false;
+      BW.$('[data-change]', box).onclick = change;
+      return;
+    }
     const model = String((BW.ai && BW.ai.model && BW.ai.model.id) || ls.get('bw.claudeModel') || '');
     const onComputer = BW.ai && BW.ai.supplier ? BW.ai.supplier.id === 'local' : /:/.test(model);
     const runs = onComputer ? (/(^|[-:])cloud$/.test(model) ? 'On your Ollama account.' : 'Free, on this computer.') : 'On your Claude account.';
@@ -440,7 +539,7 @@ The skill "${x.id}" of the ${CFG.plugin} plugin explains the rest.
   }
 
   // Look in the folder now and then: new cards, files Claude wrote. Tell the page when something changed.
-  let last = null;
+  let last = null, run = null; // run: opens one of the expert's jobs, set with the rail below
   async function check(force) {
     if (!live()) { paint(); return; }
     try {
@@ -452,9 +551,12 @@ The skill "${x.id}" of the ${CFG.plugin} plugin explains the rest.
     } catch (e) { console.info('Could not look in the Claude folder:', e && e.message); }
     paint();
   }
-  BW.expertLink = { mode, brief, check, connect, paint, live, pickUp, viaClaude, askSkill, met: () => !!ls.get(K('met')), read: CFG.read, never: CFG.never, detail: CFG.detail.map((d) => d[1]) };
+  // The Set-up Guides list the guide for Grok Bot too (apps/setup/app.js).
+  if (x.id === 'olaf' && BW.biz && !DEMO) BW.setupExtra = [{ emoji: '◆', title: 'Work with Grok Bot', goal: 'Connect your assistant to Busy, step by step, with a check after every step.', time: 'About 20 minutes · 4 steps', href: page('assistant.html#guide/grokbot') }];
+  BW.expertLink = { choice, choose, CHOICES, connected, folder, start, savePlugin, sayHello, copyHello, status, change, mode, brief, check, connect, paint, live, pickUp, viaClaude, askSkill, helper, helperName, quick, suits, who, met: () => !!ls.get(K('met')), goTo: (to) => run && run(to), read: CFG.read, never: CFG.never, detail: CFG.detail.map((d) => d[1]) };
   if (window.addEventListener) window.addEventListener('busy:model', () => paint());
   paint();
+  if (/\/apps\/olaf\/assistant\.html$/.test(location.pathname)) BW.$$('nav.parts [aria-current]').forEach((o) => o.removeAttribute('aria-current'));
   // "Chat with Olaf" second in the rail, on every page of the paid app: the chat is always one click away.
   if (!DEMO) {
     const parts = BW.$('nav.parts');
@@ -467,10 +569,11 @@ The skill "${x.id}" of the ${CFG.plugin} plugin explains the rest.
       parts.insertBefore(a, parts.children[1] || null);
       // "⚡ Skills", third: what the expert does best, one click each, and in Find anything.
       if (CFG.jobs) {
-        const goTo = (to) => {
+        const goTo = run = (to) => {
           const [kind, id, ...more] = to.split('/');
-          if (kind === 'skill' && viaClaude()) return askSkill(id, more.join('/'));
-          location.href = `${BW.root}apps/${x.id}/index.html#${kind}${id ? '/' + [id, ...more].map(encodeURIComponent).join('/') : ''}`;
+          const here = () => { location.href = `${BW.root}apps/${x.id}/index.html#${kind}${id ? '/' + [id, ...more].map(encodeURIComponent).join('/') : ''}`; };
+          if (kind === 'skill' && viaClaude()) { const give = () => askSkill(id, more.join('/')); return x.id === 'olaf' && BW.biz ? who(id, '', here, give) : give(); }
+          here();
         };
         const menu = () => {
           const body = document.createElement('div');
@@ -481,16 +584,30 @@ The skill "${x.id}" of the ${CFG.plugin} plugin explains the rest.
           body.querySelectorAll('[data-go]').forEach((b) => (b.onclick = () => { m.close(); goTo(b.dataset.go); }));
         };
         const s = document.createElement('a');
-        s.className = 'part'; s.dataset.part = 'expert-skills'; s.href = '#'; s.setAttribute('role', 'button');
-        s.onclick = (e) => { e.preventDefault(); menu(); };
+        const biz = x.id === 'olaf' && BW.biz, skillsPage = page('skills.html');
+        s.className = 'part'; s.dataset.part = 'expert-skills'; s.href = biz ? skillsPage : '#';
+        if (biz) { if (/\/apps\/olaf\/skills\.html$/.test(location.pathname)) { parts.querySelectorAll('[aria-current]').forEach((o) => o.removeAttribute('aria-current')); s.setAttribute('aria-current', 'page'); } }
+        else { s.setAttribute('role', 'button'); s.onclick = (e) => { e.preventDefault(); menu(); }; }
         s.innerHTML = `<span class="pe" aria-hidden="true">⚡</span><span class="pn">${esc(BW.t('Skills'))}</span>`;
         parts.insertBefore(s, parts.children[2] || null);
-        if (!BW.paletteExtra || !BW.paletteExtra.jobs) { BW.paletteExtra = CFG.jobs.flatMap(([head, list]) => list.map(([e, l, to]) => ({ group: x.name, emoji: e, label: BW.t(l), sub: BW.t(head), run: () => goTo(to) }))).concat(BW.paletteExtra || []); BW.paletteExtra.jobs = true; }
+        // Busy Business: "Olaf's activity" between the chat and the skills.
+        if (x.id === 'olaf' && BW.biz) {
+          const l = document.createElement('a');
+          l.className = 'part'; l.dataset.part = 'activity'; l.href = `${BW.root}apps/olaf/activity.html`;
+          l.innerHTML = `<span class="pe" aria-hidden="true">🕘</span><span class="pn">${esc(BW.t('Olaf’s activity'))}</span>`;
+          if (/\/apps\/olaf\/activity\.html$/.test(location.pathname)) { parts.querySelectorAll('[aria-current]').forEach((o) => o.removeAttribute('aria-current')); l.setAttribute('aria-current', 'page'); }
+          parts.insertBefore(l, s);
+        }
+        if (!BW.paletteExtra || !BW.paletteExtra.jobs) { BW.paletteExtra = CFG.jobs.flatMap(([head, list]) => list.map(([e, l, to]) => ({ group: x.name, emoji: e, label: BW.t(l), sub: BW.t(head), run: () => goTo(to) }))).concat(BW.paletteExtra || []); BW.paletteExtra.jobs = true;
+          if (biz) BW.paletteExtra.push(...[['⚡', 'Skills', 'One place for everything Olaf can do with you', 'skills.html'], ['🔌', 'Choose your assistant', 'Connect Grok Bot, the Claude app or quick help in Busy', 'assistant.html#choose'], ['🤖', 'Work with Grok Bot', 'Setup guide: connect your assistant, step by step', 'assistant.html#guide/grokbot'], ['📋', 'Grok Bot prompt pack', 'Prompts for onboarding, routines and pause', 'assistant.html#prompts'], ['⏸️', 'Upcoming', 'What your assistant plans next, and the pause', 'activity.html#upcoming']]
+            .map(([emoji, l, sub, to]) => ({ group: x.name, emoji, label: BW.t(l), sub: BW.t(sub), href: page(to) })));
+        }
       }
     }
   }
   if (DEMO) return;
   const later = BW.debounce(() => brief(), 3000);
+  later2 = later;
   const touched = (name) => { if (name === 'expert' || name === '*' || !live()) return; ls.set(K('dirty'), '1'); later(); };
   BW.onChange(touched);
   document.addEventListener('bw:saved', (e) => touched(e.detail));

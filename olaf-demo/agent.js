@@ -58,6 +58,9 @@
     // Where the rest is: a small model asked about "our proof library" looks in the wrong folder and says there is none.
     const rest = WS.all().map((f) => f.path).filter((p) => /^(?:brand-documents|memory)\//.test(p) && !WS.ALWAYS.includes(p)).sort();
     if (rest.length) parts.push(`### Your other files (read_file opens one)\n\n${rest.join('\n')}`);
+    const said = BW.biz ? BW.biz.answersNow() : '';
+    if (said) parts.push(`### What the owner decided about your reports, newest first\n\nBuild on what they approved; do not bring back what they declined unless something changed.\n\n${said}`);
+    if (BW.biz && BW.biz.beside) parts.push(BW.biz.beside);
     return parts.length ? '## Your notes, and where things stand\n\n' + parts.join('\n\n---\n\n') : '';
   }
 
@@ -140,7 +143,7 @@
       if (ask) opening.push('\n' + namedFiles(ask) + 'What the owner asked for:\n' + ask);
       else opening.push(s ? `\nNo extra instruction was given. Work from brand-documents/ and memory/, and ask the owner for what you genuinely need${s.hint ? ` (${s.hint})` : ''}.` : '\nGreet them briefly, look at where the business stands, and suggest the one most useful thing to do now.');
       return { skillId: skillId || '', title: (instruction && instruction.trim().slice(0, 80)) || (s ? s.id : 'Ask Olaf'), system, messages: [{ role: 'user', content: opening.join('\n') }],
-        view: instruction && instruction.trim() ? [{ role: 'me', text: instruction.trim() }] : [], cost: 0, files: [], finished: false, model: BW.ai.model.id, day: BW.today() };
+        view: instruction && instruction.trim() ? [{ role: 'me', text: instruction.trim(), at: Date.now() }] : [], cost: 0, files: [], finished: false, model: BW.ai.model.id, day: BW.today() };
     },
 
     warm: () => BW.expertWarm(() => agent.create('', ''), toolsFor),
@@ -152,14 +155,14 @@
         // Coming back on another day: Claude gets the new date with the message.
         const dated = s.day && s.day !== BW.today() ? `(${today()})\n\n` : '';
         s.day = BW.today();
-        s.messages.push({ role: 'user', content: dated + namedFiles(text) + text.trim() }); s.view.push({ role: 'me', text: text.trim() });
+        s.messages.push({ role: 'user', content: dated + namedFiles(text) + text.trim() }); s.view.push({ role: 'me', text: text.trim(), at: Date.now() });
       }
       const asking = !!s.topic && !text && s.messages.length === 1;
       if (s.topic && BW.olafSetupNote && (asking || (text && text.trim()))) BW.expertAddWords(s.messages[s.messages.length - 1], await BW.olafSetupNote(s, asking, text || ''));
       let m = BW.ai.MODELS.find((x) => x.id === s.model) || BW.ai.model; // a conversation stays on the model it started with
       const toolsNow = (mm) => toolsFor(mm).filter((t) => !asking || !SAVES.test(t.name || ''));
       let tools = toolsNow(m);
-      const bubble = { role: 'olaf', text: '' };
+      const bubble = { role: 'olaf', text: '', at: Date.now() };
       s.view.push(bubble);
       let pauses = 0, fresh = true, checkedFiles = 0, nudged = 0, unsaved = false, kept = 0;
       const wrote = new Set(); // the files written in this turn
@@ -279,12 +282,13 @@
             // i18n: skip
             const wait = asking && SAVES.test(b.name) ? 'Nothing is saved before the owner has answered. Ask your first question now.' : hand ? await hand.before(s, b.name, b.input, m, ui.handoff) : '';
             // i18n: end
-            let out = wait ? { error: wait } : BW.olafWeb && BW.olafWeb.handles(b.name) ? await BW.olafWeb.dispatch(b.name, b.input, { session: s, model: m, ask: ui.ask, show: ui.web, plan: ui.plan }) : BW.olafOps && BW.olafOps.handles(b.name) ? await BW.olafOps.dispatch(b.name, b.input, { model: m, ask: ui.ask }) : await WS.dispatch(b.name, b.input, { session: s, ask: ui.ask });
+            const go = async () => (BW.olafWeb && BW.olafWeb.handles(b.name) ? await BW.olafWeb.dispatch(b.name, b.input, { session: s, model: m, ask: ui.ask, show: ui.web, plan: ui.plan }) : BW.olafOps && BW.olafOps.handles(b.name) ? await BW.olafOps.dispatch(b.name, b.input, { model: m, ask: ui.ask }) : await WS.dispatch(b.name, b.input, { session: s, ask: ui.ask }));
+            let out = wait ? { error: wait } : BW.biz ? await BW.biz.during(s.title, go, BW.biz.viaModel(m)) : await go(); // who made it, for the labels
             if (hand && b.name === 'use_skill' && typeof out === 'string') out += await hand.skill(s, b.input.skill, m, ui.handoff);
             if (out && out.content) { if (!ONLY_READS.test(b.name)) acted = true; results.push({ type: 'tool_result', tool_use_id: b.id, content: out.content }); continue; } // a page with its picture
             const isErr = out && typeof out === 'object';
             if (!isErr && !ONLY_READS.test(b.name)) acted = s.did = true;
-            if (/^(write|append|edit)_file$/.test(b.name) && !isErr) { const p = String(b.input.path || '').replace(/^\.?\/+/, ''); if (p) wrote.add(p); if (p && !s.files.includes(p)) s.files.push(p); if (ui.file) ui.file(p); }
+            if (/^(write|append|edit)_file$/.test(b.name) && !isErr) { const p = String(b.input.path || '').replace(/^\.?\/+/, ''); if (p) { wrote.add(p); if (BW.biz) BW.biz.came(p, BW.biz.viaModel(m)); } if (p && !s.files.includes(p)) s.files.push(p); if (ui.file) ui.file(p); }
             results.push({ type: 'tool_result', tool_use_id: b.id, content: isErr ? out.error : out, is_error: isErr || undefined });
           }
           s.messages.push({ role: 'user', content: results });

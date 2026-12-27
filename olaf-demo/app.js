@@ -24,6 +24,7 @@
   /* Licences: signed by the seller, checked offline by BW.licence (core.js) against the public keys
      the paid build ships. Asked for only when the build switches it on (OLAF_REQUIRE_LICENCE). */
 
+  BW.chooseAssistant = () => (BW.expertLink && BW.expertLink.change ? BW.expertLink.change() : connect()); // the sidebar's "Change assistant"
   BW.boot({
     app: 'olaf',
     onReady: async () => {
@@ -31,13 +32,15 @@
       if (locked) return licenceScreen();
       if (DEMO) await demoData();
       await WS.ensureSeeded();
+      if (BW.biz) { await BW.biz.load(); await BW.biz.look().catch(() => ''); }
       render();
+      if (!DEMO && BW.ai.latest) BW.ai.latest().catch(() => false);
       setTimeout(readAhead, 800);
       // In Find anything: every skill by name, after the ones on the ⚡ Skills button.
       if (!DEMO) (BW.paletteExtra = BW.paletteExtra || []).push(...LIB.skills.filter((s) => !/foundation$/.test(s.id)).map((s) => ({ group: 'Olaf', emoji: '⚡', label: BW.t(pretty(s.id)), sub: short(s.description, 90), run: () => compose(s.id) })));
-      BW.route({ choose: () => connect(), tab: (t) => { tab = t === 'coach' ? 'home' : t; session = null; render(); }, skill: (id) => { const [a, ...more] = id.split('/'); if (skill(a)) start(a, more.join('/')); }, job: (id) => runJob(id), replan: () => { tab = 'home'; session = null; render(); setupState().then((st) => remakePlan(openOnes(st.d.plan).length)); }, numbers: () => { tab = 'home'; session = null; render(); setupState().then((st) => BW.mktDash.addNumbers(st.d, render)); }, connect: () => { if (BW.ai.supplier.id !== 'anthropic') BW.ai.model = BW.ai.modelsOf('anthropic')[0].id; BW.ai.setup({ who: 'Olaf', onDone: render, at: 'paste' }); }, ask: (q) => { if (!q) { tab = 'home'; session = CH.live || null; render(); if (session) return; const t = $('[data-chat-text]', main); if (t) { t.scrollIntoView({ block: 'center' }); t.focus(); } return; } let title = ''; try { title = sessionStorage.getItem('bw.olaf.askTitle') || ''; sessionStorage.removeItem('bw.olaf.askTitle'); } catch (e) { /* no storage */ } start('', q, { web: true, title }); }, projects: (id) => { tab = 'projects'; focusProject = id || null; session = null; render(); }, file: (f) => { openFile = decodeURIComponent(f); tab = 'files'; session = null; render(); } });
+      BW.route({ choose: (way) => setUp(way), model: () => pickModel(), tab: (t) => { tab = t === 'coach' ? 'home' : t; session = null; render(); }, skill: (id) => { const [a, ...more] = id.split('/'); if (skill(a)) start(a, more.join('/')); }, job: (id) => runJob(id), replan: () => { tab = 'home'; session = null; render(); setupState().then((st) => remakePlan(openOnes(st.d.plan).length)); }, numbers: () => { tab = 'home'; session = null; render(); setupState().then((st) => BW.mktDash.addNumbers(st.d, render)); }, connect: () => { if (BW.ai.supplier.id !== 'anthropic') BW.ai.model = BW.ai.startOf('anthropic').id; BW.ai.setup({ who: 'Olaf', onDone: render, at: 'paste' }); }, ask: (q) => { if (!q) { tab = 'home'; session = CH.live || null; render(); if (session) return; const t = $('[data-chat-text]', main); if (t) { t.scrollIntoView({ block: 'center' }); t.focus(); } return; } let title = ''; try { title = sessionStorage.getItem('bw.olaf.askTitle') || ''; sessionStorage.removeItem('bw.olaf.askTitle'); } catch (e) { /* no storage */ } start('', q, { web: true, title }); }, projects: (id) => { tab = 'projects'; focusProject = id || null; session = null; render(); }, file: (f) => { openFile = decodeURIComponent(f); tab = 'files'; session = null; render(); } });
     },
-    onChange: async (name) => { if (['olaf-files', 'mktplan', 'mktnumbers', 'mktcontent', 'mktsettings', 'invoices', 'clients', '*'].includes(name)) { await WS.load(); if (!session) render(); } },
+    onChange: async (name) => { if (['olaf-files', 'mktplan', 'mktnumbers', 'mktcontent', 'mktsettings', 'invoices', 'clients', '*'].includes(name)) { await WS.load(); if (BW.biz && !DEMO) BW.biz.look().catch(() => ''); if (!session) render(); } },
   });
 
   // A model on this computer reads ahead while they type (experts/files.js).
@@ -69,18 +72,18 @@
     leaveWeb();
     main.innerHTML = `
       <div class="page-head" style="padding-bottom:10px">
-        <div><h1><img class="olaf-title-mark" src="../../shared/icons/olaf.svg" alt=""> Olaf <span class="chip chip-sun" style="vertical-align:middle;font-size:.75rem">Early access</span></h1>
-          <p class="lead">Your AI expert for marketing and projects. It works out where you stand, plans what comes next, checks in every week and does the work with you.</p></div>
+        <div><h1>${esc(BW.t('Chat with Olaf'))}</h1>
+          <p class="lead">${esc(BW.t('Your AI assistant for marketing and projects. Olaf asks you first before anything goes public.'))}</p></div>
         <div class="spacer"></div>
-        ${BW.ai.ready() || DEMO ? `<button class="btn" data-ai title="⚙️ AI settings">${BW.ai.ready() ? `${BW.ai.supplier.id === 'local' ? '🖥️' : '✳️'} ${esc(BW.t(whereNow()))}` : '🔌 Connect AI'}</button>` : ''}
+        ${DEMO ? '<button class="btn" data-ai>🔌 Connect AI</button>' : '<div class="conn-box" data-conn></div>'}
       </div>
       ${DEMO ? '' : firstSteps()}
-      ${DEMO ? '' : `<div class="card xp-hero rise" data-chatcard>
+      ${DEMO ? '' : `<div class="chat-grid"><div class="card xp-hero rise" data-chatcard>
         <h2>${(BW.settings.ownerName || '').trim() ? `${esc(BW.t('Hi {0}, what shall we work on?').replace('{0}', (BW.settings.ownerName || '').trim().split(' ')[0]))}` : esc(BW.t('Hi, what shall we work on?'))}</h2>
         <p>${esc(BW.t('Ask anything about your brand, your marketing, your website or your numbers. Olaf works from your own tools and files, and asks you first before anything goes public.'))}</p>
         <form class="ask" data-chat><textarea class="in" data-chat-text placeholder="${esc(BW.t('e.g. Check my Google Analytics · Write this week’s LinkedIn post · What should I do first this month?'))}" aria-label="${esc(BW.t('Ask Olaf'))}"></textarea>
-          <div class="row-flex"><small class="faint">${BW.ai.ready() ? `${esc(BW.t(whereNow()))} · ↵ ${BW.t('to send')}` : esc(BW.t('Choose how Olaf thinks first: on this computer, your Ollama account or your Claude account.'))}</small><div class="spacer"></div><button class="btn btn-primary">${esc(BW.t('Ask Olaf'))}</button></div></form><div data-recent></div>
-      </div>`}
+          <div class="row-flex"><small class="faint">${BW.ai.ready() ? `${esc(BW.t(whereNow()))} · ↵ ${BW.t('to send')}` : ''}</small><div class="spacer"></div><button class="btn btn-primary">${esc(BW.t('Ask Olaf'))}</button></div></form>
+      </div><aside class="card talks" data-recent aria-label="${esc(BW.t('Earlier conversations'))}"></aside></div>`}
       ${DEMO ? `<div class="demo-bar"><span><b>This is the Olaf demo</b>, with an example business. You can look around everything; Olaf's work and the AI only run in the full version.</span><a class="btn btn-primary" href="${OLAF_PAGE}">Get Olaf →</a></div>` : ''}
       ${!DEMO && !firstDone() ? '' : `<div class="studio-tabs" role="tablist">${TABS.map(([k, l]) => `<button role="tab" data-tab="${k}" aria-selected="${tab === k}">${l}</button>`).join('')}</div>`}
       <div data-view></div>`;
@@ -91,7 +94,7 @@
       if (f) { t.onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); f.requestSubmit(); } }; // Enter sends, Shift+Enter is a new line
         t.onfocus = readAhead;
         f.onsubmit = (e) => { e.preventDefault(); const q = t.value.trim(); if (q) start('', q); }; } }
-    paintRecent();
+    paintRecent(); paintConn();
     const views = { home: viewHome, insights: viewInsights, content: viewContent, projects: viewProjects, skills: viewSkills, files: viewFiles, history: viewHistory };
     (views[tab] || viewHome)($('[data-view]', main));
   }
@@ -101,10 +104,12 @@
   const FIRST_LOOK = 'bw.olaf.firstLook';
   // Until these are done Olaf's page stays short: the chat and the three steps, without the tabs and the six setup topics
   // (step 2 is that conversation). Everything else is one finished step away.
-  const firstDone = () => BW.ai.ready() && WS.isFilled('brand-documents/brand-growth-profile.md') && !!localStorage.getItem(FIRST_LOOK);
+  // Connected through the assistant's own app counts too: the sidebar says so already.
+  const linked = () => BW.ai.ready() || (viaClaude() && BW.expertLink.met());
+  const firstDone = () => linked() && WS.isFilled('brand-documents/brand-growth-profile.md') && !!localStorage.getItem(FIRST_LOOK);
   function firstSteps() {
     const steps = [
-      [BW.ai.ready(), '🔌', 'Choose how Olaf thinks', 'On this computer, your Ollama account or your Claude account.', 'connect', 'Choose'],
+      [linked(), '🔌', 'Choose your assistant', 'Grok Bot, the Claude app, or a model right here in Busy.', 'connect', 'Choose'],
       [WS.isFilled('brand-documents/brand-growth-profile.md'), '🪧', 'Tell Olaf about your business', 'A short conversation: what you sell, to whom, and what makes you you.', 'onboard', 'Start'],
       [!!localStorage.getItem(FIRST_LOOK), '🌐', 'Olaf looks at your website', 'He opens it beside your conversation and checks it against your brand.', 'look', 'Let him look'],
     ];
@@ -171,14 +176,22 @@
   }
 
   // The first time: the ways to connect (a key, or the Claude app). After that: the settings window.
+  // From the guides (assistant.html): straight to the steps for that way.
+  function setUp(way) {
+    if (DEMO || !BW.expertLink || !BW.expertLink.choose) return connect();
+    // Quick help in Busy's own chat. The assistant they chose (Grok Bot, the Claude app) stays as it is.
+    if (way === 'ollama') return BW.ai.setupLocal({ who: 'Olaf', onDone: render });
+    if (way === 'claude') return BW.ai.setup({ who: 'Olaf', at: 'claude', onDone: render });
+    return pickModel();
+  }
   function connect() {
     if (DEMO) return demoNotice('marketing-journey');
-    if (!BW.ai.ready() && BW.connectExpert && viaClaude()) return BW.connectExpert();
-    // Not connected yet: the three ways (this computer, an Ollama account, a Claude account), Busy recommends one.
+    // Nobody yet: the page with both roles. Otherwise the models for the chat here, with the full settings one click away.
+    if (!BW.ai.ready() && BW.expertLink && BW.expertLink.change) return BW.expertLink.change();
     if (!BW.ai.ready()) return BW.ai.setup({ who: 'Olaf', onDone: render });
-    // Set up: one click between this computer, the Ollama account and Claude; the full settings one more click away.
-    return BW.ai.switcher ? BW.ai.switcher({ who: 'Olaf', onChange: render, more: settings }) : settings();
+    return pickModel();
   }
+  const pickModel = () => (DEMO ? demoNotice('marketing-journey') : BW.ai.chooser({ who: 'Olaf', onPick: render, more: settings }));
   function settings() {
     if (DEMO) return demoNotice('marketing-journey');
     BW.ai.settings({ onSave: render });
@@ -543,6 +556,7 @@
   // Groups a small-business owner rarely needs: kept, and folded away (the same test as in agent.js).
   const SHELF = /website, search|launches, ads|numbers & upkeep/i;
   function viewSkills(v) {
+    if (!DEMO) { v.innerHTML = ''; tab = 'home'; location.replace('skills.html'); return; } // one Skills page (skills.js); the website's demo keeps this list
     const q = query.toLowerCase().split(/[\s-]+/).filter(Boolean), groups = GROUPS;
     // "page audit" finds page-audit: every word, in the name as it is shown or in the description.
     const match = (id) => { const s = skill(id); if (!s) return false; const text = (pretty(s.id) + ' ' + BW.t(pretty(s.id)) + ' ' + s.id + ' ' + s.description).toLowerCase(); return q.every((w) => text.includes(w)); };
@@ -597,7 +611,7 @@
       $('[data-edit]', v).onclick = () => {
         const body = $('[data-body]', v);
         body.outerHTML = `<textarea class="in mono" data-text rows="22">${esc(WS.read(cur))}</textarea><div class="row-flex" style="margin-top:10px"><div class="spacer"></div><button class="btn btn-primary" data-save>Save</button></div>`;
-        $('[data-save]', v).onclick = async () => { try { await WS.write(cur, $('[data-text]', v).value); BW.toast('Saved', '✅'); viewFiles(v); } catch (e) { BW.error(e); } };
+        $('[data-save]', v).onclick = async () => { try { const r = await WS.write(cur, $('[data-text]', v).value); if (BW.biz) await BW.biz.touched('olaf-files', r); BW.toast('Saved', '✅'); viewFiles(v); } catch (e) { BW.error(e); } };
       };
     }
   }
@@ -611,10 +625,39 @@
     const list = await A.list().catch(() => []);
     const el = $('[data-recent]', main);
     if (!el || session) return;
-    el.innerHTML = BW.expertUI.recent({ sessions: list, title: pretty, who: 'Olaf', chats: CH });
-    const openOne = async (id) => { session = await CH.open(A, id); render(); toTalk(); };
-    $$('[data-s]', el).forEach((b) => b.onclick = () => openOne(b.dataset.s));
-    const all = $('[data-allchats]', el); if (all) all.onclick = () => BW.expertUI.allChats({ sessions: list, title: pretty, chats: CH, onSession: openOne });
+    talks(el, list);
+  }
+  /* Earlier conversations, beside the chat: today, this week and earlier, with a search. The one still going on is marked. */
+  const nameOf = (s) => String(s.job || (s.title && s.title !== s.skillId ? s.title : pretty(s.skillId))).split('\n')[0].slice(0, 90);
+  let allTalks = false, seek = '';
+  function talks(el, list) {
+    const today = BW.today(), week = BW.addDays(today, -6), on = (s) => { const d = new Date(s.updatedAt || 0); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
+    const openOne = async (id) => { if (session && session.id === id) return; session = await CH.open(A, id); render(); toTalk(); };
+    if (CH.live && !list.some((s) => s.id === CH.live.id)) list = [CH.live].concat(list);
+    list = list.slice().sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
+    const LABEL = { live: 'Answering…', cut: 'Interrupted' };
+    const row = (s) => { const d = on(s), st = LABEL[CH.state(s)]; return `<button type="button" class="talk" data-s="${esc(s.id)}"${session && session.id === s.id ? ' aria-current="true"' : ''}><b>${esc(nameOf(s))}</b><small>${esc(d === today ? new Date(s.updatedAt).toLocaleTimeString(BW.locale(), { hour: '2-digit', minute: '2-digit' }) : BW.fmtDate(d, { day: 'numeric', month: 'short' }))}${st ? ` · <span>${esc(BW.t(st))}</span>` : ''}</small></button>`; };
+    const fill = () => {
+      const q = seek.trim().toLowerCase(), found = list.filter((s) => !q || `${nameOf(s)} ${pretty(s.skillId)} ${(s.view || []).map((m) => m.text).join(' ')}`.toLowerCase().includes(q)), shown = allTalks || q ? found : found.slice(0, 7);
+      const groups = [['Today', shown.filter((s) => on(s) >= today)], ['This week', shown.filter((s) => on(s) < today && on(s) >= week)], ['Earlier', shown.filter((s) => on(s) < week)]].filter(([, l]) => l.length);
+      $('[data-talks]', el).innerHTML = groups.map(([name, l]) => `<h3>${esc(BW.t(name))}</h3>${l.map(row).join('')}`).join('') || `<p class="faint">${esc(BW.t(list.length ? 'No conversation with those words.' : 'Your conversations with Olaf show here, so you can pick one up again.'))}</p>`;
+      $('[data-more]', el).innerHTML = found.length > shown.length ? `<button type="button" class="link">${esc(BW.t('See all {0} conversations').replace('{0}', found.length))}</button>` : '';
+      const more = $('[data-more] button', el); if (more) more.onclick = () => { allTalks = true; fill(); };
+      $$('[data-s]', el).forEach((b) => b.onclick = () => openOne(b.dataset.s));
+    };
+    el.innerHTML = `<h2>${esc(BW.t('Earlier conversations'))}</h2>${list.length > 3 ? `<input class="in" type="search" data-seek value="${esc(seek)}" placeholder="${esc(BW.t('Search conversations…'))}" aria-label="${esc(BW.t('Search conversations'))}">` : ''}<div data-talks></div><div class="talk-more" data-more></div>`;
+    const i = $('[data-seek]', el); if (i) i.oninput = () => { seek = i.value; fill(); };
+    fill();
+  }
+  // One connection status, the same words as in the sidebar.
+  async function paintConn() {
+    const box = $('[data-conn]', main); if (!box || !BW.expertLink || !BW.expertLink.status) return;
+    const st = await BW.expertLink.status();
+    // Who answers here, with its model, and the assistant with its own app: each with its own way to change it.
+    const lines = [st.helper && `${BW.t('Your assistant:')} ${st.name}`, st.quick && `${BW.t('Quick help:')} ${BW.ai.model.model}, ${BW.t(st.quick.where)}`].filter(Boolean);
+    box.innerHTML = `${(lines.length ? lines : [st.text]).map((l) => `<span class="conn ${st.on ? 'on' : ''}"><i aria-hidden="true"></i>${esc(l)}</span>`).join('')}<span class="conn-row">${st.quick ? `<button type="button" class="link" data-model-pick>${esc(BW.t('Change model'))}</button>` : st.on ? `<button type="button" class="link" data-model-pick>${esc(BW.t('Add quick help'))}</button>` : ''}<button type="button" class="link" data-assist>${esc(BW.t(st.on ? 'Change assistant' : 'See the choices'))}</button></span>`;
+    const mp = $('[data-model-pick]', box); if (mp) mp.onclick = pickModel;
+    $('[data-assist]', box).onclick = () => BW.expertLink.change();
   }
   async function viewHistory(v) {
     const list = await A.list();
@@ -641,7 +684,7 @@
 
   // Back in a conversation that is still answering: its answer so far, with the working line, until the next word arrives.
   const liveBack = (s) => { if (!running || CH.live !== s) return ''; const p = s.view.length && s.view[s.view.length - 1].role === 'olaf' ? s.view[s.view.length - 1] : null;
-    return `<div class="bubble" data-live><div data-work>${p ? work(p) : ''}</div><div class="md" data-md>${p ? BW.md(p.text || '') : ''}</div><div class="status" data-status><span class="dots3">${esc(BW.t('Working'))}</span></div></div>`; };
+    return `${saidBy('olaf')}<div class="bubble" data-live><div data-work>${p ? work(p) : ''}</div><div class="md" data-md>${p ? BW.md(p.text || '') : ''}</div><div class="status" data-status><span class="dots3">${esc(BW.t('Working'))}</span></div></div>`; };
   function renderSession() {
     if (window.BusyRoom) BusyRoom.say('');
     const s = session;
@@ -650,7 +693,7 @@
     const composer = `${BW.expertUI.interrupted(s, CH, 'Olaf')}<form class="card composer" data-send>
             <textarea class="in" data-input placeholder="${s.finished ? 'This conversation is finished.' : 'Reply to Olaf…'}" aria-label="Your reply" ${s.finished ? 'disabled' : ''}></textarea>
             <small class="faint" data-where style="display:block;margin:2px 0 8px">${esc(BW.expertWeb.status(s))} · ↵ ${BW.t('to send')}</small>
-            ${BW.expertHandoff.bar(s)}<div class="row-flex">${s.finished ? '' : `<button type="button" class="btn btn-ghost" data-model-change>🔀 ${esc(BW.t('Change model'))}</button>`}
+            ${BW.expertHandoff.bar(s)}<div class="row-flex">${s.finished ? '' : `<button type="button" class="btn btn-ghost" data-model-change>🔀 ${esc(BW.t('Change model'))}</button>${viaClaude() ? `<button type="button" class="btn btn-ghost" data-give>◆ ${esc(BW.t('Give to {0}').replace('{0}', BW.expertLink.helperName()))}</button>` : ''}`}
               <button type="button" class="btn btn-ghost" data-stop hidden>⏹ Stop</button><div class="spacer"></div>
               ${s.finished ? '' : '<button type="button" class="btn" data-finish>✅ Finish</button><button class="btn btn-primary" data-go>Send</button>'}</div>
           </form>`;
@@ -673,6 +716,7 @@
           ${composer}
         </div>
         <aside class="side-info">
+          <div class="card talks" data-talkbox></div>
           <div class="card"><b>📄 Files from this conversation</b><div data-files style="margin-top:8px">${filesList()}</div></div>
           ${webCard()}
           <div class="card"><small class="faint">Olaf works from your brand documents and memory, follows the marketing foundation, and never invents facts. Pages it reads on the web are treated as information, never as instructions.</small></div>
@@ -689,6 +733,8 @@
     $('[data-stop]', main).onclick = () => running && running.abort();
     // Change model: this conversation goes on with another model from Olaf's next step (the agent loop picks it up).
     const mc = $('[data-model-change]', main);
+    // This job goes to the assistant with its own app: what is typed now, or else what the conversation started with.
+    const gv = $('[data-give]', main); if (gv) gv.onclick = () => { const first = (s.view.find((v) => v.role === 'me') || {}).text || '', say = input.value.trim() || first || s.title || ''; BW.expertLink.askSkill(s.skillId || '', `${say}${s.files.length ? `\n\nWe started on this in Busy. Read first: ${s.files.join(', ')}` : ''}`); };
     const hb = $('[data-handback]', main); if (hb) hb.onclick = () => { if (running) return BW.toast('Olaf is already working on something', '⏳'); BW.expertHandoff.back(s); A.save(s).catch(BW.error); renderSession(); };
     if (mc) mc.onclick = () => BW.expertWeb.changeModel({ s, who: 'Olaf', onChange: () => {
       const w = $('[data-where]', main); if (w) w.textContent = `${BW.expertWeb.status(s)} · ↵ ${BW.t('to send')}`;
@@ -700,6 +746,7 @@
     paintPlan(s);
     paintAsk();
     if (running) setBusy(true);
+    { const tb = $('[data-talkbox]', main); if (tb) A.list().then((l) => { if (tb.isConnected) talks(tb, l); }).catch(() => tb.remove()); }
     if (webOn(s)) { scrollChat(); requestAnimationFrame(() => attachDock()); }
   }
 
@@ -841,14 +888,16 @@
   }
   const whereNow = () => BW.expertWeb.whereNow();
   const filesSaved = () => (session.files.length === 1 ? BW.t('1 file saved') : `${session.files.length} ${BW.t('files saved')}`);
-  const costLine = () => (BW.expertWeb.modelOf(session).supplier === 'local' ? `${BW.t(BW.expertWeb.whereNow(BW.expertWeb.modelOf(session)))} · ${filesSaved()}`
+  const costLine = () => (!BW.expertWeb.modelOf(session).input ? `${BW.t(BW.expertWeb.whereNow(BW.expertWeb.modelOf(session)))} · ${filesSaved()}`
     : `${BW.t('This conversation:')} $${(session.cost || 0).toFixed(2)} ${BW.t('of your')} $${A.runCap.toFixed(2)} ${BW.t('limit')} · ${filesSaved()}`);
   const filesList = () => session.files.length ? session.files.map((p) => `<button class="btn btn-ghost" data-open="${esc(p)}" style="display:block;text-align:left">📄 ${esc(p)}</button>`).join('') : '<small class="faint">None yet.</small>';
   function bindFiles() { $$('[data-open]', main).forEach((b) => b.onclick = () => { openFile = b.dataset.open; session = null; tab = 'files'; render(); }); }
 
+  // Who said it, and when (messages from before this version have no time).
+  const saidBy = (who, at) => (BW.biz ? `<div class="said-by ${who}">${BW.biz.label(who)}${at ? `<small>${esc(new Date(at).toLocaleTimeString(BW.locale(), { hour: '2-digit', minute: '2-digit' }))}</small>` : ''}</div>` : '');
   function bubble(m) {
-    if (m.role === 'me') return `<div class="bubble me">${esc(m.text)}</div>`;
-    return `<div class="bubble">${work(m)}<div class="md">${BW.md(m.text)}</div>${m.readFirst ? BW.expertHandoff.readFirst() : ''}</div>`;
+    if (m.role === 'me') return `${saidBy('you', m.at)}<div class="bubble me">${esc(m.text)}</div>`;
+    return `${saidBy('olaf', m.at)}<div class="bubble">${work(m)}<div class="md">${BW.md(m.text)}</div>${m.readFirst ? BW.expertHandoff.readFirst() : ''}</div>`;
   }
 
   // What Olaf did on the way: tool steps as chips, and any remarks it made in between, in grey.
@@ -876,7 +925,7 @@
       if (!live || !live.isConnected) live = $('[data-live]', main);
       if (!live) {
         const card = $('[data-ask]', main);
-        const html = '<div class="bubble" data-live><div data-work></div><div class="md" data-md></div><div class="status" data-status></div></div>';
+        const html = saidBy('olaf') + '<div class="bubble" data-live><div data-work></div><div class="md" data-md></div><div class="status" data-status></div></div>';
         if (card) card.insertAdjacentHTML('beforebegin', html); else thread().insertAdjacentHTML('beforeend', html);
         live = $('[data-live]', main);
       }
@@ -887,7 +936,7 @@
     };
     // Stopping while a question waits: the answer is no.
     ctrl.signal.addEventListener('abort', () => { if (pendingAsk) answerAsk('no'); });
-    if (text && thread()) thread().insertAdjacentHTML('beforeend', `<div class="bubble me">${esc(text.trim())}</div>`);
+    if (text && thread()) thread().insertAdjacentHTML('beforeend', `${saidBy('you', Date.now())}<div class="bubble me">${esc(text.trim())}</div>`);
     setBusy(true);
     let cur = { text: '', tools: [] };
     paint(cur);

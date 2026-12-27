@@ -43,7 +43,7 @@
   const find = (id) => (BW.ai.MODELS || []).find((x) => x.id === id);
   const free = (m) => !!(m && m.supplier === 'local' && !m.cloud);
   const QWEN = 'qwen3.6:35b', HAIKU = 'claude-haiku-5-5', KIMI = 'kimi-k3:cloud';
-  const strong = [HAIKU, KIMI];
+  const strong = [HAIKU, 'glm-5.3-flash:cloud', KIMI]; // GLM: Busy Business only
 
   // i18n: skip (what the model reads)
   const NOTE = {
